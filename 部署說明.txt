@@ -1,0 +1,36 @@
+洋芋片的凝視　Netlify 部署說明（含全店共用排行榜）
+
+重要：排行榜需要 Netlify Functions，用「拖拉上傳（Netlify Drop）」不會啟用。
+拖拉上傳一樣能玩，只是排行榜會變成每台手機各自記錄。
+要大家共用排行榜，請用下面其中一種方式上傳。
+
+━━━━━━━━━━━━━━━━━━━━
+方法一：透過 GitHub（不用裝任何程式）
+━━━━━━━━━━━━━━━━━━━━
+1. 到 github.com 登入，右上角「＋」→ New repository，名稱隨意（例如 potato-gaze），建立。
+2. 在新的 repository 頁面按「uploading an existing file」，
+   把這個資料夾裡的「全部內容」拖進去（index.html、assets、netlify、package.json、netlify.toml、og.jpg）。
+   一次最多 100 個檔案，assets 檔案比較多的話分兩、三次上傳，每次按 Commit changes。
+3. 到 app.netlify.com 登入 → Add new project → Import an existing project → GitHub → 選剛剛的 repository。
+4. 設定頁面不用改（netlify.toml 已經寫好），直接按 Deploy。
+5. 部署完成後打開網址，進遊戲 → 排行榜，看到「全店連線排行榜」就代表成功。
+之後要更新遊戲：在 GitHub 上傳新的檔案覆蓋，Netlify 會自動重新部署。
+
+━━━━━━━━━━━━━━━━━━━━
+方法二：Netlify CLI（電腦上要先裝 Node.js）
+━━━━━━━━━━━━━━━━━━━━
+1. 到 nodejs.org 下載安裝 LTS 版本。
+2. 在這個資料夾按右鍵 →「在終端機中開啟」，依序輸入：
+   npm install
+   npx netlify-cli login        （會開瀏覽器，按 Authorize）
+   npx netlify-cli deploy --prod
+3. 第一次會問要連到哪個網站，選「Create & configure a new project」或選你已經認領的網站。
+
+━━━━━━━━━━━━━━━━━━━━
+排行榜資料
+━━━━━━━━━━━━━━━━━━━━
+・成績存在 Netlify Blobs，不用另外開資料庫，免費方案就能用。
+・後台查看：Netlify 網站頁面 → Blobs → potato-board。
+・m/月份/ 是當月成績，a/ 是總榜，q/ 是太快、先不上榜等你確認的成績。
+・要把待確認的成績放上榜：把 q/ 裡那筆內容複製，另存成 m/同月份/同檔名 和 a/同檔名。
+・要刪掉某筆成績：在 m/ 和 a/ 裡刪掉同一個檔名。
