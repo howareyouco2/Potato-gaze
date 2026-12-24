@@ -16,8 +16,9 @@ async function compute(st, date) {
     playMin: { "<1": 0, "1-3": 0, "3-5": 0, "5-10": 0, "10+": 0 }, playMed: 0, playAvg: 0,
     stunAvg: 0, chase: 0, escape: 0, caughtN: 0, caught: [], zones: {}, quit: {}, hide: {}, clicks: {}, fortune: {}, zodiac: {}, gacha: {},
     useCrouch: 0, useBack: 0, useRun: 0, loadAvg: 0, loadFailRuns: 0, loadFailFiles: {}, fps: { avg: 0, "<20": 0, "20-30": 0, "30-45": 0, "45+": 0 }, fpsByOs: {},
-    os: {}, app: {}, country: {}, gpu: {}, appPlay: {} };
-  const play = [], loads = [], fpsA = [], osF = {};
+    os: {}, app: {}, country: {}, gpu: {}, appPlay: {},
+    safe: { started: 0, cleared: 0, playMed: 0, normalPlayMed: 0, clicks: {}, zones: {}, returning: 0 } };   // 2026-12-24 我怕怕模式
+  const play = [], loads = [], fpsA = [], osF = {}, safePlay = [], normPlay = [];
   for (const r of recs) {
     const s = r.startMs > 0;
     if (s) A.started++;
@@ -29,6 +30,11 @@ async function compute(st, date) {
     if (r.loadMs) loads.push(r.loadMs);
     if (r.loadFail && r.loadFail.length) { A.loadFailRuns++; r.loadFail.forEach((f) => inc(A.loadFailFiles, f)); }
     if (!s) continue;
+    if (r.mode === "safe") {
+      A.safe.started++; if (r.cleared) A.safe.cleared++; if (r.plays > 1) A.safe.returning++; safePlay.push(r.playS);
+      for (const [k, v] of Object.entries(r.clicks || {})) inc(A.safe.clicks, k, v);
+      for (const [k, v] of Object.entries(r.zones || {})) inc(A.safe.zones, k, v);
+    } else normPlay.push(r.playS);
     const m = r.playS / 60; play.push(r.playS);
     inc(A.playMin, m < 1 ? "<1" : m < 3 ? "1-3" : m < 5 ? "3-5" : m < 10 ? "5-10" : "10+");
     (A.appPlay[r.app] ||= []).push(r.playS);
@@ -46,6 +52,7 @@ async function compute(st, date) {
     if (r.runS > 0) A.useRun++;
     if (r.fps) { fpsA.push(r.fps); inc(A.fps, r.fps < 20 ? "<20" : r.fps < 30 ? "20-30" : r.fps < 45 ? "30-45" : "45+"); (osF[r.os] ||= []).push(r.fps); }
   }
+  A.safe.playMed = median(safePlay); A.safe.normalPlayMed = median(normPlay); A.safe.clicks = top(A.safe.clicks, 20);
   A.playMed = median(play); A.playAvg = play.length ? Math.round(play.reduce((a, b) => a + b, 0) / play.length) : 0;
   A.stunAvg = A.started ? Math.round(A.stunAvg / A.started * 10) / 10 : 0;
   A.loadAvg = loads.length ? Math.round(median(loads)) : 0;

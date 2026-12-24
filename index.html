@@ -1712,8 +1712,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         g.font = "16px serif"; g.fillStyle = "#c9a96a"; g.fillText("請勿帶離休息室", w / 2, h - 40);
       });
       const rb2 = new THREE.Group();
-      rb2.position.copy(V(21.35, 3.05, 0.765));
-      rb2.rotation.y = -0.25;
+      rb2.position.copy(V(21.35, 3.38, 0.762));   // 16:08 Matt：名冊跟便當盒疊在一起 → 往前移開、放大 1.35 倍、橫放
+      rb2.rotation.y = -0.25 + Math.PI / 2; rb2.scale.setScalar(1.35);
       const pageM = std(15723732, 0.9), coverM = std(16777215, 0.7, 0, { map: cov }), backM = std(5905430, 0.7);
       const rbody = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.03, 0.23), [pageM, backM, coverM, backM, pageM, pageM]);
       rbody.position.y = 0.015;
@@ -4498,8 +4498,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         const lp = o.l.position, dd = Math.hypot(lp.x - PZ.x, lp.z + 40 - PZ.y);
         near = dd < 7 ? (7 - dd) / 7 : 0;
       }
-      if (!LAMP_FLICKER) o.l.intensity = o.I * (o.bad ? 0.8 : 1) * (1 - near * 0.35);   // 不閃：固定亮度，馬鈴薯人靠近時只平順變暗
-      else o.l.intensity = (o.bad || near > 0) && Math.random() < (o.bad ? 0.06 : 0) + near * 0.12 ? 0 : o.bad ? o.I * (0.6 + Math.random() * 0.4) : o.I * (1 - near * 0.25 * Math.random());
+      o.l.intensity = (o.bad || near > 0) && Math.random() < (o.bad ? 0.06 : 0) + near * 0.12 ? 0 : o.bad ? o.I * (0.6 + Math.random() * 0.4) : o.I * (1 - near * 0.25 * Math.random());
       if (ANOM && ANOM.lamp) ANOM.lamp(o);   // 隨機異常：燈閃、熄燈
       if (o.bulb) o.bulb.visible = o.l.intensity > 0.5;
     });
@@ -5344,13 +5343,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       const pageM = std(15723732, 0.9), coverM = std(16777215, 0.7, 0, { map: cov }), backM = std(0x1d3b2c, 0.7);
       const bb = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.27), [pageM, backM, coverM, backM, pageM, pageM]);
       bb.position.y = 0.0175; bb.castShadow = bb.receiveShadow = true; bk.add(bb);
-      const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 8), std(0x111111, 0.4)); pen.rotation.z = Math.PI / 2; pen.rotation.y = 0.5; pen.position.set(0.15, 0.005, 0.05); bk.add(pen);
+      const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.14, 8), std(0x111111, 0.4)); pen.rotation.x = Math.PI / 2; pen.position.set(0.14, 0.005, 0); bk.add(pen);   // 14:36 Matt：筆插進名冊裡 → 改成平放在名冊旁邊
       root.add(bk);
       const tag = canvasTex(256, 128, (g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.fillStyle = "#9b2a1e"; g.textAlign = "center"; g.font = "bold 34px sans-serif"; g.fillText("抽到 S 卡", w / 2, 52); g.fillStyle = "#333"; g.font = "28px sans-serif"; g.fillText("請在名冊留名", w / 2, 98); });
       const tg = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.1), new THREE.MeshStandardMaterial({ map: tag, roughness: 0.6 }));
-      tg.position.copy(V(24.9, 36.25, 0.81)); tg.rotation.y = -Math.PI / 2; tg.rotation.x = 0; root.add(tg);
-      const tgb = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.11, 0.004), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, roughness: 0.1 }));
-      tgb.position.copy(tg.position); tgb.position.x += 0.004; tgb.rotation.y = -Math.PI / 2; root.add(tgb);
+      tg.position.copy(V(24.9, 36.25, 0.812)); tg.rotation.y = -Math.PI / 2; tg.rotation.x = 0; root.add(tg);
+      // 16:03 Matt：桌上東西重疊 → 拿掉牌子後面那片透明壓克力（會跟牌子疊在一起閃），改成牌子底下一個小木座，不再浮空
+      const tgb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.012, 0.2), std(0x4a3424, 0.7));
+      tgb.position.copy(tg.position); tgb.position.y = 0.756; tgb.position.x += 0.012; root.add(tgb);
       act(bk, "colbook", "卡片收集家名冊"); ACTMESH.push(bb); act(tg, "colbook", "卡片收集家名冊"); ACTMESH.push(tg);
     } catch (e) { console.warn("colbook", e); }
     // 22:00 Matt：抽卡機外觀照真的卡片販賣機重做（細長深色機身、兩側紅色燈條、上方樣卡、玻璃窗 3×4 卡片、投幣器、藍色小螢幕、發光大按鈕、紅框出卡口、底下招牌）
@@ -7357,7 +7357,6 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     $("load").textContent = "賣場模型載入失敗：" + (err && err.message || err) + "，請重新整理";
     console.error(err);
   });
-  const LAMP_FLICKER = false;   // 2026-12-24 Matt：店裡的燈不要閃（程式留著，改成 true 就恢復）
   const LAMPS = [];
   let SUB_ON = false;
   try {

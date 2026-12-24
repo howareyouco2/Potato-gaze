@@ -29,6 +29,7 @@ export default async (req, context) => {
     hide: MAP(b.hide, 50, 999), zones: MAP(b.zones, 400, 36000), last: STR(b.last, 12), clicks: MAP(b.clicks, 200, 9999),
     fortune: b.fortune == null ? null : NUM(b.fortune, 999), zodiac: b.zodiac == null ? null : STR(b.zodiac, 6),
     gacha: (Array.isArray(b.gacha) ? b.gacha : []).slice(0, 10).map((x) => NUM(x, 999)),
+    mode: b.mode === "safe" ? "safe" : "normal",   // 2026-12-24 我怕怕模式
     btn: MAP(b.btn, 10, 9999), runS: NUM(b.runS, 36000), fps: NUM(b.fps, 240), fpsLow: NUM(b.fpsLow, 240),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }
