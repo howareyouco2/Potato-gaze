@@ -4498,7 +4498,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         const lp = o.l.position, dd = Math.hypot(lp.x - PZ.x, lp.z + 40 - PZ.y);
         near = dd < 7 ? (7 - dd) / 7 : 0;
       }
-      o.l.intensity = (o.bad || near > 0) && Math.random() < (o.bad ? 0.06 : 0) + near * 0.12 ? 0 : o.bad ? o.I * (0.6 + Math.random() * 0.4) : o.I * (1 - near * 0.25 * Math.random());
+      if (!LAMP_FLICKER) o.l.intensity = o.I * (o.bad ? 0.8 : 1) * (1 - near * 0.35);   // 不閃：固定亮度，馬鈴薯人靠近時只平順變暗
+      else o.l.intensity = (o.bad || near > 0) && Math.random() < (o.bad ? 0.06 : 0) + near * 0.12 ? 0 : o.bad ? o.I * (0.6 + Math.random() * 0.4) : o.I * (1 - near * 0.25 * Math.random());
       if (ANOM && ANOM.lamp) ANOM.lamp(o);   // 隨機異常：燈閃、熄燈
       if (o.bulb) o.bulb.visible = o.l.intensity > 0.5;
     });
@@ -7356,6 +7357,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     $("load").textContent = "賣場模型載入失敗：" + (err && err.message || err) + "，請重新整理";
     console.error(err);
   });
+  const LAMP_FLICKER = false;   // 2026-12-24 Matt：店裡的燈不要閃（程式留著，改成 true 就恢復）
   const LAMPS = [];
   let SUB_ON = false;
   try {
