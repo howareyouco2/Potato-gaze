@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>洋芋片的凝視・遊玩統計</title>
+<style>
+body{margin:0;background:#15130f;color:#eee5d3;font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:880px;margin:auto;padding:16px}
+h1{font-size:22px;margin:6px 0}h2{font-size:17px;margin:22px 0 8px;color:#f0c060}
+.row{display:flex;gap:8px;flex-wrap:wrap}.card{background:#221f19;border-radius:10px;padding:10px 14px;min-width:120px;flex:1}
+.card b{display:block;font-size:24px;color:#fff}.card span{font-size:13px;color:#b5aa94}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:4px 6px;border-bottom:1px solid #ffffff14}td:last-child{text-align:right;white-space:nowrap}
+.bar{height:8px;background:#f0c060;border-radius:4px;display:inline-block;vertical-align:middle;margin-right:6px}
+canvas{width:100%;background:#0d0c0a;border-radius:10px}small{color:#9a907c}
+input,button{font:inherit;background:#2c2820;color:#eee;border:1px solid #ffffff22;border-radius:8px;padding:4px 10px}
+</style></head><body><main>
+<h1>洋芋片的凝視・遊玩統計</h1>
+<div class="row" style="align-items:center"><input type="date" id="d"><button id="go">查看</button><small id="info"></small></div>
+<div id="out"></div>
+</main>
+<script>
+const FORT=["大吉・故障燈亮了，代表故障燈沒壞。", "吉・先甘就一定是先甘。", "小吉・不能說一模一樣，只能說毫不相干。", "中平・不出意外的話，就要出意外了。", "吉・恭喜你，被我恭喜到了。", "小吉・聽君一席話，如聽一席話。", "中平・在我睡著之前，我還沒睡著。", "吉・以防萬一，萬一以防。", "大吉・我以過來人的身分告訴你，我已經過來了。", "吉・如果我猜的沒錯，我猜的就是對的。", "中平・如果有人踩到我的底線，我就後退一步再畫一條新的。", "小吉・棉被以外的地方，都是遠方。", "吉・努力不一定會成功，但不努力真的很舒服。", "中平・後天的努力很重要，所以今天和明天先放棄吧。", "小吉・別害怕別人怎麼看你，因為根本沒有人在看你。", "吉・夜路走多了，總匯三明治。", "中平・少壯太努力，老大會生病。", "小吉・下不為例炸醬麵。", "中平・眼睛剛閉起來五分鐘，手機就開始吃醋，哄了兩個小時。", "小吉・台灣人是無法放棄諧音梗的。", "小吉・農夫喝飲料都喝全糖，因為農夫重甜。", "中平・手機的媽媽是手機螢幕。", "下下・別回頭。現在也別。"], GACHA=["S・蚵仔煎洋芋片 是一種可食用的信仰", "A・煎煎瓦嘎乃", "A・成功永遠屬於那些 愛蚵仔煎洋芋片的人。", "B・平價的薪水 奢華的工作", "B・今天可以買我嗎？", "B・不是不到 我被封號", "B・我喜歡你經歷失望後 重拾的笑容", "C・這台飲水機被賜福了", "C・你是內行人", "C・命運卻要我們 危難中相愛", "C・我來 我看 我轉發", "D・真是人帥 什麼髮型都好看", "D・公司沒有這麼多預算", "D・各大通路皆有販售", "D・他沒有放蚵仔煎洋芋片的照片 但我還是義氣相挺"], LABEL={"roster": "歷年名冊", "xmas": "聖誕卡片海報", "trash": "垃圾桶", "extinguisher": "滅火器", "clownnose": "小丑鼻子販賣機", "upstairs": "通往二樓的門", "firstaid": "急救箱", "dochi2": "拍立得", "dochi3": "小照片", "dochi4": "照片", "dochi5": "海報", "receipt": "長長的發票", "callBtn": "呼叫支援按鈕", "inventory": "盤點表", "lamp": "檯燈", "chair": "椅子", "novel": "小說", "fortune": "抽籤機", "gacha": "蚵仔煎抽卡機", "wetsign": "小心地滑", "alarm": "緊急求救鈴", "whcarton": "紙箱", "minis": "灰色小兵", "mop": "拖把桶", "tissue": "星座面紙販賣機", "radio": "收音機", "lbBoard": "排行榜公告", "plant": "盆栽", "phone": "電話（答錄機紅燈在閃）", "tv": "小電視", "catalog": "商品目錄", "tasks": "交接本", "urinal": "小便斗", "cat": "貓咪", "squid": "看看魷魚", "nugget": "看看雞塊", "raincoat": "聞聞雨衣", "umbrella": "看看雨傘", "glocker0": "打開置物櫃", "glocker1": "打開置物櫃", "glocker2": "打開置物櫃", "cot": "躺上去", "walkie": "按下對講機", "noodle": "看看泡麵", "mug": "摸摸杯子", "door": "開門", "clock": "看時間"};
+const $=(s)=>document.querySelector(s), out=$("#out");
+const tw=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+$("#d").value=new URLSearchParams(location.search).get("date")||tw();
+const pct=(a,b)=>b?Math.round(a/b*100)+"%":"–", mmss=(s)=>`${s/60|0} 分 ${String(s%60|0).padStart(2,"0")} 秒`;
+function card(v,t){return `<div class="card"><b>${v}</b><span>${t}</span></div>`}
+function table(rows,max){max=max||Math.max(1,...rows.map(r=>r[1]));return `<table>${rows.map(([k,v,x])=>`<tr><td>${k}</td><td><span class="bar" style="width:${Math.round(v/max*120)}px"></span>${x??v}</td></tr>`).join("")}</table>`}
+function obj(o,map){return Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[map?map(k):k,v])}
+async function load(){
+  out.innerHTML="<p>計算中……</p>";
+  const r=await fetch(`api/stats/summary?date=${$("#d").value}`,{cache:"no-store"}); const A=await r.json();
+  if(A.error){out.innerHTML=`<p>${A.error}</p>`;return}
+  $("#info").textContent=`共 ${A.total} 筆${A.counted<A.total?`（先算了 ${A.counted} 筆）`:""}・${new Date(A.cachedAt).toLocaleTimeString()} 更新`;
+  const S=A.started;
+  let h=`<h2>總覽</h2><div class="row">${card(A.total,"打開遊戲")}${card(S+"（"+pct(S,A.total)+"）","按下開始值班")}${card(pct(A.cleared,S),"破關率")}${card(pct(A.lb,A.cleared),"破關後留名字")}${card(mmss(A.playMed),"玩多久（中位數）")}${card(pct(A.returning,A.total),"玩第二次以上")}</div>`;
+  h+=`<h2>玩多久</h2>`+table(Object.entries(A.playMin).map(([k,v])=>[k+" 分鐘",v,`${v}（${pct(v,S)}）`]));
+  h+=`<h2>馬鈴薯人</h2><div class="row">${card(A.chase,"被追次數")}${card(pct(A.escape,A.chase),"逃掉的比例")}${card(A.caughtN,"被抓次數")}${card(A.stunAvg,"每局用強光")}</div>`;
+  h+=`<h2>地圖：紅點＝被抓的位置，亮的格子＝待最久，藍框＝最多人在這裡關掉</h2><canvas id="map" width="480" height="600"></canvas>`;
+  h+=`<h2>按鈕有沒有人用（開始值班的人裡）</h2>`+table([["蹲",A.useCrouch,pct(A.useCrouch,S)],["回頭",A.useBack,pct(A.useBack,S)],["跑",A.useRun,pct(A.useRun,S)],["看操作說明",A.help,pct(A.help,A.total)]],S);
+  h+=`<h2>最多人點的東西</h2>`+table(A.clicks.map(([k,v])=>[LABEL[k]||k,v]));
+  h+=`<h2>躲藏（躲進哪裡）</h2>`+table(obj(A.hide,(k)=>"第 "+(+k+1)+" 個躲藏點"));
+  h+=`<h2>抽到的籤</h2>`+table(obj(A.fortune,(k)=>FORT[k]||k));
+  h+=`<h2>面紙星座</h2>`+table(obj(A.zodiac));
+  h+=`<h2>蚵仔煎卡</h2>`+table(obj(A.gacha,(k)=>GACHA[k]||k));
+  h+=`<h2>從哪裡打開</h2>`+table(obj(A.app).map(([k,v])=>[k,v,`${v}・中位數玩 ${A.appPlay[k]?mmss(A.appPlay[k][0]):"–"}`]));
+  h+=`<h2>手機順不順（每秒幀數）</h2><div class="row">${card(A.fps.avg||"–","中位數 FPS")}</div>`+table(["<20","20-30","30-45","45+"].map(k=>[k+" fps",A.fps[k]||0]))+table(Object.entries(A.fpsByOs).map(([k,v])=>[k,v[1],`${v[0]} fps（${v[1]} 局）`]));
+  h+=`<h2>系統／顯示卡</h2>`+table(obj(A.os))+table(A.gpu);
+  h+=`<h2>載入</h2><div class="row">${card(A.loadAvg?(A.loadAvg/1000).toFixed(1)+" 秒":"–","載入時間（中位數）")}${card(A.loadFailRuns,"有東西載入失敗的局")}</div>`+(A.loadFailFiles.length?table(A.loadFailFiles):"");
+  h+=`<h2>國家</h2>`+table(A.country);
+  out.innerHTML=h; drawMap(A);
+}
+function drawMap(A){
+  const c=$("#map"),g=c.getContext("2d"),SC=26,OX=40,OY=40; // 1 公尺 = 13px，格子 2 公尺
+  g.fillStyle="#0d0c0a";g.fillRect(0,0,c.width,c.height);
+  const zs=Object.entries(A.zones),mx=Math.max(1,...zs.map(z=>z[1]));
+  for(const [k,v] of zs){const [x,y]=k.split(",").map(Number);g.fillStyle=`rgba(240,192,96,${0.08+0.92*Math.sqrt(v/mx)})`;g.fillRect(OX+x*SC,OY+y*SC,SC-1,SC-1)}
+  const qm=Math.max(1,...A.quit.map(q=>q[1]));
+  for(const [k,v] of A.quit){const [x,y]=k.split(",").map(Number);g.strokeStyle=`rgba(90,160,255,${0.3+0.7*v/qm})`;g.lineWidth=3;g.strokeRect(OX+x*SC+2,OY+y*SC+2,SC-5,SC-5)}
+  g.fillStyle="#ff3b30";for(const [x,y] of A.caught){g.beginPath();g.arc(OX+x*SC/2,OY+y*SC/2,3,0,7);g.fill()}
+  g.fillStyle="#9a907c";g.font="16px sans-serif";g.fillText("警衛室",OX+0.5*SC/2,OY+35.2*SC/2);g.fillText("休息室",OX+20*SC/2,OY+1.5*SC/2);
+}
+$("#go").onclick=()=>{history.replaceState(null,"","?date="+$("#d").value);load()};
+load();
+</script></body></html>

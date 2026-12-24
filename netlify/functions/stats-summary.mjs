@@ -1,0 +1,75 @@
+// 2026-12-23 統計頁用：把某一天的匿名遊玩紀錄加總（結果快取 10 分鐘，過去的日子算一次就存起來）
+import { json, store, twDate } from "../lib/board.mjs";
+
+const inc = (o, k, v = 1) => { if (k === undefined || k === null || k === "") return; o[k] = (o[k] || 0) + v; };
+const top = (o, n = 40) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n);
+const median = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+
+async function compute(st, date) {
+  const { blobs } = await st.list({ prefix: `s/${date}/` });
+  const keys = blobs.map((b) => b.key), t0 = Date.now(), recs = [];
+  for (let i = 0; i < keys.length && Date.now() - t0 < 8000; i += 50) {
+    const part = await Promise.all(keys.slice(i, i + 50).map((k) => st.get(k, { type: "json" }).catch(() => null)));
+    recs.push(...part.filter(Boolean));
+  }
+  const A = { date, total: keys.length, counted: recs.length, started: 0, cleared: 0, lb: 0, help: 0, returning: 0,
+    playMin: { "<1": 0, "1-3": 0, "3-5": 0, "5-10": 0, "10+": 0 }, playMed: 0, playAvg: 0,
+    stunAvg: 0, chase: 0, escape: 0, caughtN: 0, caught: [], zones: {}, quit: {}, hide: {}, clicks: {}, fortune: {}, zodiac: {}, gacha: {},
+    useCrouch: 0, useBack: 0, useRun: 0, loadAvg: 0, loadFailRuns: 0, loadFailFiles: {}, fps: { avg: 0, "<20": 0, "20-30": 0, "30-45": 0, "45+": 0 }, fpsByOs: {},
+    os: {}, app: {}, country: {}, gpu: {}, appPlay: {} };
+  const play = [], loads = [], fpsA = [], osF = {};
+  for (const r of recs) {
+    const s = r.startMs > 0;
+    if (s) A.started++;
+    if (r.cleared) A.cleared++;
+    if (r.lb) A.lb++;
+    if (r.help) A.help++;
+    if (r.plays > 1) A.returning++;
+    inc(A.os, r.os); inc(A.app, r.app); inc(A.country, r.country); inc(A.gpu, r.gpu);
+    if (r.loadMs) loads.push(r.loadMs);
+    if (r.loadFail && r.loadFail.length) { A.loadFailRuns++; r.loadFail.forEach((f) => inc(A.loadFailFiles, f)); }
+    if (!s) continue;
+    const m = r.playS / 60; play.push(r.playS);
+    inc(A.playMin, m < 1 ? "<1" : m < 3 ? "1-3" : m < 5 ? "3-5" : m < 10 ? "5-10" : "10+");
+    (A.appPlay[r.app] ||= []).push(r.playS);
+    A.stunAvg += r.stun || 0; A.chase += r.chase || 0; A.escape += r.escape || 0;
+    (r.caught || []).forEach((c) => { A.caughtN++; if (A.caught.length < 3000) A.caught.push([c[1], c[2]]); });
+    for (const [k, v] of Object.entries(r.zones || {})) inc(A.zones, k, v);
+    if (!r.cleared && r.last) inc(A.quit, r.last);
+    for (const [k, v] of Object.entries(r.hide || {})) inc(A.hide, k, v);
+    for (const [k, v] of Object.entries(r.clicks || {})) inc(A.clicks, k, v);
+    if (r.fortune !== null && r.fortune !== undefined) inc(A.fortune, r.fortune);
+    if (r.zodiac) inc(A.zodiac, r.zodiac);
+    (r.gacha || []).forEach((g) => inc(A.gacha, g));
+    if (r.btn?.crouch) A.useCrouch++;
+    if (r.btn?.back) A.useBack++;
+    if (r.runS > 0) A.useRun++;
+    if (r.fps) { fpsA.push(r.fps); inc(A.fps, r.fps < 20 ? "<20" : r.fps < 30 ? "20-30" : r.fps < 45 ? "30-45" : "45+"); (osF[r.os] ||= []).push(r.fps); }
+  }
+  A.playMed = median(play); A.playAvg = play.length ? Math.round(play.reduce((a, b) => a + b, 0) / play.length) : 0;
+  A.stunAvg = A.started ? Math.round(A.stunAvg / A.started * 10) / 10 : 0;
+  A.loadAvg = loads.length ? Math.round(median(loads)) : 0;
+  A.fps.avg = fpsA.length ? Math.round(median(fpsA)) : 0;
+  for (const [o, a] of Object.entries(osF)) A.fpsByOs[o] = [Math.round(median(a)), a.length];
+  for (const [k, a] of Object.entries(A.appPlay)) A.appPlay[k] = [Math.round(median(a)), a.length];
+  A.clicks = top(A.clicks, 60); A.quit = top(A.quit, 30); A.gpu = top(A.gpu, 15); A.country = top(A.country, 10); A.loadFailFiles = top(A.loadFailFiles, 20);
+  return A;
+}
+
+export default async (req) => {
+  const u = new URL(req.url), today = twDate();
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get("date") || "") ? u.searchParams.get("date") : today;
+  const st = store(), ck = `agg/${date}`;
+  try {
+    const c = await st.get(ck, { type: "json" });
+    if (c && (c.final || Date.now() - c.at < 10 * 60 * 1000)) return json({ ...c.data, cachedAt: c.at });
+    const data = await compute(st, date);
+    const at = Date.now();
+    await st.setJSON(ck, { at, final: date < today && data.counted === data.total, data });
+    return json({ ...data, cachedAt: at });
+  } catch (e) {
+    return json({ error: "統計暫時算不出來" }, 500);
+  }
+};
+
+export const config = { path: "/api/stats/summary" };

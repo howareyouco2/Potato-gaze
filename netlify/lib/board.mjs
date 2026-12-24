@@ -46,7 +46,7 @@ async function keysUnder(st, prefix) {
 }
 
 export async function topList(st, scope, limit) {
-  const n = Math.max(1, Math.min(50, limit | 0 || 10));
+  const n = Math.max(1, Math.min(100, limit | 0 || 10));
   const keys = (await keysUnder(st, scope === "all" ? "a/" : `m/${twMonth()}/`)).slice(0, n);
   const rows = await Promise.all(keys.map((k) => st.get(k, { type: "json" })));
   return rows.filter(Boolean).map(row);
