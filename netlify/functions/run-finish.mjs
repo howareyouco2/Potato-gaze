@@ -1,7 +1,7 @@
 import { json, store, cleanName, twDate, twMonth, topList, clearDesc, addScore } from "../lib/board.mjs";
 
-const MIN_MS = 45 * 1000;
-const FAST_MS = 100 * 1000;
+const MIN_MS = 5 * 1000;   // 12/26 Matt：少於 5 秒直接擋（原本 45 秒）
+const FAST_MS = 10 * 1000;   // 12/26 Matt：只有 10 秒內破關才要審核（原本 100 秒）；軌跡、瞬移等作弊檢查照舊
 const MAX_MS = 3 * 3600 * 1000;
 
 export default async (req) => {
