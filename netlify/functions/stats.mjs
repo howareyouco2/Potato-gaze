@@ -30,6 +30,10 @@ export default async (req, context) => {
     fortune: b.fortune == null ? null : NUM(b.fortune, 999), zodiac: b.zodiac == null ? null : STR(b.zodiac, 6),
     gacha: (Array.isArray(b.gacha) ? b.gacha : []).slice(0, 10).map((x) => NUM(x, 999)),
     mode: b.mode === "safe" ? "safe" : "normal",   // 2026-12-24 我怕怕模式
+    pre: b.pre ? 1 : 0, stage: ["loading", "title", "play"].includes(b.stage) ? b.stage : "", leftMs: NUM(b.leftMs, 3.6e6), titleMs: NUM(b.titleMs, 600000),   // 12/25 更多數據
+    set: { hand: STR(b.set?.hand, 6), calm: b.set?.calm ? 1 : 0, sens: STR(b.set?.sens, 6), safe: b.set?.safe ? 1 : 0 },
+    firstActS: b.firstActS == null ? -1 : Math.max(-1, Math.min(36000, Math.round(Number(b.firstActS) || -1))), novel: NUM(b.novel, 100),
+    cat: { pet: NUM(b.cat?.pet, 999), feed: NUM(b.cat?.feed, 99), hiss: NUM(b.cat?.hiss, 99) },
     btn: MAP(b.btn, 10, 9999), runS: NUM(b.runS, 36000), fps: NUM(b.fps, 240), fpsLow: NUM(b.fpsLow, 240),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }

@@ -17,9 +17,17 @@ async function compute(st, date) {
     stunAvg: 0, chase: 0, escape: 0, caughtN: 0, caught: [], zones: {}, quit: {}, hide: {}, clicks: {}, fortune: {}, zodiac: {}, gacha: {},
     useCrouch: 0, useBack: 0, useRun: 0, loadAvg: 0, loadFailRuns: 0, loadFailFiles: {}, fps: { avg: 0, "<20": 0, "20-30": 0, "30-45": 0, "45+": 0 }, fpsByOs: {},
     os: {}, app: {}, country: {}, gpu: {}, appPlay: {},
-    safe: { started: 0, cleared: 0, playMed: 0, normalPlayMed: 0, clicks: {}, zones: {}, returning: 0 } };   // 2026-12-24 我怕怕模式
+    safe: { started: 0, cleared: 0, playMed: 0, normalPlayMed: 0, clicks: {}, zones: {}, returning: 0 },   // 2026-12-24 我怕怕模式
+    funnel: { visits: 0, leftLoading: 0, leftTitle: 0, started: 0, leftLoadingMed: 0, titleMed: 0 },   // 12/25 更多數據
+    setting: { hand: {}, calm: 0, sens: {} }, firstActMed: 0, noAct: 0,
+    novel: { opened: 0, half: 0, done: 0 }, cat: { petRuns: 0, pets: 0, feedRuns: 0, hissRuns: 0 },
+    gachaPerRun: 0, gachaRuns: 0, shares: {}, appClear: {} };
   const play = [], loads = [], fpsA = [], osF = {}, safePlay = [], normPlay = [];
+  const leftL = [], titleT = [], firstA = []; let gachaN = 0;
   for (const r of recs) {
+    A.funnel.visits++;
+    if (r.pre) { if (r.stage === "loading") { A.funnel.leftLoading++; if (r.leftMs) leftL.push(r.leftMs); } else A.funnel.leftTitle++; continue; }   // 還沒按開始就走的人：只算漏斗
+    if (r.titleMs) titleT.push(r.titleMs);
     const s = r.startMs > 0;
     if (s) A.started++;
     if (r.cleared) A.cleared++;
@@ -30,6 +38,14 @@ async function compute(st, date) {
     if (r.loadMs) loads.push(r.loadMs);
     if (r.loadFail && r.loadFail.length) { A.loadFailRuns++; r.loadFail.forEach((f) => inc(A.loadFailFiles, f)); }
     if (!s) continue;
+    A.funnel.started++;
+    if (r.set && r.set.hand) { inc(A.setting.hand, r.set.hand); if (r.set.calm) A.setting.calm++; inc(A.setting.sens, r.set.sens); }
+    if (r.firstActS >= 0) firstA.push(r.firstActS); else if (r.firstActS === -1 && r.stage === "play") A.noAct++;
+    if (r.novel > 0) { A.novel.opened++; if (r.novel >= 50) A.novel.half++; if (r.novel >= 97) A.novel.done++; }
+    if (r.cat) { if (r.cat.pet) { A.cat.petRuns++; A.cat.pets += r.cat.pet; } if (r.cat.feed) A.cat.feedRuns++; if (r.cat.hiss) A.cat.hissRuns++; }
+    if (r.gacha && r.gacha.length) { A.gachaRuns++; gachaN += r.gacha.length; }
+    for (const [k, v] of Object.entries(r.clicks || {})) if (/^(share|save)_/.test(k)) inc(A.shares, k, v);
+    (A.appClear[r.app] ||= [0, 0]); A.appClear[r.app][1]++; if (r.cleared) A.appClear[r.app][0]++;
     if (r.mode === "safe") {
       A.safe.started++; if (r.cleared) A.safe.cleared++; if (r.plays > 1) A.safe.returning++; safePlay.push(r.playS);
       for (const [k, v] of Object.entries(r.clicks || {})) inc(A.safe.clicks, k, v);
@@ -52,6 +68,8 @@ async function compute(st, date) {
     if (r.runS > 0) A.useRun++;
     if (r.fps) { fpsA.push(r.fps); inc(A.fps, r.fps < 20 ? "<20" : r.fps < 30 ? "20-30" : r.fps < 45 ? "30-45" : "45+"); (osF[r.os] ||= []).push(r.fps); }
   }
+  A.funnel.leftLoadingMed = Math.round(median(leftL)); A.funnel.titleMed = Math.round(median(titleT)); A.firstActMed = median(firstA);
+  A.gachaPerRun = A.gachaRuns ? Math.round(gachaN / A.gachaRuns * 10) / 10 : 0;
   A.safe.playMed = median(safePlay); A.safe.normalPlayMed = median(normPlay); A.safe.clicks = top(A.safe.clicks, 20);
   A.playMed = median(play); A.playAvg = play.length ? Math.round(play.reduce((a, b) => a + b, 0) / play.length) : 0;
   A.stunAvg = A.started ? Math.round(A.stunAvg / A.started * 10) / 10 : 0;

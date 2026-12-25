@@ -220,6 +220,13 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #gacha .gc.pg .tb{position:absolute;left:10px;top:8px;z-index:6;font:900 44px/1 sans-serif;color:#fff;text-shadow:0 0 14px var(--t),0 0 30px var(--t),0 2px 4px #000;transform:scale(0);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
 #gacha .gc.pg .tb.on{transform:scale(1) rotate(-8deg)}
 #gacha .sAct{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:gUp .4s ease-out}#gacha .sAct button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:#f2c14e;color:#2b2620;box-shadow:0 4px 0 #b0802a}#gacha .sAct button.th{background:#fff;color:#111;box-shadow:0 4px 0 #999}@keyframes gUp{from{opacity:0;transform:translateY(10px)}}
+#brag{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000e;padding:14px;pointer-events:auto}
+#brag img{max-width:min(92vw,480px);max-height:64vh;border-radius:10px;box-shadow:0 10px 40px #000;-webkit-touch-callout:default;user-select:auto}
+#brag small{color:#cfc6b0;font-size:13px}#brag .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+#brag button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 14px;background:#f2c14e;color:#2b2620;box-shadow:0 4px 0 #b0802a}
+#brag button.w{background:#fff;color:#111;box-shadow:0 4px 0 #999}#brag button.x{background:#ffffff22;color:#f3ecdb;box-shadow:none}
+#brag .busy{color:#f2c14e;font-weight:700}
+#overBrag{display:none;margin:0 auto 12px;font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 18px;background:#f2c14e;color:#2b2620;box-shadow:0 4px 0 #b0802a}
 #gachaFlash{position:fixed;inset:0;pointer-events:none;z-index:18;opacity:0;background:radial-gradient(circle,var(--fc,#fff) 0,transparent 70%)}
 #gachaFlash.on{animation:gFlash .9s ease-out}@keyframes gFlash{12%{opacity:1}}
 #gacha{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:17;pointer-events:auto}
@@ -331,7 +338,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 <div id="tasks"><div class="nb"><div class="hd"><div><div class="tag">交接本 ・ 夜班</div><h3>找到，帶回警衛室</h3></div><div class="cnt" id="taskCnt">0<span> / 3</span></div></div><ul id="taskList"></ul><div class="joke" id="taskJoke"></div><small>按 E 或點一下關閉</small></div></div>
 <div id="novel"><div class="pg"><div class="nh"><div><div class="tag">桌上的小說</div><h3 id="novTitle"></h3></div><button id="novX" aria-label="關閉">×</button></div><div id="novBody"></div><div class="nf"><button id="novSm">A－</button><span id="novPct"></span><button id="novLg">A＋</button></div></div></div>
 <div id="fortune"><div class="fc" id="fortCard"></div><small>點卡片翻面・點旁邊關閉</small></div>
-<div id="gachaFlash"></div><div id="gacha"><div class="gc" id="gachaCard"></div><small id="gachaDex"></small><div id="gachaTip">👆 點卡片可以翻到背面</div><small id="gachaExit">點卡片以外的地方離開</small></div>
+<div id="gachaFlash"></div><div id="brag"><div class="busy" id="bragBusy">炫耀圖畫圖中……</div><img id="bragImg" alt="炫耀圖"><small id="bragHint">長按圖片可以儲存</small><div class="row"><button id="bragShare">分享</button><button class="w" id="bragTh">發到 Threads</button><button class="w" id="bragCopy">複製文字和連結</button><button class="x" id="bragX">關閉</button></div></div><div id="gacha"><div class="gc" id="gachaCard"></div><small id="gachaDex"></small><div id="gachaTip">👆 點卡片可以翻到背面</div><small id="gachaExit">點卡片以外的地方離開</small></div>
 <div id="stamBox"><div id="stam"></div></div>
 <div id="grainFx" style="position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.06;mix-blend-mode:overlay;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;);animation:grain .4s steps(3) infinite"></div>
 <div id="vign"></div>
@@ -345,7 +352,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 </div></div>
 <div class="sc-scan"></div><div class="sc-grain"></div><div class="sc-vig"></div><div class="sc-flash"></div>
 <div class="sc-osd">● REC　CAM ??<b>訊號中斷</b></div></div></div>
-<div id="over"><div><h2 id="overT"></h2><p id="overP"></p><div id="lbWin"></div><button id="overB">再來一次</button></div></div>
+<div id="over"><div><h2 id="overT"></h2><p id="overP"></p><div id="lbWin"></div><button id="overBrag">✨ 炫耀</button><button id="overB">再來一次</button></div></div>
 <div id="lbView"><div class="lbBox"><h2>排行榜</h2><p class="lbNote">紀錄存在這台裝置的這個瀏覽器裡</p><div id="lbList"></div><button id="lbClose">關閉</button></div></div>
 
 <style>
@@ -3234,6 +3241,78 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     void c.offsetWidth;
     c.style.animation = "";
     setTimeout(() => { $("gacha").style.display = "flex"; viewing = "gacha"; }, 400);
+  }, brag = async function(kind, d = {}) {   // 12/25 Matt：炫耀圖。用 canvas 自己畫（不截網頁），1080x1350 JPG
+    const B = $("brag"), img = $("bragImg"), URLG = "https://potato-gaze.netlify.app";
+    let dex = []; try { dex = JSON.parse(localStorage.getItem("okDex2") || "[]"); } catch (_) {}
+    let name = ""; try { name = localStorage.getItem(LB_NAME) || ""; } catch (_) {} if (!name) name = "無名夜班店員";
+    const tm = (x) => fmtT(x | 0), Q = (t) => "『" + t + "』";
+    const T = {
+      card: [`我有 ${d.tier} 級${Q(d.name)}`, "你有嗎？", `我抽到 ${d.tier} 級${Q(d.name)}了，換你試試手氣。`],
+      clear: ["我撐到下班了", `${tm(d.sec)} 交班完成，你敢值班嗎？`, `我在夜班撐到下班了，${tm(d.sec)} 就交班。你敢來值夜班嗎？`],
+      record: [`新紀錄 ${tm(d.sec)}`, "有人比我快嗎？", `新紀錄！${tm(d.sec)} 就交班下班，誰來挑戰我？`],
+      lose: ["我被馬鈴薯人抓走了", "誰來幫我報仇？", "我在夜班被馬鈴薯人抓走了……誰來幫我報仇？"],
+      achv: [`收集 ${dex.length} / ${GACHA.length} 張`, "你收了幾張？", `我收集了 ${dex.length} 張馬鈴薯紳士卡，收藏家就是我，你呢？`],
+    }[kind];
+    const shareText = T[2] + "\n" + URLG;
+    $("bragX").onclick = (e) => { e.stopPropagation(); B.style.display = "none"; viewing = d.back || null; if (d.back === "gacha") $("gacha").style.display = "flex"; if (d.back === "over") $("over").style.display = "grid"; };
+    B.onclick = (e) => e.stopPropagation();
+    if (!B._t) { B._t = 1; ["touchstart", "touchmove", "touchend"].forEach((ev) => B.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); }
+    B.style.display = "flex"; viewing = "brag"; img.style.display = "none"; $("bragBusy").style.display = ""; $("bragHint").style.visibility = "hidden";
+    try { document.exitPointerLock(); } catch (_) {}
+    stat("click", "brag_" + kind);
+    const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+    try { await Promise.all(["900 96px GameSerif", "700 44px GameSans", "500 30px GameSans", "28px GamePixel"].map((f) => document.fonts.load(f, "我有你嗎0123ABC"))); await document.fonts.ready; } catch (_) {}
+    let pic = null, thumbs = [];
+    if (kind === "card") pic = await loadImg("assets/cards/f" + String(d.idx + 1).padStart(2, "0") + ".jpg");
+    else if (kind === "lose") pic = await loadImg("assets/caught.jpg");
+    else if (kind === "achv") thumbs = await Promise.all(dex.slice(0, 30).map((i) => loadImg("assets/cards/t" + String(i + 1).padStart(2, "0") + ".jpg")));
+    const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+    const TCOL = { S: "#f07673", A: "#f2a65a", B: "#f5dc7a", C: "#dff7a3", D: "#b5e35a" }, accent = kind === "card" ? TCOL[d.tier] : kind === "lose" ? "#e8534a" : "#f2c14e";
+    // 背景：監視器畫面的暗黃、掃描線、暗角（跟遊戲同一個味道）
+    const bg = g.createRadialGradient(W / 2, H * 0.42, 80, W / 2, H * 0.5, H * 0.75); bg.addColorStop(0, "#2c2519"); bg.addColorStop(1, "#0b0a08"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = "rgba(255,255,255,0.025)"; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+    g.font = "28px GamePixel, monospace"; g.textBaseline = "middle"; g.fillStyle = "#e33"; g.beginPath(); g.arc(58, 52, 10, 0, 7); g.fill();
+    g.fillStyle = "#e9e2cf"; g.textAlign = "left"; g.fillText("REC  CAM 01", 80, 54);
+    const dt = new Date(), pad = (n) => String(n).padStart(2, "0"); g.textAlign = "right"; g.fillText(`${dt.getFullYear()}.${pad(dt.getMonth() + 1)}.${pad(dt.getDate())}  ${pad(dt.getHours())}:${pad(dt.getMinutes())}`, W - 50, 54);
+    const fit = (txt, font, size, min, maxW) => { let z = size; do { g.font = font.replace("%", z); if (g.measureText(txt).width <= maxW) break; z -= 2; } while (z > min); return z; };
+    // 標題、副標
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    fit(T[0], "900 %px GameSerif, serif", 96, 40, W - 110);
+    g.save(); g.shadowColor = accent; g.shadowBlur = 26; g.fillStyle = "#f6efdc"; g.fillText(T[0], W / 2, 190); g.restore();
+    fit(T[1], "700 %px GameSans, sans-serif", 46, 26, W - 140); g.fillStyle = accent; g.fillText(T[1], W / 2, 262);
+    // 中間的大圖：稍微歪、有陰影
+    const drawTilted = (fn, cx, cy, w, h, ang) => { g.save(); g.translate(cx, cy); g.rotate(ang); g.shadowColor = "rgba(0,0,0,0.65)"; g.shadowBlur = 50; g.shadowOffsetY = 22; g.fillStyle = "#f6f0e2"; g.fillRect(-w / 2 - 14, -h / 2 - 14, w + 28, h + 28); g.shadowColor = "transparent"; fn(-w / 2, -h / 2, w, h); g.restore(); };
+    const cx = W / 2, cy = 690;
+    if (kind === "card" && pic) drawTilted((x, y, w, h) => g.drawImage(pic, x, y, w, h), cx, cy, 480, 720, -0.05);
+    else if (kind === "lose" && pic) drawTilted((x, y, w, h) => { const r = Math.max(w / pic.width, h / pic.height), sw = w / r, sh = h / r; g.drawImage(pic, (pic.width - sw) / 2, (pic.height - sh) / 2, sw, sh, x, y, w, h); g.fillStyle = "rgba(160,0,0,0.18)"; g.fillRect(x, y, w, h); }, cx, cy, 760, 600, 0.04);
+    else if (kind === "achv") drawTilted((x, y, w, h) => { g.fillStyle = "#1c1915"; g.fillRect(x, y, w, h); const cols = 6, cw = (w - 40) / cols, chh = cw * 1.5; for (let i = 0; i < 30; i++) { const tx = x + 20 + (i % cols) * cw, ty = y + 20 + (i / cols | 0) * (chh + 6); const t = thumbs[i]; if (t) g.drawImage(t, tx + 3, ty, cw - 6, chh); else { g.fillStyle = "#2c2822"; g.fillRect(tx + 3, ty, cw - 6, chh); g.fillStyle = "#5a5448"; g.font = "700 34px GameSans, sans-serif"; g.textAlign = "center"; g.fillText("？", tx + cw / 2, ty + chh / 2 + 12); } } }, cx, cy, 760, 780, -0.035);
+    else if (kind === "lose") drawTilted((x, y, w, h) => {   // 抓人的圖沒載到：改畫一張「協尋」紙
+      g.fillStyle = "#f6f0e2"; g.fillRect(x, y, w, h); g.textAlign = "center"; g.fillStyle = "#c62828"; g.font = "900 120px GameSerif, serif"; g.fillText("協　尋", 0, y + 200);
+      g.fillStyle = "#2b2620"; g.font = "700 44px GameSans, sans-serif"; g.fillText("夜班店員在值班時失蹤", 0, y + 320); g.font = "500 34px GameSans, sans-serif"; g.fillStyle = "#6a5f4c"; g.fillText("最後出現在零食區附近", 0, y + 390);
+    }, cx, cy, 720, 560, 0.04);
+    else drawTilted((x, y, w, h) => {   // 破關／新紀錄：一張打卡單
+      g.fillStyle = "#f6f0e2"; g.fillRect(x, y, w, h); g.fillStyle = "#2b2620"; g.textAlign = "center";
+      g.font = "900 58px GameSerif, serif"; g.fillText(kind === "record" ? "最快交班紀錄" : "夜班交班單", 0, y + 110);
+      g.strokeStyle = "#2b262044"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + 50, y + 150); g.lineTo(x + w - 50, y + 150); g.stroke();
+      g.font = "900 150px GameSerif, serif"; g.fillStyle = kind === "record" ? "#c62828" : "#2b2620"; g.fillText(tm(d.sec), 0, y + 330);
+      g.font = "500 36px GameSans, sans-serif"; g.fillStyle = "#6a5f4c"; g.fillText(`閃暈馬鈴薯人 ${d.stun || 0} 次　被抓 ${d.caught || 0} 次`, 0, y + 410);
+      g.save(); g.translate(w / 2 - 120, y + h - 110); g.rotate(-0.22); g.strokeStyle = "#c62828"; g.lineWidth = 7; g.strokeRect(-110, -44, 220, 88); g.fillStyle = "#c62828"; g.font = "900 48px GameSerif, serif"; g.fillText(kind === "record" ? "新紀錄" : "已下班", 0, 17); g.restore();
+    }, cx, cy, 720, 600, -0.04);
+    // 最下面：名字、收集進度、遊戲名稱
+    g.textAlign = "center"; g.fillStyle = "#f3ecdb"; fit("值班員　" + name, "700 %px GameSans, sans-serif", 44, 26, W - 120); g.fillText("值班員　" + name, W / 2, 1150);
+    g.fillStyle = "#cfc6b0"; const prog = `馬鈴薯紳士卡 收集 ${dex.length} / ${GACHA.length}`; fit(prog, "500 %px GameSans, sans-serif", 34, 22, W - 140); g.fillText(prog, W / 2, 1205);
+    g.fillStyle = accent; fit("《洋芋片的凝視》 potato-gaze.netlify.app", "700 %px GameSans, sans-serif", 34, 20, W - 140); g.fillText("《洋芋片的凝視》 potato-gaze.netlify.app", W / 2, 1275);
+    const vg = g.createRadialGradient(W / 2, H / 2, H * 0.45, W / 2, H / 2, H * 0.8); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.45)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    const blob = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.9));
+    if (B.style.display === "none") return;
+    if (img._u) URL.revokeObjectURL(img._u); img._u = URL.createObjectURL(blob); img.src = img._u; img.style.display = ""; $("bragBusy").style.display = "none"; $("bragHint").style.visibility = "visible";
+    const file = new File([blob], "洋芋片的凝視_炫耀.jpg", { type: "image/jpeg" });
+    const canFile = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    $("bragShare").style.display = canFile || navigator.share ? "" : "none";
+    $("bragHint").textContent = canFile ? "長按圖片可以儲存" : "長按圖片可以儲存（這支手機不能直接分享圖片）";
+    $("bragShare").onclick = async (e) => { e.stopPropagation(); stat("click", "brag_share_" + kind); try { if (canFile) await navigator.share({ files: [file], text: shareText }); else await navigator.share({ text: shareText }); } catch (_) {} };
+    $("bragTh").onclick = (e) => { e.stopPropagation(); stat("click", "brag_threads_" + kind); const u = "https://www.threads.net/intent/post?text=" + encodeURIComponent(shareText); try { const w = window.open(u, "_blank"); if (!w) location.href = u; } catch (_) { location.href = u; } };
+    $("bragCopy").onclick = async (e) => { e.stopPropagation(); stat("click", "brag_copy_" + kind); let ok = false; try { await navigator.clipboard.writeText(shareText); ok = true; } catch (_) { try { const ta = document.createElement("textarea"); ta.value = shareText; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (_) {} } toast(ok ? "文字和連結複製好了，貼到哪裡都可以。" : "這裡不能複製，長按圖片存起來再分享吧。"); };
   }, gTone = function(f, t0, dur, type = "sine", vol = 0.15, f2 = 0) {   // 12/25 Matt：抽卡要有音效跟回饋（全部自己合成的聲音）
     if (!AC) return; const t = AC.currentTime + t0, o = AC.createOscillator(), g = AC.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
@@ -3306,38 +3385,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
           b1.onclick = (e) => { e.stopPropagation(); $("gacha").style.display = "none"; viewing = null; openColBook(); };
           box.append(b1);
         }
-        const b2 = document.createElement("button"); b2.className = "th"; b2.textContent = "分享到脆";
-        b2.onclick = async (e) => {
-          e.stopPropagation(); stat("click", "share_card_" + tier);
-          const brag = { S: "只有 3% 的機率 🥔✨", A: "A 級，手氣不錯 🥔", B: "B 級，還行 🥔", C: "C 級……普普通通 🥔", D: "D 級，至少不是衛生紙 🥔" }[tier];
-          const txt = "我在《洋芋片的凝視》抽到 " + tier + " 級「" + G[1] + "」！" + brag + "\n你抽得到什麼？\nhttps://potato-gaze.netlify.app";
-          try {   // 手機可以的話連卡片圖一起分享（選 Threads 就會帶圖）
-            const blob = await gShareImg(), file = new File([blob], "potato_card_" + nn + ".jpg", { type: "image/jpeg" });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: txt }); return; }
-          } catch (err) { if (err && err.name === "AbortError") return; }
-          const url = "https://www.threads.net/intent/post?text=" + encodeURIComponent(txt);
-          try { const w = window.open(url, "_blank"); if (!w) location.href = url; } catch (_) { location.href = url; }
-        };
-        const b3 = document.createElement("button"); b3.className = "th"; b3.textContent = "⬇️ 下載圖片";   // 12/25 Matt：或下載圖片自己分享
-        b3.onclick = async (e) => {
-          e.stopPropagation(); stat("click", "save_card_" + tier);
-          try {
-            const blob = await gShareImg(), u = URL.createObjectURL(blob), aEl = document.createElement("a");
-            aEl.href = u; aEl.download = "洋芋片的凝視_" + tier + "_" + G[1] + ".jpg"; document.body.appendChild(aEl); aEl.click(); aEl.remove();
-            setTimeout(() => URL.revokeObjectURL(u), 4000);
-            toast("圖片下載好了，可以到相簿或下載資料夾找。\n沒有反應的話，長按卡片也可以存圖。");
-          } catch (_) { toast("這裡不能下載，長按卡片可以存圖。"); }
-        };
-        const gShareImg = async () => {   // 分享圖：卡片正面＋下面一行遊戲名稱、等級、網址（720x1120）
-          const im = new Image(); im.crossOrigin = "anonymous"; im.src = "assets/cards/f" + nn + ".jpg"; await im.decode();
-          const cv = document.createElement("canvas"); cv.width = 720; cv.height = 1120; const g = cv.getContext("2d");
-          const bg = g.createLinearGradient(0, 0, 0, 1120); bg.addColorStop(0, "#1b1712"); bg.addColorStop(1, "#0b0a08"); g.fillStyle = bg; g.fillRect(0, 0, 720, 1120);
-          g.save(); g.shadowColor = COL[tier]; g.shadowBlur = tier === "S" ? 50 : 24; g.drawImage(im, 60, 40, 600, 900); g.restore();
-          g.textAlign = "center"; g.fillStyle = COL[tier]; g.font = "900 46px sans-serif"; g.fillText(tier + " 級　" + G[1], 360, 1005);
-          g.fillStyle = "#cfc6b0"; g.font = "600 26px sans-serif"; g.fillText("洋芋片的凝視　potato-gaze.netlify.app", 360, 1060);
-          return await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.9));
-        };
-        box.append(b2, b3); $("gachaExit").before(box); c._sAct = box;
+        const b2 = document.createElement("button"); b2.className = "th"; b2.textContent = "✨ 炫耀";   // 12/25 Matt：炫耀圖（取代原本的分享到脆／下載圖片）
+        b2.onclick = (e) => { e.stopPropagation(); $("gacha").style.display = "none"; brag("card", { tier, name: G[1], idx: gi, back: "gacha" }); };
+        box.append(b2);
+        if (isNew && [10, 20, 30].includes(dex.length)) { const b3 = document.createElement("button"); b3.className = "th"; b3.textContent = "🏆 炫耀收集 " + dex.length + " 張"; b3.onclick = (e) => { e.stopPropagation(); $("gacha").style.display = "none"; brag("achv", { back: "gacha" }); }; box.append(b3); }
+        $("gachaExit").before(box); c._sAct = box;
       }
     };
     c._reveal = reveal;
@@ -4042,11 +4094,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         over("被馬鈴薯人抓到了", `失誤：${why}
 提示：${tip}
 
-拿到的零食掉回了貨架上。回到警衛室，再試一次。`, "回警衛室", respawn);
+拿到的零食掉回了貨架上。回到警衛室，再試一次。`, "回警衛室", respawn, () => brag("lose", { back: "over" }));
       }, 2900);
     }, 320);
-  }, over = function(t, p, b, fn) {
+  }, over = function(t, p, b, fn, bragFn) {
     $("lbWin").style.display = "none";
+    const ob = $("overBrag"); ob.style.display = bragFn ? "block" : "none"; ob.onclick = bragFn ? (e) => { e.stopPropagation(); $("over").style.display = "none"; bragFn(); } : null;
     $("overT").textContent = t;
     $("overP").textContent = p;
     $("overB").textContent = b;
@@ -4735,7 +4788,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (TASK.length && TASK.every((t) => t.got) && safe) {
       dead = true;
       const sec2 = (now - roundT0) / 1e3 | 0;
-      over(SAFE_MODE ? "探險完成！" : "交班完成！", SAFE_MODE ? `${fmtT(sec2)}內找齊了今晚的零食。今晚很平靜……真的嗎？` : `${fmtT(sec2)}內找齊了今晚的零食。閃暈馬鈴薯人 ${stunN} 次、被抓 ${caughtN} 次。`, "再玩一次", () => newRound(false));
+      let winRec = false;   // 12/25 自己的最快紀錄（我怕怕模式不算）
+      if (!SAFE_MODE) try { const bst = +localStorage.getItem("pgBestSec") || 0; if (!bst || sec2 < bst) { winRec = !!bst; localStorage.setItem("pgBestSec", String(sec2)); } } catch (_) {}
+      over(SAFE_MODE ? "探險完成！" : "交班完成！", SAFE_MODE ? `${fmtT(sec2)}內找齊了今晚的零食。今晚很平靜……真的嗎？` : `${fmtT(sec2)}內找齊了今晚的零食。閃暈馬鈴薯人 ${stunN} 次、被抓 ${caughtN} 次。`, "再玩一次", () => newRound(false), () => brag(winRec ? "record" : "clear", { sec: sec2, stun: stunN, caught: caughtN, back: "over" }));
       stat("clear");
       if (SAFE_MODE) { try { $("lbWin").style.display = "block"; $("lbWin").textContent = "我怕怕模式不列入排行榜。想上榜的話，用「開始值班」再挑戰一次！"; } catch (_) {} return; }
       lbShowWin(sec2);
