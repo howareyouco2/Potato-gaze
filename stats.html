@@ -32,6 +32,13 @@ async function load(){
   $("#info").textContent=`共 ${A.total} 筆${A.counted<A.total?`（先算了 ${A.counted} 筆）`:""}・${new Date(A.cachedAt).toLocaleTimeString()} 更新`;
   const S=A.started;
   let h=`<h2>總覽</h2><div class="row">${card(A.total,"打開遊戲")}${card(S+"（"+pct(S,A.total)+"）","按下開始值班")}${card(pct(A.cleared,S),"破關率")}${card(pct(A.lb,A.cleared),"破關後留名字")}${card(mmss(A.playMed),"玩多久（中位數）")}${card(pct(A.returning,A.total),"玩第二次以上")}</div>`;
+  const U=A.funnel||{visits:0};   // 12/25 更多數據
+  if(U.visits){h+=`<h2>進來的人在哪裡離開</h2><div class="row">${card(U.visits,"打開網頁")}${card(U.leftLoading+"（"+pct(U.leftLoading,U.visits)+"）","載入中就離開")}${card(U.leftTitle+"（"+pct(U.leftTitle,U.visits)+"）","看到標題沒按開始")}${card(U.started+"（"+pct(U.started,U.visits)+"）","有開始值班")}</div><div class="row">${card(((U.titleMed||0)/1000).toFixed(1)+" 秒","載入到能按開始（中位數）")}${card(((U.leftLoadingMed||0)/1000).toFixed(1)+" 秒","載入中離開的人等了多久")}${card((A.firstActMed||0)+" 秒","開始後第一次互動（中位數）")}${card(A.noAct||0,"整局都沒點任何東西")}</div>`;}
+  if(A.setting){const H=A.setting.hand||{};h+=`<h2>操作設定</h2><div class="row">${card(pct(H.two||0,S),"雙手操作")}${card(pct(H.R||0,S),"右手單手")}${card(pct(H.L||0,S),"左手單手")}${card(pct(A.setting.calm,S),"開減少晃動")}</div>`;}
+  if(A.novel){h+=`<h2>小說《店長》</h2><div class="row">${card(A.novel.opened,"有打開")}${card(pct(A.novel.half,A.novel.opened),"讀過一半")}${card(pct(A.novel.done,A.novel.opened),"讀完")}</div>`;}
+  if(A.cat){h+=`<h2>貓咪鹽巴</h2><div class="row">${card(pct(A.cat.petRuns,S),"有摸貓的局")}${card(A.cat.pets,"總共摸了幾下")}${card(A.cat.feedRuns,"有餵罐罐的局")}${card(A.cat.hissRuns,"看到牠炸毛的局")}</div>`;}
+  h+=`<h2>抽卡和分享</h2><div class="row">${card(A.gachaRuns||0,"有抽卡的局")}${card(A.gachaPerRun||0,"每局平均抽幾張")}</div>`+((A.shares&&Object.keys(A.shares).length)?table(Object.entries(A.shares).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k.replace("share_card_","分享到脆 ").replace("save_card_","下載圖片 ").replace("share_s","分享到脆 S（舊）"),v])):"<small>還沒有人分享</small>");
+  if(A.appClear){h+=`<h2>從哪裡來的破關率</h2>`+table(Object.entries(A.appClear).map(([k,v])=>[k,v[0]+" / "+v[1]+"（"+pct(v[0],v[1])+"）"]));}
   const F=A.safe||{started:0};
   h+=`<h2>我怕怕模式</h2><div class="row">${card(F.started+"（"+pct(F.started,S)+"）","選我怕怕模式")}${card(mmss(F.playMed||0),"我怕怕玩多久（中位數）")}${card(mmss(F.normalPlayMed||0),"一般模式玩多久（中位數）")}${card(pct(F.cleared,F.started),"我怕怕破關率")}${card(pct(F.returning,F.started),"我怕怕的回頭客")}</div>`+(F.clicks&&F.clicks.length?`<small>我怕怕模式最多人點的東西</small>`+table(F.clicks.map(([k,v])=>[LABEL[k]||k,v])):"");
   h+=`<h2>玩多久</h2>`+table(Object.entries(A.playMin).map(([k,v])=>[k+" 分鐘",v,`${v}（${pct(v,S)}）`]));

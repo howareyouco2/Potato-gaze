@@ -212,6 +212,16 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #novel .nf button{font:inherit;font-size:16px;font-weight:700;min-width:56px;min-height:40px;border:1px solid #00000022;border-radius:8px;background:#fffdf6;color:#2b2620}
 #fortune{position:fixed;inset:0;background:#000c;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:17;pointer-events:auto}
 #fortune small{color:#cfc6b0}
+#gacha .gc.pg .cover{position:absolute;inset:0;z-index:5;border-radius:12px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--t) 55%,#000) 0,#14110d 70%);box-shadow:0 0 0 3px #f2c14e88 inset,0 0 40px var(--t);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#f3ecdb;font-weight:800;letter-spacing:.12em;transition:opacity .35s,transform .35s}
+#gacha .gc.pg .cover b{font-size:clamp(20px,6vw,30px)}#gacha .gc.pg .cover i{font-style:normal;font-size:13px;opacity:.75;letter-spacing:.3em}
+#gacha .gc.pg .cover.sh{animation:gShake .09s linear infinite}#gacha .gc.pg .cover.sh2{animation:gShake .05s linear infinite}
+@keyframes gShake{25%{transform:translate(-3px,1px) rotate(-1deg)}75%{transform:translate(3px,-1px) rotate(1deg)}}
+#gacha .gc.pg .cover.open{opacity:0;transform:scale(1.25);pointer-events:none}
+#gacha .gc.pg .tb{position:absolute;left:10px;top:8px;z-index:6;font:900 44px/1 sans-serif;color:#fff;text-shadow:0 0 14px var(--t),0 0 30px var(--t),0 2px 4px #000;transform:scale(0);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
+#gacha .gc.pg .tb.on{transform:scale(1) rotate(-8deg)}
+#gacha .sAct{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:gUp .4s ease-out}#gacha .sAct button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:#f2c14e;color:#2b2620;box-shadow:0 4px 0 #b0802a}#gacha .sAct button.th{background:#fff;color:#111;box-shadow:0 4px 0 #999}@keyframes gUp{from{opacity:0;transform:translateY(10px)}}
+#gachaFlash{position:fixed;inset:0;pointer-events:none;z-index:18;opacity:0;background:radial-gradient(circle,var(--fc,#fff) 0,transparent 70%)}
+#gachaFlash.on{animation:gFlash .9s ease-out}@keyframes gFlash{12%{opacity:1}}
 #gacha{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:17;pointer-events:auto}
 #gacha small{color:#cfc6b0;font-size:13px}#gachaTip{color:#f2c14e;font-size:15px;font-weight:700;animation:gTip 1.6s ease-in-out infinite}@keyframes gTip{50%{opacity:.45}}
 #gacha .gc.pg{--cw:min(82vw,440px,58vh);width:var(--cw);height:calc(var(--cw) * 1.5);padding:0;background:none;border:none;box-shadow:none;perspective:1400px;cursor:pointer}
@@ -321,7 +331,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 <div id="tasks"><div class="nb"><div class="hd"><div><div class="tag">交接本 ・ 夜班</div><h3>找到，帶回警衛室</h3></div><div class="cnt" id="taskCnt">0<span> / 3</span></div></div><ul id="taskList"></ul><div class="joke" id="taskJoke"></div><small>按 E 或點一下關閉</small></div></div>
 <div id="novel"><div class="pg"><div class="nh"><div><div class="tag">桌上的小說</div><h3 id="novTitle"></h3></div><button id="novX" aria-label="關閉">×</button></div><div id="novBody"></div><div class="nf"><button id="novSm">A－</button><span id="novPct"></span><button id="novLg">A＋</button></div></div></div>
 <div id="fortune"><div class="fc" id="fortCard"></div><small>點卡片翻面・點旁邊關閉</small></div>
-<div id="gacha"><div class="gc" id="gachaCard"></div><small id="gachaDex"></small><div id="gachaTip">👆 點卡片可以翻到背面</div><small id="gachaExit">點卡片以外的地方離開</small></div>
+<div id="gachaFlash"></div><div id="gacha"><div class="gc" id="gachaCard"></div><small id="gachaDex"></small><div id="gachaTip">👆 點卡片可以翻到背面</div><small id="gachaExit">點卡片以外的地方離開</small></div>
 <div id="stamBox"><div id="stam"></div></div>
 <div id="grainFx" style="position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.06;mix-blend-mode:overlay;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;);animation:grain .4s steps(3) infinite"></div>
 <div id="vign"></div>
@@ -1099,6 +1109,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       catPet();
       return;
     }
+    if (k === "catfood") { catFeed(); return; }
     if (k === "upstairs") {
       toast("理論上這會通往二樓，但二樓還沒做。");
       return;
@@ -3184,6 +3195,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       b.addEventListener("scroll", () => {
         const m = b.scrollHeight - b.clientHeight;
         $("novPct").textContent = m > 0 ? Math.round(b.scrollTop / m * 100) + "%" : "";
+        if (m > 0) stat("novel", b.scrollTop / m * 100);   // 12/25 後台：《店長》讀到幾 %
       }, { passive: true });
       ["touchstart", "touchmove", "touchend"].forEach((ev) => $("novel").addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
     }
@@ -3203,6 +3215,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (tissueUsed) { toast("一個屁股限購一包。"); return; }
     tissueUsed = true;
     const Z = ZODIAC[Math.random() * 12 | 0], c = $("gachaCard");
+    document.querySelectorAll("#gacha .sAct").forEach((x) => x.remove()); $("gachaTip").style.visibility = "visible";
     stat("zodiac", Z[1]);
     sfx.noise(0.25, 200, 900, 0.25, 3);
     c.textContent = "";
@@ -3221,6 +3234,34 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     void c.offsetWidth;
     c.style.animation = "";
     setTimeout(() => { $("gacha").style.display = "flex"; viewing = "gacha"; }, 400);
+  }, gTone = function(f, t0, dur, type = "sine", vol = 0.15, f2 = 0) {   // 12/25 Matt：抽卡要有音效跟回饋（全部自己合成的聲音）
+    if (!AC) return; const t = AC.currentTime + t0, o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }, gClick = function(t0, vol = 0.12, f = 2600) {
+    if (!AC) return; const n = AC.sampleRate * 0.03 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+    const s2 = AC.createBufferSource(); s2.buffer = b; const bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 2; const g = AC.createGain(); g.gain.value = vol;
+    s2.connect(bp).connect(g).connect(master); s2.start(AC.currentTime + t0);
+  }, gSfx = function(k, tier) {
+    const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
+    if (k === "pull") {   // 投幣叮噹 → 轉把喀啦喀啦 → 扭蛋掉下來咚
+      gTone(1900, 0, 0.25, "triangle", 0.12); gTone(2500, 0.06, 0.3, "triangle", 0.09);
+      for (let i = 0; i < 9; i++) gClick(0.2 + i * 0.075, 0.13, 2200 + (i % 2) * 500);
+      gTone(140, 0.95, 0.22, "sine", 0.3, 70); gClick(1.0, 0.18, 900); gClick(1.12, 0.1, 1200); buzz(30);
+    } else if (k === "suspense") {
+      const L = tier === "S" ? 1.3 : tier === "A" ? 0.8 : 0.35;
+      gTone(220, 0, L, "sawtooth", tier === "S" ? 0.05 : 0.03, tier === "S" ? 880 : 440);
+      if (tier === "S" || tier === "A") for (let i = 0; i < (tier === "S" ? 10 : 5); i++) gClick(i * L / (tier === "S" ? 10 : 5), 0.06, 4000);
+    } else if (k === "reveal") {
+      const N = { S: [523, 659, 784, 1047, 1319, 1568], A: [523, 659, 784, 1047], B: [659, 880], C: [784], D: [659] }[tier];
+      N.forEach((f, i) => gTone(f, i * 0.07, tier === "S" ? 0.9 : 0.5, "triangle", tier === "S" ? 0.16 : 0.12));
+      if (tier === "S") { gTone(60, 0, 0.8, "sine", 0.4, 40); for (let i = 0; i < 14; i++) gTone(2000 + Math.random() * 3000, 0.3 + i * 0.05, 0.25, "sine", 0.03); buzz([60, 40, 60, 40, 160]); }
+      else if (tier === "A") { gTone(80, 0, 0.5, "sine", 0.25, 50); buzz([40, 30, 80]); }
+      else buzz(20);
+    } else if (k === "new") { for (let i = 0; i < 6; i++) gTone(1800 + i * 220, 0.5 + i * 0.04, 0.18, "sine", 0.05); }
+    else if (k === "flip") { gTone(500, 0, 0.18, "sine", 0.05, 1400); gClick(0.02, 0.05, 3000); }
   }, drawGacha = function() {
     if (gachaLeft <= 0) { toast("這局的三張都抽完了，下一局再來。"); return; }
     gachaLeft--;
@@ -3236,11 +3277,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (isNew) { dex.push(gi); try { localStorage.setItem("okDex2", JSON.stringify(dex)); } catch (_) {} }
     if (tier === "S") {   // 23:09 Matt：抽到 S 可以到抽卡機旁邊的「卡片收集家名冊」留名
       try { localStorage.setItem("okSPending", JSON.stringify({ card: gi, pid: (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()), t: Date.now() })); } catch (_) {}
-      setTimeout(() => toast("抽到 S！旁邊桌上的「卡片收集家名冊」可以留名"), 2600);
+
     }
     if (GACHA_CRANK) { const t0 = performance.now(), r0 = GACHA_CRANK.rotation.z; const spin = () => { const t = Math.min(1, (performance.now() - t0) / 800); GACHA_CRANK.rotation.z = r0 - t * t * (3 - 2 * t) * Math.PI * 2; if (t < 1) requestAnimationFrame(spin); }; spin(); }
-    sfx.noise(0.5, 300, 1400, 0.25, 3);
+    gSfx("pull");
     const c = $("gachaCard");
+    document.querySelectorAll("#gacha .sAct").forEach((x) => x.remove());
     c.textContent = "";
     c.className = "gc " + tier;
     c.style.setProperty("--t", COL[tier]);
@@ -3250,14 +3292,69 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const fi = add("img", "cf", "", inner); fi.src = "assets/cards/f" + nn + ".jpg"; fi.alt = G[1];
     const bi = add("img", "cb", "", inner); bi.src = "assets/cards/b" + nn + ".jpg"; bi.alt = G[1] + "（背面）";
     if (isNew) add("div", "new", "NEW");
+    const tb = add("div", "tb", tier);
+    const cov = add("div", "cover"); add("i", "", "POTATO GENTLEMEN", cov); add("b", "", "馬鈴薯紳士卡", cov); add("i", "", "？？？", cov);   // 12/25 先蓋著，抖一抖再揭曉
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return; revealed = true; cov.classList.remove("sh", "sh2"); cov.classList.add("open"); tb.classList.add("on"); gSfx("reveal", tier); if (isNew) gSfx("new");
+      if (tier === "S" || tier === "A") { const F = $("gachaFlash"); F.style.setProperty("--fc", tier === "S" ? "#ffe08acc" : "#f2a65a99"); F.classList.remove("on"); void F.offsetWidth; F.classList.add("on"); }
+      $("gachaTip").style.visibility = "visible";
+      {   // 12/25 Matt：抽到的每一張卡都可以分享到脆；S 卡另外可以直接去名冊留名
+        const box = document.createElement("div"); box.className = "sAct";
+        if (tier === "S") {
+          const b1 = document.createElement("button"); b1.textContent = "✍️ 在名冊留名";
+          b1.onclick = (e) => { e.stopPropagation(); $("gacha").style.display = "none"; viewing = null; openColBook(); };
+          box.append(b1);
+        }
+        const b2 = document.createElement("button"); b2.className = "th"; b2.textContent = "分享到脆";
+        b2.onclick = async (e) => {
+          e.stopPropagation(); stat("click", "share_card_" + tier);
+          const brag = { S: "只有 3% 的機率 🥔✨", A: "A 級，手氣不錯 🥔", B: "B 級，還行 🥔", C: "C 級……普普通通 🥔", D: "D 級，至少不是衛生紙 🥔" }[tier];
+          const txt = "我在《洋芋片的凝視》抽到 " + tier + " 級「" + G[1] + "」！" + brag + "\n你抽得到什麼？\nhttps://potato-gaze.netlify.app";
+          try {   // 手機可以的話連卡片圖一起分享（選 Threads 就會帶圖）
+            const blob = await gShareImg(), file = new File([blob], "potato_card_" + nn + ".jpg", { type: "image/jpeg" });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: txt }); return; }
+          } catch (err) { if (err && err.name === "AbortError") return; }
+          const url = "https://www.threads.net/intent/post?text=" + encodeURIComponent(txt);
+          try { const w = window.open(url, "_blank"); if (!w) location.href = url; } catch (_) { location.href = url; }
+        };
+        const b3 = document.createElement("button"); b3.className = "th"; b3.textContent = "⬇️ 下載圖片";   // 12/25 Matt：或下載圖片自己分享
+        b3.onclick = async (e) => {
+          e.stopPropagation(); stat("click", "save_card_" + tier);
+          try {
+            const blob = await gShareImg(), u = URL.createObjectURL(blob), aEl = document.createElement("a");
+            aEl.href = u; aEl.download = "洋芋片的凝視_" + tier + "_" + G[1] + ".jpg"; document.body.appendChild(aEl); aEl.click(); aEl.remove();
+            setTimeout(() => URL.revokeObjectURL(u), 4000);
+            toast("圖片下載好了，可以到相簿或下載資料夾找。\n沒有反應的話，長按卡片也可以存圖。");
+          } catch (_) { toast("這裡不能下載，長按卡片可以存圖。"); }
+        };
+        const gShareImg = async () => {   // 分享圖：卡片正面＋下面一行遊戲名稱、等級、網址（720x1120）
+          const im = new Image(); im.crossOrigin = "anonymous"; im.src = "assets/cards/f" + nn + ".jpg"; await im.decode();
+          const cv = document.createElement("canvas"); cv.width = 720; cv.height = 1120; const g = cv.getContext("2d");
+          const bg = g.createLinearGradient(0, 0, 0, 1120); bg.addColorStop(0, "#1b1712"); bg.addColorStop(1, "#0b0a08"); g.fillStyle = bg; g.fillRect(0, 0, 720, 1120);
+          g.save(); g.shadowColor = COL[tier]; g.shadowBlur = tier === "S" ? 50 : 24; g.drawImage(im, 60, 40, 600, 900); g.restore();
+          g.textAlign = "center"; g.fillStyle = COL[tier]; g.font = "900 46px sans-serif"; g.fillText(tier + " 級　" + G[1], 360, 1005);
+          g.fillStyle = "#cfc6b0"; g.font = "600 26px sans-serif"; g.fillText("洋芋片的凝視　potato-gaze.netlify.app", 360, 1060);
+          return await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.9));
+        };
+        box.append(b2, b3); $("gachaExit").before(box); c._sAct = box;
+      }
+    };
+    c._reveal = reveal;
     c.classList.remove("flip");
     $("gachaTip").style.display = ""; $("gachaTip").textContent = "👆 點卡片可以翻到背面"; $("gachaExit").textContent = "點卡片以外的地方離開";   // 01:42 Matt：告訴玩家可以翻面、怎麼離開
-    c.onclick = (e) => { e.stopPropagation(); c.classList.toggle("flip"); $("gachaTip").textContent = c.classList.contains("flip") ? "👆 再點一下翻回正面" : "👆 點卡片可以翻到背面"; };
+    $("gachaTip").style.visibility = "hidden";
+    c.onclick = (e) => { e.stopPropagation(); if (!revealed) { reveal(); return; } c.classList.toggle("flip"); gSfx("flip"); $("gachaTip").textContent = c.classList.contains("flip") ? "👆 再點一下翻回正面" : "👆 點卡片可以翻到背面"; };
     $("gachaDex").textContent = "No." + String(gi + 1).padStart(2, "0") + "　" + G[1] + "　·　收集 " + dex.length + " / " + GACHA.length + "　·　這局還能抽 " + gachaLeft + " 張";
     c.style.animation = "none";
     void c.offsetWidth;
     c.style.animation = "";
-    setTimeout(() => { $("gacha").style.display = "flex"; viewing = "gacha"; sfx.noise(tier === "S" ? 0.8 : 0.3, 2e3, 8e3, tier === "S" ? 0.35 : 0.22, 3); }, 650);
+    setTimeout(() => {
+      $("gacha").style.display = "flex"; viewing = "gacha";
+      const L = tier === "S" ? 1300 : tier === "A" ? 800 : 350;
+      cov.classList.add(tier === "S" ? "sh2" : "sh"); gSfx("suspense", tier);
+      setTimeout(reveal, L);
+    }, 1150);
   }, drawFortune = function() {
     const again = fortuneUsed >= 0;
     const fi = again ? fortuneUsed : Math.random() * FORTUNES.length | 0, F = FORTUNES[fi], c = $("fortCard");
@@ -4124,6 +4221,13 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const h = HIDE[hiding.i];
     pos.x = h.ex;
     pos.z = h.ey;
+    if (circleHit(pos.x, pos.z, R)) {   // 12/25 Matt：有人卡在櫃子裡出不來 → 出口被東西擋住時，就近找一個空的地方站
+      let done = false;
+      for (let rr = 0.15; rr <= 1.8 && !done; rr += 0.15) for (let k = 0; k < 16 && !done; k++) {
+        const a2 = k / 16 * Math.PI * 2, nx = h.ex + Math.cos(a2) * rr, ny = h.ey + Math.sin(a2) * rr;
+        if (!circleHit(nx, ny, R) && Math.hypot(nx - h.x, ny - h.y) > 0.35) { pos.x = nx; pos.z = ny; done = true; }
+      }
+    }
     hiding = null;
     hideSeen = false;
     sfx.door(0);
@@ -4207,10 +4311,65 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (!NEKO.obj || NEKO.state === "jump" || NEKO.state === "sleep") return;
     NEKO.state = "scan";
     NEKO.t = 3;
+  }, catPose = function(list) {   // 2026-12-25 Matt：貓咪多一些動作、姿勢。list = [[動作名, 秒數], ...] 依序做完再回到待機
+    const ok = list.filter((x) => NEKO.acts[x[0]]);
+    if (!ok.length || !NEKO.obj || NEKO.state === "jump") return false;
+    NEKO.state = "pose"; NEKO.chain = ok.slice(1); NEKO.poseName = ok[0][0]; NEKO.t = ok[0][1]; NEKO.cur = null; return true;
+  }, catHiss = function() {   // 12/25 Matt：炸毛預警。馬鈴薯人靠近警衛室，鹽巴炸毛、壓低、對著牠哈氣
+    NEKO.hissCD = 35; NEKO.puff = 1; stat("cat", "hiss");
+    catPose([["Cat_Alert_Scan", 3.2]]);
+    if (AC) {
+      const n = AC.sampleRate * 0.9 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) { const e = Math.min(1, i / (AC.sampleRate * 0.04)) * Math.max(0, 1 - i / n) ** 1.5; d[i] = (Math.random() * 2 - 1) * e; }
+      const src = AC.createBufferSource(); src.buffer = b;
+      const bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 3800; bp.Q.value = 0.9;
+      const g = AC.createGain(); g.gain.value = 0.5 / (1 + (Math.hypot(pos.x - NEKO.x, pos.z - NEKO.y) / 2.2) ** 2);
+      src.connect(bp).connect(g).connect(master); src.start();
+    }
+    if (started && inSafe(pos.x, pos.z)) toast("鹽巴突然炸毛，壓低身體對著外面哈氣……\n有東西在附近。");
+  }, catFeed = function() {   // 12/25 餵罐罐：開罐、倒進碗，鹽巴走過去低頭吃，吃完舔嘴、尾巴豎起來
+    if (!NEKO.bowl) return;
+    if (NEKO.fed > 0) { toast("鹽巴剛吃飽，肚子圓圓的，等一下再餵。"); return; }
+    NEKO.fed = 90; stat("cat", "feed"); NEKO.food.visible = true; NEKO.food.scale.set(1, 1, 1); sfx.noise(0.12, 900, 2500, 0.18);
+    const b = NEKO.bowlXY, tx = b[0] + 0.28 * Math.sin(NEKO.bowlRot), ty = b[1] + 0.28 * Math.cos(NEKO.bowlRot);
+    if (NEKO.surf || NEKO.state === "jump" || !catPath(NEKO.x, NEKO.y, tx, ty)) { toast("你打開罐罐……鹽巴的耳朵轉了過來，但牠暫時過不來。"); NEKO.eatWait = true; return; }
+    NEKO.state = "walk"; NEKO.tgt = [tx, ty]; NEKO.toEat = true; catMeow(0.4);
+    toast("罐罐一打開，鹽巴馬上衝過來了。");
+  }, catPushTick = function(dt) {   // 鹽巴在桌上、離那包洋芋片很近時，用爪子撥一撥，推下桌（每局一次）
+    const P = NEKO.pushObj;
+    if (P.done) {
+      if (P.t < 1) {
+        P.t += dt; P.vz -= 9.8 * dt;
+        P.m.position.x += P.dx * dt; P.m.position.z += P.dy * dt; P.m.position.y = Math.max(0.0125, P.m.position.y + P.vz * dt); P.m.rotation.x += dt * 9;
+        if (P.m.position.y <= 0.0125 && !P.landed) { P.landed = true; P.dx = P.dy = 0; P.m.rotation.x = 0; sfx.noise(0.1, 700, 2000, 0.2); if (started && inSafe(pos.x, pos.z)) toast("鹽巴把桌上的洋芋片推下去了。\n牠盯著你，好像在問：然後呢？"); }
+      }
+      return;
+    }
+    if (NEKO.surf !== "desk" || NEKO.state === "jump" || NEKO.state === "pose") return;
+    if (Math.hypot(NEKO.x - P.x, NEKO.y - P.y) < 0.45 && Math.random() < dt * 0.25) {
+      NEKO.state = "idle"; catTurn(catFace(P.x - NEKO.x, P.y - NEKO.y), 99, 1); catPose([["Cat_Groom", 1.4], ["Cat_Sit_Stare", 3]]);
+      setTimeout(() => { P.done = true; P.t = 0; P.vz = 0.6; const a = Math.atan2(P.x - NEKO.x, P.y - NEKO.y); P.dx = Math.sin(a) * 0.5; P.dy = Math.cos(a) * 0.5 + 0.35; }, 900);
+    } else if (NEKO.state === "idle" && Math.hypot(NEKO.x - P.x, NEKO.y - P.y) >= 0.45 && Math.random() < dt * 0.05) {
+      const c = surfCell(SURF.desk, P.x - 0.25, P.y) ? [P.x - 0.25, P.y] : [P.x + 0.25, P.y];
+      if (surfCell(SURF.desk, c[0], c[1])) { NEKO.state = "walk"; NEKO.tgt = c; }
+    }
   }, catPet = function() {
     if (!NEKO.obj) return;
     NEKO.petT = 5;
-    if (Math.random() < 0.2) {
+    NEKO.pets = (NEKO.pets || 0) + 1; stat("cat", "pet");
+    if (NEKO.state === "pose" || NEKO.state === "jump") { catMeow(0.3); toast(NEKO.poseName === "Cat_Belly_Up" ? "你摸了牠的肚子……牠沒有咬你，今天是好日子。" : "牠正在忙，用尾巴拍了你一下。"); return; }
+    if (NEKO.state === "sleep" && Math.random() < 0.35) {
+      catPose([["Cat_Yawn", 2.2], ["Cat_Stretch", 3.1]]); toast("被你吵醒了，打了一個大哈欠，伸個懶腰。"); return;
+    }
+    if (NEKO.state !== "sleep" && Math.random() < 0.8) {
+      const floor = !NEKO.surf, R = Math.random();
+      if (NEKO.surf === "bed" && R < 0.5) { catPose([["Cat_Knead", 4.5]]); catMeow(0.3); toast("牠在床上踩踩，踩得很認真。"); return; }
+      if (floor && NEKO.pets >= 4 && R < 0.35 && !inRect(NEKO.x, NEKO.y, 0.42, SOLID) && !inRect(NEKO.x, NEKO.y, 0.42, GWALL)) {   /* 側躺比較佔位置，旁邊要夠空才翻 */ catPose([["Cat_Belly_Up", 7]]); catMeow(0.25); toast("牠翻過身露出肚子……這是邀請，還是陷阱？"); return; }
+      if (R < 0.45) { catPose([["Cat_Happy_Tail", 3.5]]); catMeow(0.38); toast("尾巴直直豎起來，尾巴尖勾勾地抖。牠很開心。"); return; }
+      if (R < 0.7) { catPose([["Cat_Groom", 5]]); toast("被摸完，牠開始舔爪子洗臉，假裝什麼事都沒發生。"); return; }
+      if (floor && !inRect(NEKO.x, NEKO.y, 0.32, SOLID) && !inRect(NEKO.x, NEKO.y, 0.32, GWALL)) { catPose([["Cat_Stretch", 3.1]]); toast("牠伸了一個好長、好長的懶腰。"); return; }
+    }
+    if (Math.random() < 0.12) {
       toast("找不到呼嚕聲音檔，\n所以用直升機螺旋槳的聲音代替。");
       if (AC) {
         const n = AC.sampleRate * 2.6 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
@@ -4253,7 +4412,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         const t = surfPick(S, NEKO.x, NEKO.y);
         if (t) { NEKO.state = "walk"; NEKO.tgt = t; return; }
       }
-      if (NEKO.surf === "bed" && r < 0.85) { NEKO.state = "sleep"; NEKO.t = 15 + Math.random() * 20; return; }
+      if (NEKO.surf === "bed" && r < 0.85) { if (Math.random() < 0.5 && catPose([["Cat_Knead", 4]])) { NEKO.kneadThenSleep = true; return; } NEKO.state = "sleep"; NEKO.t = 15 + Math.random() * 20; return; }
       NEKO.state = r < 0.85 ? "sit" : "idle";
       NEKO.t = 5 + Math.random() * 8;
       return;
@@ -4282,6 +4441,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       NEKO.t = 15 + Math.random() * 20;
       return;
     }
+    if (r < 0.86 && catPose(Math.random() < 0.6 ? [["Cat_Groom", 5]] : [["Cat_Yawn", 2.2]])) return;   // 2026-12-25 沒事做時偶爾洗臉、打哈欠
     NEKO.state = "idle";
     NEKO.t = 3 + Math.random() * 5;
   }, catPath = function(x0, y0, x1, y1) {
@@ -4289,7 +4449,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     for (let i = 1; i <= n; i++) {
       const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
       if (Math.hypot(x - x0, y - y0) < 0.12) continue;
-      if (inRect(x, y, 0.2, SOLID) || inRect(x, y, 0.2, GWALL) || x < 0.35 || x > 4.7 || y < 34.3 || y > 39.6) return false;
+      if (inRect(x, y, 0.26, SOLID) || inRect(x, y, 0.26, GWALL) || x < 0.42 || x > 4.62 || y < 34.38 || y > 39.52) return false;   // 12/25 不穿模：離家具、牆多留一點
     }
     return true;
   }, catEyes = function(dt) {
@@ -4309,6 +4469,18 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const pin = started && inSafe(pos.x, pos.z), dx = pos.x - NEKO.x, dy = pos.z - NEKO.y, d = Math.hypot(dx, dy);
     if (pin && !NEKO.wasIn && NEKO.state !== "sleep" && Math.random() < 0.5) setTimeout(() => catMeow(0.32), 700 + Math.random() * 900);
     NEKO.wasIn = pin;
+    NEKO.greetCD = Math.max(0, (NEKO.greetCD || 0) - dt);
+    NEKO.hissCD = Math.max(0, (NEKO.hissCD || 0) - dt); NEKO.fed = Math.max(0, (NEKO.fed || 0) - dt);
+    if (PZ.on && NEKO.hissCD <= 0 && NEKO.state !== "jump" && Math.hypot(PZ.x - NEKO.x, PZ.y - NEKO.y) < 8 && !inSafe(PZ.x, PZ.y)) catHiss();
+    NEKO.puff = Math.max(0, (NEKO.puff || 0) - dt * 0.33);
+    NEKO.obj.scale.setScalar(1 + 0.12 * Math.min(1, NEKO.puff * 1.6));
+    if (NEKO.eating && NEKO.food) NEKO.food.scale.setScalar(Math.max(0.15, NEKO.food.scale.x - dt * 0.15));
+    if (NEKO.eatWait && !NEKO.surf && NEKO.state !== "jump" && NEKO.fed > 0 && NEKO.food.visible) { const b = NEKO.bowlXY, tx = b[0] + 0.28 * Math.sin(NEKO.bowlRot), ty = b[1] + 0.28 * Math.cos(NEKO.bowlRot); if (catPath(NEKO.x, NEKO.y, tx, ty)) { NEKO.eatWait = false; NEKO.state = "walk"; NEKO.tgt = [tx, ty]; NEKO.toEat = true; } }
+    if (NEKO.pushObj) catPushTick(dt);
+    if (pin && crouch && !NEKO.surf && d < 2.6 && d > 0.7 && NEKO.greetCD <= 0 && (NEKO.state === "idle" || NEKO.state === "sit")) {   // 2026-12-25 蹲下來，貓會走過來打招呼
+      const ux = dx / d, uy = dy / d, tx = pos.x - ux * 0.5, ty = pos.z - uy * 0.5;
+      if (catPath(NEKO.x, NEKO.y, tx, ty)) { NEKO.state = "walk"; NEKO.tgt = [tx, ty]; NEKO.greet = true; NEKO.greetCD = 25; }
+    }
     NEKO.t -= dt;
     NEKO.petT = Math.max(0, NEKO.petT - dt);
     let lookW = 0;
@@ -4316,6 +4488,16 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       case "idle":
         catPlay("Cat_Idle");
         if (NEKO.t <= 0) catNext();
+        break;
+      case "pose":
+        catPlay(NEKO.poseName, 0.4);
+        if (pin && (NEKO.poseName === "Cat_Happy_Tail" || NEKO.poseName === "Cat_Groom")) { catTurn(catFace(dx, dy), 0.8, dt); lookW = NEKO.poseName === "Cat_Happy_Tail" ? 1 : 0; }
+        if (NEKO.t <= 0) {
+          if (NEKO.chain && NEKO.chain.length) { const n = NEKO.chain.shift(); NEKO.poseName = n[0]; NEKO.t = n[1]; NEKO.cur = null; }
+          else if (NEKO.eating) { NEKO.eating = false; NEKO.food.visible = false; catPose([["Cat_Happy_Tail", 3]]); NEKO.petT = 4; toast("鹽巴把罐罐吃得一乾二淨，舔舔嘴巴，尾巴翹得高高的。"); }
+          else if (NEKO.kneadThenSleep) { NEKO.kneadThenSleep = false; NEKO.state = "sleep"; NEKO.t = 15 + Math.random() * 20; }
+          else { NEKO.state = "idle"; NEKO.t = 2 + Math.random() * 3; }
+        }
         break;
       case "scan":
         catPlay("Cat_Alert_Scan");
@@ -4329,6 +4511,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         if (NEKO.t <= 0) {
           NEKO.state = "idle";
           NEKO.t = 3;
+          if (Math.random() < 0.7) catPose(NEKO.surf ? [["Cat_Yawn", 2.2]] : [["Cat_Yawn", 2.2], ["Cat_Stretch", 3.1]]);   // 睡醒：打哈欠、伸懶腰
         }
         break;
       case "sit":
@@ -4349,6 +4532,10 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
             NEKO.state = "jump";
             NEKO.jump = { t: 0, a: S.foot.slice(), b: S.top.slice(0, 2), z0: 0, z1: S.top[2], surf: NEKO.toDesk };
             NEKO.toDesk = false;
+          } else if (NEKO.toEat) {
+            NEKO.toEat = false; NEKO.eating = true; NEKO.rot = Math.atan2(NEKO.bowlXY[0] - NEKO.x, NEKO.bowlXY[1] - NEKO.y) ; catPose([["Cat_Groom", 5.5]]);
+          } else if (NEKO.greet) {
+            NEKO.greet = false; catPose([["Cat_Happy_Tail", 4]]); catMeow(0.35); toast("貓咪走過來，尾巴豎得直直的，跟你打招呼。");
           } else {
             NEKO.state = "idle";
             NEKO.t = 2 + Math.random() * 4;
@@ -4363,7 +4550,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
           NEKO.x = nx; NEKO.y = ny; if (c) NEKO.z += (c.h - NEKO.z) * Math.min(1, dt * 6);
           break;
         }
-        if (st > 0 && (inRect(nx, ny, 0.16, SOLID) || inRect(nx, ny, 0.16, GWALL)) && !(inRect(NEKO.x, NEKO.y, 0.16, SOLID) || inRect(NEKO.x, NEKO.y, 0.16, GWALL))) {
+        if (st > 0 && (inRect(nx, ny, 0.22, SOLID) || inRect(nx, ny, 0.22, GWALL)) && !(inRect(NEKO.x, NEKO.y, 0.22, SOLID) || inRect(NEKO.x, NEKO.y, 0.22, GWALL))) {
           NEKO.toDesk = false;
           NEKO.state = "idle";
           NEKO.t = 1 + Math.random() * 2;
@@ -7043,7 +7230,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const sc = ref.getWorldScale(new THREE.Vector3()).x || 1;
     for (let i = 0; i < N; i++) {
       const r = (a) => Math.random() * a;
-      TANK.sq.push({ cx: 6 + (r(1) - 0.5) * 1.2, ax: 2.1 + r(0.4), cz: -8.35 + (r(1) - 0.5) * 0.25, az: 0.18 + r(0.12), y0: 0.98 + r(0.45), w: 0.12 + r(0.1), p: r(6.28), p2: r(6.28), yaw: 0, s: sc * (0.75 + r(0.35)) });
+      TANK.sq.push({ cx: 6 + (r(1) - 0.5) * 0.5, ax: 1.55 + r(0.4), cz: -8.35 + (r(1) - 0.5) * 0.1, az: 0.07 + r(0.07), y0: 1.0 + r(0.36), /* 12/25 Matt：魷魚穿出魚缸 → 游的範圍縮小，離玻璃留約 0.4 公尺 */ w: 0.12 + r(0.1), p: r(6.28), p2: r(6.28), yaw: 0, s: sc * (0.75 + r(0.35)) });
     }
     TANK.meshes = meshes;
     // 玻璃水箱、水、碎石、鐵框、藍色燈條
@@ -8179,14 +8366,15 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       ref: (document.referrer || "").replace(/^https?:\/\//, "").split("/")[0].slice(0, 40),
       loadMs: 0, loadFail: [], startMs: 0, playS: 0, cleared: 0, lb: 0, help: 0,
       caught: [], stun: 0, chase: 0, escape: 0, hide: {}, zones: {}, last: "", clicks: {},
-      fortune: null, zodiac: null, gacha: [], btn: { crouch: 0, back: 0 }, runS: 0, fps: 0, fpsLow: 0
+      fortune: null, zodiac: null, gacha: [], btn: { crouch: 0, back: 0 }, runS: 0, fps: 0, fpsLow: 0,
+      stage: "loading", titleMs: 0, set: {}, firstActS: -1, novel: 0, cat: { pet: 0, feed: 0, hiss: 0 }   // 12/25 更多後台數據
     };
     return _ST;
   }
   function stat(ev, a) {
     try {
       const S = statObj();
-      if (ev === "click") S.clicks[a] = (S.clicks[a] || 0) + 1;
+      if (ev === "click") { S.clicks[a] = (S.clicks[a] || 0) + 1; if (S.firstActS < 0 && started) S.firstActS = Math.round((performance.now() - roundT0) / 1e3); }
       else if (ev === "caught") S.caught.push([Math.round((performance.now() - roundT0) / 1e3), Math.round(pos.x * 10) / 10, Math.round(pos.z * 10) / 10]);
       else if (ev === "stun" || ev === "chase" || ev === "escape") S[ev]++;
       else if (ev === "hide") S.hide[a] = (S.hide[a] || 0) + 1;
@@ -8195,8 +8383,10 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       else if (ev === "gacha") S.gacha.push(a);
       else if (ev === "btn") S.btn[a] = (S.btn[a] || 0) + 1;
       else if (ev === "run") S.runS += a;
-      else if (ev === "start") S.startMs = Date.now() - S.t0;
-      else if (ev === "ready") S.loadMs = Math.round(performance.now());
+      else if (ev === "start") { S.startMs = Date.now() - S.t0; S.stage = "play"; try { S.set = { hand: OPT.oneHand || "two", calm: OPT.calm ? 1 : 0, sens: OPT.sens, safe: SAFE_MODE ? 1 : 0 }; } catch (_) {} }
+      else if (ev === "ready") { S.loadMs = Math.round(performance.now()); if (S.stage === "loading") S.stage = "title"; S.titleMs = S.loadMs; }
+      else if (ev === "novel") S.novel = Math.max(S.novel, Math.round(a));
+      else if (ev === "cat") S.cat[a] = (S.cat[a] || 0) + 1;
       else if (ev === "clear") S.cleared = 1;
       else if (ev === "lb") S.lb = 1;
       else if (ev === "help") S.help = 1;
@@ -8225,8 +8415,15 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     S.playS += dt; _stZ += dt;
     if (_stZ >= 1) { _stZ = 0; const c = `${Math.floor(pos.x / 2)},${Math.floor(pos.z / 2)}`; S.zones[c] = (S.zones[c] || 0) + 1; S.last = c; }
   }
+  let _stPre = false;
   function statSend() {
-    if (!NET.on || !_ST || !started || _stSent >= 8) return;
+    if (!NET.on || _stSent >= 8) return;
+    if (!started) {   // 12/25 還沒按開始就離開的人也記一筆（看卡在載入還是標題畫面）
+      if (_stPre) return; _stPre = true; const P = statObj();
+      try { navigator.sendBeacon("api/stats", new Blob([JSON.stringify({ ...P, pre: 1, leftMs: Math.round(performance.now()) })], { type: "application/json" })); } catch (_) {}
+      return;
+    }
+    if (!_ST) return;
     _stSent++;
     const S = { ..._ST, playS: Math.round(_ST.playS), runS: Math.round(_ST.runS), fps: Math.round(_ST.fps), fpsLow: Math.round(_ST.fpsLow) };
     try { navigator.sendBeacon("api/stats", new Blob([JSON.stringify(S)], { type: "application/json" })); } catch (_) {}
@@ -8383,7 +8580,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   let hiding = null, hideSeen = false, crouch = false, exhausted = false;
   const recentWP = [];
   const CAT_ON = true;
-  const NEKO = { eyes: [], eyeK: 1, box: null, lastLook: null, obj: null, mixer: null, acts: {}, cur: null, state: "idle", t: 3, x: 3, y: 37.3, z: 0, rot: 0.6, tgt: null, onDesk: false, surf: null, jump: null, wasIn: false, head: null, bufs: [], purrBuf: null, purr: null, petT: 0, look: 0 };
+  const NEKO = { pets: 0, chain: [], poseName: null, greet: false, greetCD: 0, kneadThenSleep: false, eyes: [], eyeK: 1, box: null, lastLook: null, obj: null, mixer: null, acts: {}, cur: null, state: "idle", t: 3, x: 3, y: 37.3, z: 0, rot: 0.6, tgt: null, onDesk: false, surf: null, jump: null, wasIn: false, head: null, bufs: [], purrBuf: null, purr: null, petT: 0, look: 0 };
   const CAT_WP = [[1.6, 36.7], [3.4, 36.4], [3.8, 37.8], [2.3, 38.5], [3.2, 38.85], [1.5, 38]];
   const CAT_DESK = [2.95, 34.5], CAT_DESK_FOOT = [3.4, 35.32], CAT_WALK = 0.32, CAT_DESK_Z = 0.76;
   // 2026-12-23 貓活動範圍變大：桌上、行軍床上都能走。不穿模的做法：第一次要用時，從上往下打光線量每一格上面有沒有東西（螢幕、鍵盤、杯子、枕頭…），只走空的格子。
@@ -8439,6 +8636,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       g.animations.forEach((a) => {
         NEKO.acts[a.name] = NEKO.mixer.clipAction(a);
       });
+      ["Cat_Stretch", "Cat_Yawn"].forEach((n) => { const A = NEKO.acts[n]; if (A) { A.setLoop(THREE.LoopOnce); A.clampWhenFinished = true; } });   // 2026-12-25 伸懶腰、打哈欠只做一次
       const J = NEKO.acts.Cat_Jump_Up;
       if (J) {
         J.setLoop(THREE.LoopOnce);
@@ -8454,6 +8652,32 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       ACTMESH.push(NEKO.box);
       catPlay("Cat_Idle", 0);
       catPlace();
+      try {   // 12/25 貓碗＋罐罐（點了餵鹽巴）
+        const cand = [[1.0, 39.05], [4.2, 39.1], [0.75, 35.2], [4.25, 35.3], [3.4, 39.2]];
+        const ok = cand.find((c) => !inRect(c[0], c[1], 0.2, SOLID) && !inRect(c[0], c[1], 0.2, GWALL) && catPath(3, 37.3, c[0], c[1] + (c[1] > 37 ? -0.28 : 0.28)));
+        if (ok) {
+          const g = new THREE.Group(); g.position.copy(V(ok[0], ok[1], 0));
+          const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.065, 0.045, 24, 1, true), std(0xd9583f, 0.5)); bowl.position.y = 0.0225; bowl.material.side = THREE.DoubleSide; g.add(bowl);
+          const bt = new THREE.Mesh(new THREE.CircleGeometry(0.066, 24), std(0xb8462f, 0.6)); bt.rotation.x = -Math.PI / 2; bt.position.y = 0.004; g.add(bt);
+          const food = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 20), std(0x8a5a3a, 0.8)); food.position.y = 0.03; food.visible = false; g.add(food);
+          const can = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.045, 20), std(0xc9ccd1, 0.3, 0.8)); can.position.set(0.14, 0.0225, 0.04); g.add(can);
+          const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0355, 0.0355, 0.03, 20, 1, true), std(0xf2c14e, 0.6)); lab.position.copy(can.position); g.add(lab);
+          root.add(g);
+          const hit = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.3), new THREE.MeshBasicMaterial({ visible: false })); hit.position.copy(g.position); hit.position.y = 0.1; root.add(hit);
+          act(hit, "catfood", "貓碗"); ACTMESH.push(hit);
+          NEKO.bowl = g; NEKO.food = food; NEKO.bowlXY = ok; NEKO.bowlRot = ok[1] > 37 ? Math.PI : 0;
+        }
+      } catch (e) { console.warn("catbowl", e); }
+      try {   // 12/25 推東西：桌上放一小包洋芋片，鹽巴在桌上時偶爾把它推下去
+        surfInit(); const S = SURF.desk;
+        if (S.cells) {
+          let best = null; S.cells.forEach((c, key) => { const [i, j] = key.split(",").map(Number); const x = S.x0 + i * SURF_G, y = S.y0 + j * SURF_G; if (!best || y > best[1] || (y === best[1] && Math.abs(x - 2.5) < Math.abs(best[0] - 2.5))) best = [x, y, c.h]; });
+          if (best) {
+            const m = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.025, 0.12), std(0xf2b233, 0.55)); m.position.copy(V(best[0], best[1], best[2] + 0.0125)); m.rotation.y = 0.4; root.add(m);
+            NEKO.pushObj = { m, x: best[0], y: best[1], z: best[2] + 0.0125, done: false, t: 0, vz: 0 };
+          }
+        }
+      } catch (e) { console.warn("catpush", e); }
     }).catch((e) => console.warn("cat", e));
     const ld = (f, cb) => fetch(f).then((r) => r.ok ? r.arrayBuffer() : null).then((b) => {
       if (b) {
@@ -8531,7 +8755,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (c.isMesh) ACTMESH.push(c);
   }));
   const radioPos = V(0.33, 35.7, 1.1), tmp = new THREE.Vector3();
-  const HINTS = { urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => "看看魷魚", nugget: () => "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", upstairs: () => "開門" };
+  const HINTS = { urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => "看看魷魚", nugget: () => "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", catfood: () => NEKO.fed > 0 ? "鹽巴剛吃飽" : "餵鹽巴吃罐罐", upstairs: () => "開門" };
   applyItem();
   const FPSM = { t: 0, n: 0, good: 0 };
   // 2026-12-23 手機只開最近的燈：店裡約 14 顆點光源，手機每個像素都要每顆算一次。只留「最可能照到你」的 6 顆，

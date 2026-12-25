@@ -1,0 +1,43 @@
+// 2026-12-23 匿名遊玩數據：每局在玩家關掉／切到背景時送來一筆（同一局 sid 會覆蓋）。不存名字、IP。
+import { json, store, twDate } from "../lib/board.mjs";
+
+const NUM = (v, max = 1e6) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+const STR = (v, n = 40) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
+const MAP = (o, maxKeys = 400, maxV = 1e5) => {
+  const out = {};
+  if (o && typeof o === "object") for (const [k, v] of Object.entries(o).slice(0, maxKeys)) out[STR(k, 30)] = NUM(v, maxV);
+  return out;
+};
+
+export default async (req, context) => {
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const raw = await req.text();
+  if (raw.length > 30000) return json({ error: "too big" }, 413);
+  let b;
+  try { b = JSON.parse(raw); } catch (_) { return json({ error: "bad json" }, 400); }
+  const sid = STR(b.sid, 40).replace(/[^\w-]/g, "");
+  if (sid.length < 8) return json({ error: "sid" }, 400);
+  const now = Date.now();
+  const rec = {
+    t: now, sid, plays: NUM(b.plays, 9999),
+    os: STR(b.os, 12), app: STR(b.app, 12), touch: !!b.touch, scr: STR(b.scr, 20), gpu: STR(b.gpu, 60), ref: STR(b.ref, 40),
+    country: STR(context?.geo?.country?.code, 4),
+    loadMs: NUM(b.loadMs, 600000), loadFail: (Array.isArray(b.loadFail) ? b.loadFail : []).slice(0, 20).map((x) => STR(x, 40)),
+    startMs: NUM(b.startMs, 3.6e7), playS: NUM(b.playS, 36000), cleared: b.cleared ? 1 : 0, lb: b.lb ? 1 : 0, help: b.help ? 1 : 0,
+    caught: (Array.isArray(b.caught) ? b.caught : []).slice(0, 50).map((c) => [NUM(c[0], 36000), Number(c[1]) || 0, Number(c[2]) || 0]),
+    stun: NUM(b.stun, 999), chase: NUM(b.chase, 999), escape: NUM(b.escape, 999),
+    hide: MAP(b.hide, 50, 999), zones: MAP(b.zones, 400, 36000), last: STR(b.last, 12), clicks: MAP(b.clicks, 200, 9999),
+    fortune: b.fortune == null ? null : NUM(b.fortune, 999), zodiac: b.zodiac == null ? null : STR(b.zodiac, 6),
+    gacha: (Array.isArray(b.gacha) ? b.gacha : []).slice(0, 10).map((x) => NUM(x, 999)),
+    mode: b.mode === "safe" ? "safe" : "normal",   // 2026-12-24 我怕怕模式
+    pre: b.pre ? 1 : 0, stage: ["loading", "title", "play"].includes(b.stage) ? b.stage : "", leftMs: NUM(b.leftMs, 3.6e6), titleMs: NUM(b.titleMs, 600000),   // 12/25 更多數據
+    set: { hand: STR(b.set?.hand, 6), calm: b.set?.calm ? 1 : 0, sens: STR(b.set?.sens, 6), safe: b.set?.safe ? 1 : 0 },
+    firstActS: b.firstActS == null ? -1 : Math.max(-1, Math.min(36000, Math.round(Number(b.firstActS) || -1))), novel: NUM(b.novel, 100),
+    cat: { pet: NUM(b.cat?.pet, 999), feed: NUM(b.cat?.feed, 99), hiss: NUM(b.cat?.hiss, 99) },
+    btn: MAP(b.btn, 10, 9999), runS: NUM(b.runS, 36000), fps: NUM(b.fps, 240), fpsLow: NUM(b.fpsLow, 240),
+  };
+  try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }
+  return new Response(null, { status: 204 });
+};
+
+export const config = { path: "/api/stats" };
