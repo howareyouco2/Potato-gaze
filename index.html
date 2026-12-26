@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="洋芋片的凝視">
 <meta property="og:title" content="洋芋片的凝視">
 <meta property="og:description" content="深夜打烊的華元超市只剩你一個人。照著交接本找齊零食，平安回到警衛室。小心，它一直在看著你。">
-<meta property="og:image" content="og.jpg">
+<meta property="og:image" content="https://potato-gaze.netlify.app/og_2027.jpg"><meta name="twitter:image" content="https://potato-gaze.netlify.app/og_2027.jpg">
 <link rel="icon" href="assets/title_potato.png"><link rel="apple-touch-icon" href="assets/title_potato.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,6 +31,7 @@
 #opts button.on{background:#f5c04a;color:#1a1208;border-color:#f5c04a}
 #opts input{width:20px;height:20px}
 #start .fontlic{font-size:11px;color:#8a857a;margin:10px 0 0;line-height:1.5}#start .fontlic a{color:#a9a294}
+body.playing,body.playing #stick,body.playing #lookpad,body.playing canvas{touch-action:none}   /* 12/26 遊戲中不讓瀏覽器拿去捲動／拖拉頁面 */
 html,body{margin:0;height:100%;background:#0b0c0b;color:var(--ink);font:16px/1.5 GameSans,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
 body{position:fixed;inset:0}  /* 2026-12-23 頁面不會被手指拖走 */
 canvas{display:block}
@@ -74,7 +75,11 @@ canvas{display:block}
 #go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #start .btns .lbBtn{margin:0;background:transparent;border:1px solid #ffffff40;color:#eee;border-radius:10px;padding:13px 22px;min-height:50px;font-size:16px;cursor:pointer}
 #start .btns .lbBtn:hover{border-color:#ffffff80}
-#goSafe{font:inherit;font-size:16px;cursor:pointer}#goSafe:disabled{opacity:.45}
+#goSafe{font:inherit;font-size:16px;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;border:2px solid #9fe3c4;background:linear-gradient(#2f5a49,#1f3d32);color:#e9fff4;box-shadow:0 4px 0 #13281f,0 0 18px #9fe3c444;animation:gsGlow 2.4s ease-in-out infinite}
+#goSafe:disabled{opacity:.45;animation:none}#goSafe .gsT{font-weight:800;font-size:17px}#goSafe .gsS{font-size:11px;color:#bfeedd;font-weight:600}
+#goSafe::after{content:"新手推薦";position:absolute;top:-14px;right:-4px;background:#ff8fa3;color:#3a0d16;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;box-shadow:0 2px 0 #0004}
+#goSafe:disabled::after{display:none}
+@keyframes gsGlow{0%,100%{box-shadow:0 4px 0 #13281f,0 0 10px #9fe3c433}50%{box-shadow:0 4px 0 #13281f,0 0 22px #9fe3c488}}   /* 12/26 Matt：我怕怕模式要更明顯，有人不知道可以點 */
 #safeNote{font-size:12px;color:#9a9484;margin:8px 0 0}
 /* 12/26 開始畫面排版：兩顆按鈕一樣高、並排平分；姊妹作連結移到最下面 */
 #start .btns{flex-wrap:nowrap;max-width:440px}#start .btns #go,#start .btns #goSafe{flex:1 1 0;min-width:0;min-height:54px;padding-left:10px;padding-right:10px;white-space:nowrap}
@@ -115,7 +120,13 @@ body.tc.oneHand #btns{grid-template-columns:repeat(2,72px);grid-auto-rows:72px}
 body.tc.oneHand #bCrouch{grid-row:1;grid-column:1}
 body.tc.oneHand #bAct{grid-row:1;grid-column:2}
 /* 20:53 Matt：互動方塊拿掉（直接點畫面上的東西互動）；中間的點放大一倍；互動提示再放大 */
-body.tc:not(.oneHand) #bAct,body.tc:not(.oneHand) #bAct.ready{display:none!important}   /* 21:55 單手模式的互動鍵做回來（能互動時在拇指旁亮起）；雙手模式維持直接點東西 */
+/* 12/26 12:11 Matt：雙手模式右下角比照單手排法：第一排 蹲｜互動，第二排 回頭｜開／關手電筒（互動固定在手電筒上面，平常半透明、能互動時亮起）；強光出現在最上面，不會把其他鍵推走 */
+body.tc:not(.oneHand) #btns{grid-template-columns:repeat(2,72px);grid-template-rows:auto 72px 72px;direction:ltr}body.tc:not(.oneHand) #btns button{width:72px;height:72px}
+body.tc:not(.oneHand) #bUse.show{grid-row:1;grid-column:1 / span 2;margin:0;width:auto}
+body.tc:not(.oneHand) #bCrouch{grid-row:2;grid-column:1}body.tc:not(.oneHand) #bBack{grid-row:3;grid-column:1}
+body.tc:not(.oneHand) #bAct{display:block!important;grid-row:2;grid-column:2;opacity:.5}body.tc:not(.oneHand) #bAct.ready{opacity:1}
+body.tc:not(.oneHand) #bLight{display:block!important;grid-row:3;grid-column:2;font-size:14px;line-height:1.15;padding:0 4px}body.tc:not(.oneHand) #item{display:none!important}
+@media (max-height:420px){body.tc:not(.oneHand) #btns{grid-template-rows:auto 60px 60px;gap:8px}body.tc:not(.oneHand) #btns button,body.tc:not(.oneHand) #bUse.show.ready{height:60px}}   /* 21:55 單手模式的互動鍵做回來（能互動時在拇指旁亮起）；雙手模式維持直接點東西 */
 /* 17:31 Matt：互動鍵出現的位置和大小 → 單手時跳在拇指旁（搖桿正上方、視角鍵內側），大顆 150×92 */
 body.tc.oneHand #bAct.ready{position:fixed;right:112px;left:auto;bottom:calc(50% - 90px);width:90px!important;height:56px!important;border-radius:18px;font-size:18px;z-index:35;margin:0}   /* 21:57 小 40%（150×92 → 90×56）、往下移 */
 body.tc.oneHand.leftHand #bAct.ready{right:auto;left:112px}
@@ -147,8 +158,8 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     <p class="en">THE GAZE OF THE POTATO CHIP</p>
     <p class="goal">找齊三包零食，帶回警衛室就能下班。小心，<em>它一直看著你</em>。</p>
     <p class="phones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor"/></svg>建議開聲音或戴耳機遊玩</p>
-    <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button></div></div>
-    <div class="btns"><button id="go" disabled>載入中…</button><button id="goSafe" class="lbBtn" disabled title="馬鈴薯人走很慢、不會抓人，只會到處唱歌（不列入排行榜）">我怕怕模式</button></div>
+    <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button></div></div>
+    <div class="btns"><button id="go" disabled>載入中…</button><button id="goSafe" disabled title="馬鈴薯人走很慢、不會抓人，只會到處唱歌（不列入排行榜）"><span class="gsT">🫣 我怕怕模式</span><span class="gsS">不會被抓・怕的人點這</span></button></div>
     <p id="safeNote">我怕怕模式：馬鈴薯人走很慢、不抓人（不列入排行榜）</p>
     <div id="load"></div>
     <p id="loadTip">載入中……建議用 Wi-Fi、關掉其他分頁</p>
@@ -226,6 +237,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #gacha .gc.pg .cover.open{opacity:0;transform:scale(1.25);pointer-events:none}
 #gacha .gc.pg .tb{position:absolute;left:10px;top:8px;z-index:6;font:900 44px/1 sans-serif;color:#fff;text-shadow:0 0 14px var(--t),0 0 30px var(--t),0 2px 4px #000;transform:scale(0);transition:transform .45s cubic-bezier(.2,1.6,.4,1)}
 #gacha .gc.pg .tb.on{transform:scale(1) rotate(-8deg)}
+#gacha .sAct button.sign{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:18px;padding:14px 18px;background:linear-gradient(#ffe48a,#f2b632);color:#3a2408;box-shadow:0 5px 0 #a8741c,0 0 24px #ffd76a99;animation:sPulse 1.2s ease-in-out infinite}#gacha .sAct button.sign small{font-size:12px;font-weight:600;color:#6a4a1a}@keyframes sPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
 #gacha .sAct{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;animation:gUp .4s ease-out}#gacha .sAct button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:#f2c14e;color:#2b2620;box-shadow:0 4px 0 #b0802a}#gacha .sAct button.th{background:#fff;color:#111;box-shadow:0 4px 0 #999}@keyframes gUp{from{opacity:0;transform:translateY(10px)}}
 #brag{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#000e;padding:14px;pointer-events:auto}
 #brag img{max-width:min(92vw,480px);max-height:64vh;border-radius:10px;box-shadow:0 10px 40px #000;-webkit-touch-callout:default;user-select:auto}
@@ -395,8 +407,8 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 
 <style>
 #touch{position:fixed;inset:0;z-index:6;display:none}
-#stick{position:absolute;left:22px;top:44px;width:calc(45% - 22px);bottom:calc(60px + env(safe-area-inset-bottom))}  /* 2026-12-23 底部留 60px：iPhone 從最下面往上／左右滑是系統的「切換 App」手勢，手指不要從那裡開始 */  /* 2026-12-23 離螢幕邊緣遠一點，比較不會碰到系統的滑動手勢 */
-#lookpad{position:absolute;right:22px;top:44px;width:calc(55% - 22px);bottom:calc(60px + env(safe-area-inset-bottom))}
+#stick{position:absolute;left:40px;top:44px;width:calc(45% - 40px);bottom:calc(60px + env(safe-area-inset-bottom))}  /* 2026-12-23 底部留 60px：iPhone 從最下面往上／左右滑是系統的「切換 App」手勢，手指不要從那裡開始 */  /* 2026-12-23 離螢幕邊緣遠一點，比較不會碰到系統的滑動手勢 */
+#lookpad{position:absolute;right:36px;top:44px;width:calc(55% - 36px);bottom:calc(60px + env(safe-area-inset-bottom))}
 #knob{position:absolute;width:150px;height:150px;margin:-75px;border-radius:50%;border:2px solid #fff5;display:none;pointer-events:none}
 #knob.run{border-color:#ffb347;box-shadow:0 0 18px #ffb34788}#knob.run span{background:#ffb347cc}
 #knob span{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff6}
@@ -455,6 +467,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 let TISSUE_KNOB = null;
 const SHELF_K = 0.8, SHELF_W = 1.22 * SHELF_K, SHELF_OFF = (1.22 - SHELF_W) / 2;   // 12/26 Matt：貨架 A～F 變薄（1.22 → 0.98 公尺），走道從 1.78 變 2.02 公尺；改回 1 就恢復原樣
+let GACHA_LINK_SHOWN = false, GACHA_S_PENDING = false;
 const BOARD_CARDS = true;   // 01:05 佈告欄卡表開關   // 00:48 面紙販賣機旋鈕（轉一下的動畫）
 {
   const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "font");
@@ -611,6 +624,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     tagEl.classList.toggle("live", TOUCH);
   }, tapInteract = function(cx, cy) {
     if (!started || viewing) return;
+    if (hiding) { interact(); return; }   // 12/26 櫃子會卡住：雙手模式沒有互動鍵、躲著又對不到東西，點畫面沒反應 → 躲著時點一下畫面就出來
     _ar.setFromCamera({ x: cx / innerWidth * 2 - 1, y: -(cy / innerHeight) * 2 + 1 }, camera);
     _ar.far = 2.6;
     if (!aimed || +tagEl.style.opacity === 0) return;
@@ -1061,6 +1075,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     $("novel").style.display = "none";
     $("fortune").style.display = "none";
+    if ($("gacha").style.display !== "none" && GACHA_S_PENDING) { GACHA_S_PENDING = false; setTimeout(() => toast("你抽到 S 卡還沒留名！抽卡機旁邊的收集家名冊可以簽名", 5), 200); }   // 12/26 沒簽就離開：提醒一次
     $("gacha").style.display = "none";
     viewing = false;
   }, stallAim = function() {
@@ -3464,18 +3479,25 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (tier === "S" || tier === "A") { const F = $("gachaFlash"); F.style.setProperty("--fc", tier === "S" ? "#ffe08acc" : "#f2a65a99"); F.classList.remove("on"); void F.offsetWidth; F.classList.add("on"); }
       $("gachaTip").style.visibility = "visible";
       {   // 12/25 Matt：抽到的每一張卡都可以分享到脆；S 卡另外可以直接去名冊留名
+        document.querySelectorAll("#gacha .sAct").forEach((x) => x.remove());   // 12/26 按鈕會越疊越多：每次先清掉上一張的
         const box = document.createElement("div"); box.className = "sAct";
         if (tier === "S") {
-          const b1 = document.createElement("button"); b1.textContent = "✍️ 在名冊留名";
-          b1.onclick = (e) => { e.stopPropagation(); $("gacha").style.display = "none"; viewing = null; openColBook(); };
-          box.append(b1);
+          const b1 = document.createElement("button"); b1.className = "sign"; b1.innerHTML = "✍️ 抽到 S 卡！點這裡在名冊留名<small>名字會留在收集家名冊上，大家都看得到</small>";   // 12/26 Matt：S 卡留名要更明顯，怕有人沒填到
+          b1.onclick = (e) => { e.stopPropagation(); GACHA_S_PENDING = false; $("gacha").style.display = "none"; viewing = null; openColBook(); };
+          box.append(b1); GACHA_S_PENDING = true;
         }
         const b2 = document.createElement("button"); b2.className = "th"; b2.textContent = "✨ 炫耀";   // 12/25 Matt：炫耀圖（取代原本的分享到脆／下載圖片）
         b2.onclick = (e) => { e.stopPropagation(); $("gacha").style.display = "none"; brag("card", { tier, name: G[1], idx: gi, back: "gacha" }); };
         box.append(b2);
         if (isNew && [10, 20, 30].includes(dex.length)) { const b3 = document.createElement("button"); b3.className = "th"; b3.textContent = "🏆 炫耀收集 " + dex.length + " 張"; b3.onclick = (e) => { e.stopPropagation(); $("gacha").style.display = "none"; brag("achv", { back: "gacha" }); }; box.append(b3); }
-        { const b4 = document.createElement("button"); b4.className = "th"; b4.textContent = "🎴 玩完整版抽卡機 ↗"; b4.onclick = (e) => { e.stopPropagation(); try { stat("click", "gacha_game"); } catch (_) {} window.open("https://wondrous-torrone-51c246.netlify.app/?from=potato-gaze&src=machine", "_blank", "noopener"); }; box.append(b4); }   // 12/26 Matt：可以直接跳去玩《馬鈴薯紳士抽卡機》
         $("gachaExit").before(box); c._sAct = box;
+        if (!GACHA_LINK_SHOWN) {   // 12/26 Matt：不要一直強調 → 完整版抽卡機只在這次遊戲第一次抽卡時，用一行小字提一次
+          GACHA_LINK_SHOWN = true;
+          const a4 = document.createElement("a"); a4.className = "sAct"; a4.textContent = "想抽更多？玩完整版《馬鈴薯紳士抽卡機》↗"; a4.href = "https://wondrous-torrone-51c246.netlify.app/?from=potato-gaze&src=machine"; a4.target = "_blank"; a4.rel = "noopener";
+          a4.style.cssText = "display:block;margin:6px auto 0;font-size:12px;color:#d8c9a3;text-decoration:underline;background:none;box-shadow:none;width:auto";
+          a4.onclick = (e) => { e.stopPropagation(); try { stat("click", "gacha_game"); } catch (_) {} };
+          $("gachaExit").before(a4);
+        }
       }
     };
     c._reveal = reveal;
@@ -4333,12 +4355,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         }
         if (!h.stall) $("slats").style.display = "block";
         $("hideDark").style.opacity = 1;
-        toast((h.stall ? "躲進隔間、門關好了。" : h.cab ? "躲進" + h.n + "了。" : "躲進置物櫃了。") + "別開手電筒……" + (TOUCH ? "（再按互動鍵出來）" : "（再按 E 出來）"));
+        toast((h.stall ? "躲進隔間、門關好了。" : h.cab ? "躲進" + h.n + "了。" : "躲進置物櫃了。") + "別開手電筒……" + (TOUCH ? (OPT.oneHand ? "（再按互動鍵出來）" : "（點一下畫面出來）") : "（再按 E 出來）"));
       }
       return;
     }
     hiding.leakT -= dt;
-    if (flashOn && hiding.leakT <= 0 && PZ.on && PZ.stun <= 0) {
+    if (flashOn && hiding.leakT <= 0 && PZ.on && PZ.stun <= 0 && !SAFE_MODE) {   // 12/26 我怕怕模式：躲著開手電筒也不會把他引過來
       hiding.leakT = 0.5;
       const dd = Math.hypot(PZ.x - h.ex, PZ.y - h.ey);
       if (dd < 12 && sightClear(PZ.x, PZ.y, h.ex, h.ey)) {
@@ -4362,8 +4384,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     pos.z = h.ey;
     if (circleHit(pos.x, pos.z, R)) {   // 12/25 Matt：有人卡在櫃子裡出不來 → 出口被東西擋住時，就近找一個空的地方站
       let done = false;
-      for (let rr = 0.15; rr <= 1.8 && !done; rr += 0.15) for (let k = 0; k < 16 && !done; k++) {
-        const a2 = k / 16 * Math.PI * 2, nx = h.ex + Math.cos(a2) * rr, ny = h.ey + Math.sin(a2) * rr;
+      for (let rr = 0.15; rr <= 3 && !done; rr += 0.15) for (let k = 0; k < 24 && !done; k++) {   // 12/26 找遠一點（1.8 → 3 公尺）
+        const a2 = k / 24 * Math.PI * 2, nx = h.ex + Math.cos(a2) * rr, ny = h.ey + Math.sin(a2) * rr;
         if (!circleHit(nx, ny, R) && Math.hypot(nx - h.x, ny - h.y) > 0.35) { pos.x = nx; pos.z = ny; done = true; }
       }
     }
@@ -4835,6 +4857,21 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (d2.piv2) d2.piv2.rotation.y = -d2.ang;
       d2._pa = pa;
     });
+    // 12/26 玩家回報卡在櫃子、卡在貨物裡出不來：人卡在碰撞裡超過 0.6 秒，就自動往旁邊找最近的空位站（最遠 3 公尺）
+    if (started && !hiding && !seated) {
+      if (circleHit(pos.x, pos.z, R * 0.95)) {
+        STUCK.t += dt;
+        if (STUCK.t > 0.6) {
+          STUCK.t = 0;
+          let done = false;
+          for (let rr = 0.12; rr <= 3 && !done; rr += 0.12) for (let k = 0; k < 24 && !done; k++) {
+            const a2 = k / 24 * Math.PI * 2, nx = pos.x + Math.cos(a2) * rr, ny = pos.z + Math.sin(a2) * rr;
+            if (!circleHit(nx, ny, R)) { pos.x = nx; pos.z = ny; vx = vy = 0; done = true; }
+          }
+          try { stat("click", "unstuck"); } catch (_) {}
+        }
+      } else STUCK.t = 0;
+    }
     updateSegs();
     if (started && !hiding) for (const s of SEGS) {
       if (segDist(pos.x, pos.z, s)[0] >= R + 0.025) continue;
@@ -5006,6 +5043,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (tgt) PZ.path = astar(PZ.x, PZ.y, tgt[0], tgt[1]);
     }
     let moved = 0;
+    if (SAFE_MODE && d < 2.2 && PZ.path.length) {   // 12/26 玩家回報被我怕怕模式「陰」：怕怕模式他不會走到你身邊 2.2 公尺內，靠近了就轉身去別的地方
+      const [tx, ty] = PZ.path[0];
+      if (Math.hypot(tx - pos.x, ty - pos.z) < Math.hypot(PZ.x - pos.x, PZ.y - pos.z)) {
+        setState("patrol"); const w = patrolNext(); PZ.path = astar(PZ.x, PZ.y, w[0], w[1]); PZ.pathT = 6; PZ.pause = 0.5;
+      }
+    }
     if (PZ.stun <= 0 && PZ.pause <= 0 && PZ.path.length) {
       let step = SPD[PZ.state] * dt * 0.9 * (SAFE_MODE ? 0.5 : 1);   // 我怕怕模式：原本 50% 的速度（Matt 15:16 從 10% 改）                // 2026-12-23 馬鈴薯人所有速度 -10%
       while (step > 0 && PZ.path.length) {
@@ -5125,7 +5168,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   if (/netlify\.app$/.test(location.hostname) && $("btns")) $("btns").classList.add("nb");
   // 2026-12-23 開始畫面直接顯示精簡操作
   {
-    const QH = TOUCH ? [["左半邊拖曳", "走路，推到底會跑"], ["右半邊滑動", "轉頭看"], ["點畫面上的東西", "互動：摸貓、撿零食、開門、躲起來"], ["右上「手電筒」", "開關燈；它靠近時按「強光」讓它暈"], ["蹲／回頭", "蹲著走沒聲音；回頭看後面"], ["警衛室", "安全屋，它進不來"]]
+    const QH = TOUCH ? [["左半邊拖曳", "走路，推到底會跑"], ["右半邊滑動", "轉頭看"], ["右下「互動」", "亮起來就能按：摸貓、撿零食、開門、躲起來（直接點東西也可以）"], ["右下「手電筒」", "開關燈；它靠近時按「強光」讓它暈"], ["蹲／回頭", "蹲著走沒聲音；回頭看後面"], ["警衛室", "安全屋，它進不來"]]
       : [["W A S D", "走路（Shift 跑）"], ["滑鼠", "轉頭看"], ["E", "互動：摸貓、撿零食、開門、躲起來"], ["F／左鍵", "手電筒開關／強光"], ["C／Q", "蹲下／回頭"], ["警衛室", "安全屋，它進不來"]];
     const ul = document.getElementById("quickHelp");
     window.__paintQH = () => {
@@ -5139,8 +5182,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     ["左半邊拖曳", "走路；往前推到底就會跑（圈圈變橘色，會累）"],
     ["右半邊拖曳", "轉頭看"],
     ["蹲", "蹲下走，幾乎沒聲音"],
-    ["互動", "走到東西旁邊，畫面中間會出現提示，直接點那個東西就好"],
-    ["手電筒", "點右上角「手電筒」開／關"],
+    ["互動", "走到東西旁邊，右下角「互動」會亮起來，按它或直接點那個東西"],
+    ["手電筒", "點右下角「開／關手電筒」"],
     ["回頭", "快速轉身看後面"],
     ["強光", "手電筒正對著靠近的馬鈴薯人、中間沒東西擋住時，右下角會跳出「強光！」，按下去它會暈 3 秒，用完要充電 12 秒"],
     ["警衛室", "安全屋：它進不來。關上門，它會被送回起點"]
@@ -6836,7 +6879,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     document.querySelectorAll("[data-one]").forEach((b) => b.classList.toggle("on", b.dataset.one === (OPT.oneHand || "off")));
     if (window.__paintQH) window.__paintQH();
     document.body.classList.toggle("oneHand", !!OPT.oneHand);
-    document.body.classList.toggle("leftHand", OPT.oneHand === "L");
+    document.body.classList.toggle("leftHand", OPT.oneHand === "L");   // 12/26 Matt 確認：版面不用對調，是選項順序要換（左手在前、右手在後）
   };
   document.querySelectorAll("#opts [data-sens]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); OPT.sens = b.dataset.sens; saveOpt(); paintOpt(); }));
   { const c = document.getElementById("calmOpt"); if (c) c.addEventListener("change", () => { OPT.calm = c.checked; saveOpt(); }); }
@@ -6899,7 +6942,26 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }, { passive: false });
     // 2026-12-23 兩根手指（一根搖桿、一根轉頭）時，不讓 iPhone 當成縮放／旋轉手勢（會把分頁縮小關掉）
     ["gesturestart", "gesturechange", "gestureend"].forEach((ev) => document.addEventListener(ev, (e) => { if (started && !viewing) e.preventDefault(); }, { passive: false }));
-    addEventListener("touchstart", (e) => { if (started && !viewing && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+    // 12/26 Matt：雙手模式會不小心把頁面關掉 → 從螢幕邊緣滑一下，Threads/LINE 裡的瀏覽器會當成「上一頁」直接關掉。
+    // 玩的時候先在歷史紀錄墊一層，滑到上一頁只會退回這一層，人還在遊戲裡（真的要離開，連滑兩次或按關閉）
+    try {
+      history.pushState({ pgGuard: 1 }, "", location.href);
+      addEventListener("popstate", () => {
+        if (!started) return;
+        const now = performance.now();
+        if (now - (window.__pgBackT || 0) < 2500) { history.back(); return; }   // 2.5 秒內又滑一次＝真的要走
+        window.__pgBackT = now; history.pushState({ pgGuard: 1 }, "", location.href);
+        toast("差點滑出遊戲，已經幫你留下來了（真的要離開就再滑一次）");
+        try { stat("click", "back_guard"); } catch (_) {}
+      });
+    } catch (_) {}
+    addEventListener("touchstart", (e) => {
+      if (!started || viewing || !e.cancelable) return;
+      if (e.touches.length > 1) { e.preventDefault(); return; }
+      // 12/26 錄影看到：推搖桿往下時，整個網頁被 App 當成「往下拉關掉」→ 遊戲中單指按在畫面上（不是按鈕、輸入框）也先擋掉
+      const tg = e.target; if (tg && tg.closest && tg.closest("button,a,input,textarea,select,label,#notesUI,#novel,#gacha,#brag,#view")) return;
+      e.preventDefault();
+    }, { passive: false, capture: true });
     addEventListener("touchmove", (e) => {
       if (started && !viewing && e.cancelable) e.preventDefault();   // 2026-12-23 玩的時候不讓頁面被拖走（Threads 等 App 裡面容易滑出去）
       for (const t of e.changedTouches) {
@@ -7004,10 +7066,18 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   $("go").addEventListener("click", () => {
     stat("start");
     try { if (WEAK && QUAL.lv < 1) setQuality(1, false); if (OPT.lite) setQuality(2, false); } catch (_) {}
-    try { cheapMats(scene); renderer.compile(scene, camera); } catch (_) {}   // 12/26 一開始就把材質改好、編譯好，遊戲中不再重新編譯（之前 4 秒、15 秒各改一次會頓一下）   // 22:22 弱手機一開始就關陰影
+    try { cheapMats(scene); renderer.compile(scene, camera); } catch (_) {}
+    try {   // 12/26 櫃子會卡住：開局檢查每個躲藏點的出口，出口在東西裡的就改到旁邊最近的空位
+      let fixN = 0;
+      HIDE.forEach((h) => {
+        if (!circleHit(h.ex, h.ey, R * 1.05)) return;
+        for (let rr = 0.1; rr <= 2.5; rr += 0.1) { let ok = false; for (let k = 0; k < 24; k++) { const a2 = k / 24 * Math.PI * 2, nx = h.ex + Math.cos(a2) * rr, ny = h.ey + Math.sin(a2) * rr; if (!circleHit(nx, ny, R * 1.1) && Math.hypot(nx - h.x, ny - h.y) > 0.35) { h.ex = nx; h.ey = ny; ok = true; fixN++; break; } } if (ok) break; }
+      });
+      if (fixN) console.log("[躲藏點] 出口被擋住，已修正", fixN, "個");
+    } catch (_) {}   // 12/26 一開始就把材質改好、編譯好，遊戲中不再重新編譯（之前 4 秒、15 秒各改一次會頓一下）   // 22:22 弱手機一開始就關陰影
     if (TOUCH && OPT.oneHand) setTimeout(() => toast((OPT.oneHand === "L" ? "單手模式（左手）" : "單手模式（右手）") + "：推搖桿走路、往左右推是轉彎；搖桿上方的按鍵看上下"), 1200);
     $("start").style.display = "none";
-    started = true;
+    started = true; document.body.classList.add("playing");
     try {
       sfx.init();
       clownMusicStart();
@@ -7029,7 +7099,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     newRound(true);
   });
-  const R = 0.22;
+  const R = 0.22, STUCK = { t: 0 };
   const STORE = [], DOORC = [], GWALL = [[-0.3, 5.1, 33.85, 34.1], [4.9, 5.1, 33.85, 36.5], [4.9, 5.1, 37.5, 40.3]];
   const LEAVES = [], SEGS = [];
   const _lv = new THREE.Vector3(), _lo = new THREE.Vector3();
@@ -7705,6 +7775,18 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (SHELF_K !== 1 && /^(Endcap_|Shelf_)[A-F]/.test(n)) { const cx = 3.6 + Math.round(((x0 + x1) / 2 - 3.6) / 3) * 3; x0 = cx + (x0 - cx) * SHELF_K; x1 = cx + (x1 - cx) * SHELF_K; }   // 12/26 貨架變薄，碰撞一起縮
       STORE.push([x0 + dx, x1 + dx, 40 - by1 + d, 40 - by0 + d]);
     });
+    {   // 12/26 Matt：倉庫跟門口特價區的落地箱會穿模（人走得進去）→ 同一堆的紙箱合成一整塊碰撞；門口特價區三個棧板整區擋起來
+      const rs = cols.filter((c) => /^Warehouse_Cartons/.test(c[0])).map(([, x0, x1, by0, by1]) => [x0, x1, 40 - by1, 40 - by0]);
+      const grp = [];
+      rs.forEach((r) => {
+        let g = grp.find((q) => r[0] < q[1] + 0.15 && r[1] > q[0] - 0.15 && r[2] < q[3] + 0.15 && r[3] > q[2] - 0.15);
+        if (g) { g[0] = Math.min(g[0], r[0]); g[1] = Math.max(g[1], r[1]); g[2] = Math.min(g[2], r[2]); g[3] = Math.max(g[3], r[3]); } else grp.push(r.slice());
+      });
+      for (let pass = 0; pass < 3; pass++) for (let i = 0; i < grp.length; i++) for (let j = grp.length - 1; j > i; j--) { const a2 = grp[i], b2 = grp[j]; if (b2[0] < a2[1] + 0.15 && b2[1] > a2[0] - 0.15 && b2[2] < a2[3] + 0.15 && b2[3] > a2[2] - 0.15) { a2[0] = Math.min(a2[0], b2[0]); a2[1] = Math.max(a2[1], b2[1]); a2[2] = Math.min(a2[2], b2[2]); a2[3] = Math.max(a2[3], b2[3]); grp.splice(j, 1); } }
+      grp.forEach((g) => STORE.push([g[0] - 0.04, g[1] + 0.04, g[2] - 0.04, g[3] + 0.04]));
+      STORE.push([19.3, 23.5, 30.6, 32.65]);   // 門口特價區（荷包蛋、鹹酥餅那三個棧板）
+      console.log("[碰撞] 倉庫紙箱堆", grp.length, "塊＋門口特價區");
+    }
     for (const L of "ABCDEF") {
       const x0 = 2.99 + SHELF_OFF + "ABCDEF".indexOf(L) * 3, x1 = x0 + SHELF_W;
       STORE.push([x0, x1, 13.5, 20], [x0, x1, 22, 28.5], [x0 + 0.01, x1 - 0.01, 13, 13.53], [x0 + 0.01, x1 - 0.01, 19.97, 20.5], [x0 + 0.01, x1 - 0.01, 21.5, 22.03], [x0 + 0.01, x1 - 0.01, 28.47, 29]);
