@@ -86,6 +86,7 @@ canvas{display:block}
 #gachaGameLink{display:flex;align-items:center;gap:10px;max-width:440px;margin:22px 0 4px;padding:11px 14px;border-radius:12px;border:1px solid #f2c14e55;background:#f2c14e12;color:#f2c14e;text-decoration:none;font-size:14px}
 #gachaGameLink .gl1{color:#b9a57a;font-size:12px;white-space:nowrap}#gachaGameLink .gl2{flex:1;font-weight:700}#gachaGameLink .gl3{opacity:.8}
 #load:empty{display:none}
+#nTxt::placeholder{color:#a8977a;-webkit-text-fill-color:#a8977a;opacity:1}
 #modePick{display:none;margin:0 0 14px;padding:12px;border:2px solid #f5c04a;border-radius:14px;background:#1a1408cc;max-width:520px;animation:mpGlow 1.6s ease-in-out infinite alternate}
 body.tc #modePick{display:block}
 @keyframes mpGlow{from{box-shadow:0 0 0 #f5c04a00}to{box-shadow:0 0 18px #f5c04a66}}
@@ -3305,9 +3306,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         <div style="display:flex;align-items:center;justify-content:space-between"><b style="font-size:19px">交班留言</b><button id="nClose" style="font:inherit;border:0;background:#0002;border-radius:8px;padding:6px 12px">關閉</button></div>
         <p style="margin:6px 0 10px;font-size:13px;color:#5a4a30">貼在警衛室的留言板上，給下一班的人看。板子最多 20 張，新的會蓋掉最舊的。</p>
         <div style="background:#fff8;border-radius:10px;padding:10px;margin-bottom:12px">
-          <div style="display:flex;align-items:center;gap:8px"><input id="nTxt" maxlength="15" placeholder="寫給下一班的人（15 字內）" style="font:inherit;flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #0003;background:#fffbe8"><button id="nPost" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:#2b2620;color:#f2c14e;white-space:nowrap">貼上</button></div>
+          <div style="display:flex;align-items:center;gap:8px"><input id="nTxt" maxlength="15" placeholder="寫給下一班的人（15 字內）" style="font:inherit;flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #0003;background:#fffbe8;color:#2b2620;-webkit-text-fill-color:#2b2620;caret-color:#7a2a1e"><button id="nPost" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:#2b2620;color:#f2c14e;white-space:nowrap">貼上</button></div>
           <div style="display:flex;justify-content:space-between;font-size:12px;color:#5a4a30;margin-top:4px"><span>不能有髒話、罵人、色情、網址</span><span id="nCnt">0/15</span></div>
-          <div id="nIdea" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+
           <div id="nMsg" style="font-size:12px;color:#7a2a1e;margin-top:6px;min-height:1em"></div>
         </div>
         <div id="nList" style="display:grid;gap:8px"></div></div>`;
@@ -3316,7 +3317,6 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       $("nClose").onclick = (e) => { e.stopPropagation(); closeView(); };
       const cnt = () => { $("nCnt").textContent = [...$("nTxt").value].length + "/15"; };
       $("nTxt").addEventListener("input", cnt); $("nTxt").addEventListener("keydown", (e) => e.stopPropagation()); $("nTxt").addEventListener("keyup", (e) => e.stopPropagation());
-      ["小心冷凍區", "鹽巴今天心情不好", "泡麵在警衛室", "不要回頭", "我被抓了五次", "下班了！"].forEach((t) => { const c = document.createElement("button"); c.textContent = t; c.style.cssText = "font:inherit;font-size:12px;border:0;border-radius:999px;padding:5px 10px;background:#0001;color:#3a3020"; c.onclick = (e) => { e.stopPropagation(); $("nTxt").value = t; cnt(); }; $("nIdea").append(c); });
       $("nPost").onclick = async (e) => {
         e.stopPropagation(); const b = $("nPost"); if (b.disabled) return; b.disabled = true; $("nMsg").textContent = "貼上去中……";
         let name = ""; try { name = localStorage.getItem(LB_NAME) || ""; } catch (_) {} if (!name) name = "無名夜班店員";
