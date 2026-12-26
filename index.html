@@ -175,7 +175,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     ["夜班守則", "走路要慢，跑步會被聽見。"], ["夜班守則", "躲進櫃子時，記得關手電筒。"], ["夜班守則", "警衛室是安全的。大概。"], ["夜班守則", "三包零食帶回警衛室就能下班。"], ["夜班守則", "腳步聲突然停下來的時候，不要回頭。"],
     ["店員傳聞", "前一班的人說，貨架後面有人在唱歌。"], ["店員傳聞", "自動門半夜會自己打開，然後說「歡迎光臨」。"], ["店員傳聞", "倉庫的紙箱，有時候會咕嚕咕嚕叫。"], ["店員傳聞", "監視器拍到一個戴帽子的身影，但店裡沒有人戴帽子。"],
     ["玉黍叔八卦", "玉黍叔的玉米從來沒賣完過，因為都被他自己吃掉了。"], ["抽卡機傳聞", "有人連抽 80 包才出 S，他說值得。"], ["收音機", "FM 98.9 每天半夜都會播一首沒人點的歌。"]].sort(() => Math.random() - 0.5);
-  { let gi = 0; const gEl = document.getElementById("loadGossip"), show = () => { if (!gEl || gEl.dataset.off) return; gEl.style.opacity = 0; setTimeout(() => { const [t, x] = GOSSIP[gi++ % GOSSIP.length]; gEl.innerHTML = `<b>【${t}】</b>${x}`; gEl.style.opacity = 1; }, 450); };
+  { let gi = 0; const gEl = document.getElementById("loadGossip"), show = () => { if (!gEl || gEl.dataset.off) return; gEl.style.opacity = 0; setTimeout(() => { const [t, x] = GOSSIP[gi++ % GOSSIP.length]; window.__gossipN = gi; gEl.innerHTML = `<b>【${t}】</b>${x}`; gEl.style.opacity = 1; }, 450); };
     show(); const gT = setInterval(() => { if (!gEl || gEl.dataset.off) { clearInterval(gT); return; } show(); }, 5500); }   // 23:17 慢一點
   window.__loadPct = (p) => { window.__lp = p; const b = document.querySelector("#loadBar i"); if (b) b.style.width = Math.max(0, Math.min(100, p * 100)).toFixed(0) + "%"; };
   // 23:13 博源：載入畫面先放收音機的「馬鈴薯紳士」。瀏覽器規定要先點一下才能出聲 → 點開始畫面任何地方就小聲播；
@@ -185,7 +185,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     const tryPlay = () => {
       if (!want || el || window.__gameOn) return;
       if (!(window.__lp >= 0.85 || window.__ready)) { clearTimeout(timer); timer = setTimeout(tryPlay, 600); return; }
-      try { el = new Audio("assets/radio_8.mp3"); el.loop = true; el.volume = 0.28; el.play().catch(() => { el = null; }); } catch (_) {}
+      try { el = new Audio("assets/radio_8.mp3"); el.loop = true; el.volume = 0.28; el.play().then(() => { window.__menuPlayed = 1; }).catch(() => { el = null; }); } catch (_) {}
     };
     const tap = () => { want = true; tryPlay(); };
     ["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, tap, { passive: true }));
@@ -1036,6 +1036,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }, { once: true });
     if (radioOn) radioEl.play().catch(() => {
     });
+    if (byHand) stat("radio", radioIdx);   // 12/27 統計：哪一台被聽最多（2＝我的小顏巴）
     if (byHand && radioOn) {
       try {
         sfx.noise(0.35, 600, 3500, 0.25, 2);
@@ -3258,7 +3259,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       tabs.appendChild(bt); return bt;
     });
     const show = (k) => {
-      openRoster._pg = k; pane.textContent = "";
+      openRoster._pg = k; pane.textContent = ""; stat("rtab", k);
       btns.forEach((bt, n) => { bt.style.background = n === k ? "#2a6b61" : "#fffaf0"; bt.style.color = n === k ? "#fff" : "#5a4a30"; });
       PAGES[k][1](); paneMsg("— 這一頁到這裡 —"); b.scrollTop = 0;
     };
@@ -8883,7 +8884,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       loadMs: 0, loadFail: [], startMs: 0, playS: 0, cleared: 0, lb: 0, help: 0,
       caught: [], stun: 0, chase: 0, escape: 0, hide: {}, zones: {}, last: "", clicks: {},
       fortune: null, zodiac: null, gacha: [], btn: { crouch: 0, back: 0 }, runS: 0, fps: 0, fpsLow: 0,
-      stage: "loading", titleMs: 0, set: {}, firstActS: -1, novel: 0, cat: { pet: 0, feed: 0, hiss: 0 }   // 12/25 更多後台數據
+      stage: "loading", titleMs: 0, set: {}, firstActS: -1, novel: 0, cat: { pet: 0, feed: 0, hiss: 0 },   // 12/25 更多後台數據
+      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
     };
     return _ST;
   }
@@ -8903,6 +8905,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       else if (ev === "ready") { S.loadMs = Math.round(performance.now()); if (S.stage === "loading") S.stage = "title"; S.titleMs = S.loadMs; }
       else if (ev === "novel") S.novel = Math.max(S.novel, Math.round(a));
       else if (ev === "cat") S.cat[a] = (S.cat[a] || 0) + 1;
+      else if (ev === "scoop") S.sc[a] = (S.sc[a] || 0) + 1;   // open/start/clear/reg/drop/wrong/bag/squid/again/quit
+      else if (ev === "scoopms") { if (!S.scBest || a < S.scBest) S.scBest = Math.round(a); }
+      else if (ev === "scoopq") S.scQ = a;
+      else if (ev === "rtab") S.rtab[a] = (S.rtab[a] || 0) + 1;
+      else if (ev === "radio") S.radio[a] = (S.radio[a] || 0) + 1;
       else if (ev === "clear") S.cleared = 1;
       else if (ev === "lb") S.lb = 1;
       else if (ev === "help") S.help = 1;
@@ -8936,11 +8943,13 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (!NET.on || _stSent >= 8) return;
     if (!started) {   // 12/25 還沒按開始就離開的人也記一筆（看卡在載入還是標題畫面）
       if (_stPre) return; _stPre = true; const P = statObj();
+      try { P.menuMusic = window.__menuPlayed ? 1 : 0; P.gossip = window.__gossipN || 0; } catch (_) {}
       try { navigator.sendBeacon("api/stats", new Blob([JSON.stringify({ ...P, pre: 1, leftMs: Math.round(performance.now()) })], { type: "application/json" })); } catch (_) {}
       return;
     }
     if (!_ST) return;
     _stSent++;
+    try { _ST.menuMusic = window.__menuPlayed ? 1 : 0; _ST.gossip = window.__gossipN || 0; } catch (_) {}
     const S = { ..._ST, playS: Math.round(_ST.playS), runS: Math.round(_ST.runS), fps: Math.round(_ST.fps), fpsLow: Math.round(_ST.fpsLow) };
     try { navigator.sendBeacon("api/stats", new Blob([JSON.stringify(S)], { type: "application/json" })); } catch (_) {}
   }
@@ -9480,7 +9489,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }
   function scPick() { let i; do { i = Math.random() * SC_BOARDS.length | 0; } while (i === LIT.lastBoard); LIT.lastBoard = i; return i; }
   function scReset() {
-    SC.board = scPick(); SC.flip = Math.random() * 4 | 0;   // 12/26 會議：8 組 × 左右鏡像 × 上下翻轉 = 32 種；垃圾袋跟著換邊，拖的距離不變
+    SC.board = scPick(); SC.flip = 2 | (Math.random() * 2 | 0);   /* 12/27 03:42 博源：垃圾袋不能在下面（往下拖會觸發往下滑、把頁面關掉）→ 一律上下翻轉讓袋子在上面，剩 8 組 × 左右鏡像 = 16 種 */   // 12/26 會議：8 組 × 左右鏡像 × 上下翻轉 = 32 種；垃圾袋跟著換邊，拖的距離不變
     SC.bagP = SC.flip & 2 ? [0.5, -0.11] : [0.5, 0.86];
     SC.items = SC_BOARDS[SC.board].map((p, i) => ({ x: SC.flip & 1 ? 1 - p[0] : p[0], y: SC.flip & 2 ? 0.75 - p[1] : p[1], st: p[2] ? "fresh" : "clump", n: 0, rot: scHash(i, SC.board) * 6.28, i }));
     SC.pits = []; SC.parts = []; SC.fl = []; SC.pen = 0; SC.buries = 0; SC.scoops = 0; SC.held = null; SC.rub = null; SC.cur = null; SC.done = null; SC.sent = false; SC.token = null; SC.jump = false;
@@ -9509,7 +9518,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     LIT.poop = 0; litShowPoop(); LIT.reward = true;
     const isBest = !LIT.best || ms < LIT.best; if (isBest) { LIT.best = ms; try { localStorage.setItem("scoopBest", String(ms)); } catch (_) {} }
     SC.done.best = isBest; LIT.rewardBig = isBest;
-    stat("scoop", "clear"); sfx.noise(0.3, 1800, 6000, 0.1);
+    stat("scoop", "clear"); stat("scoopms", ms); sfx.noise(0.3, 1800, 6000, 0.1);
     let name = ""; try { name = localStorage.getItem(LB_NAME) || ""; } catch (_) {}
     scCard(`<div style="font-size:14px;color:#6a5a40">${isBest ? "🎉 個人新紀錄！" : "收拾乾淨了"}</div>
       <div style="font-size:40px;font-weight:800;color:#16534b">${scFmt(tot)}</div>
@@ -9522,7 +9531,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       <div style="font-size:12px;color:#6a5a40;margin-top:10px">記得洗手 🧼</div>`);
     const ni = $("scName"); ["keydown", "keyup"].forEach((t) => ni.addEventListener(t, (e) => e.stopPropagation()));
     $("scSend").onclick = (e) => { e.stopPropagation(); scSend(); };
-    $("scAgain").onclick = (e) => { e.stopPropagation(); scSend(); scIntro(); };
+    $("scAgain").onclick = (e) => { e.stopPropagation(); stat("scoop", "again"); scSend(); scIntro(); };
     $("scBye").onclick = (e) => { e.stopPropagation(); scClose(); };
     scShowQuip();   // 22:52 博源：結束畫面一出來就有評語（不用等登記），字大一點好截圖
   }
@@ -9540,7 +9549,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       "外面的馬鈴薯人都來問你還好嗎。", "顏巴已經自己去找別的貓砂盆了。", "這局可以拍成紀錄片了。", "你鏟屎的時間，夠顏巴再拉一次。", "恭喜完成！屎們都很感謝你的溫柔。"]],
   ];
   const scQuip = (sec) => {
-    const qi = SC_QUIP.findIndex((q) => sec < q[0]), L = SC_QUIP[qi][1];
+    const qi = SC_QUIP.findIndex((q) => sec < q[0]), L = SC_QUIP[qi][1]; stat("scoopq", qi);
     let used = []; try { used = JSON.parse(localStorage.getItem("scQuip" + qi) || "[]"); } catch (_) {}
     if (used.length >= L.length) used = [];
     const left = L.map((_, i) => i).filter((i) => !used.includes(i)), k = left[Math.random() * left.length | 0];
@@ -9572,7 +9581,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     try {
       const j = await netPost("scoop", { token: SC.token, ms: D.ms, pen: SC.pen, board: SC.board, flip: SC.flip, buries: SC.buries, scoops: SC.scoops, name, pid: scPid() });
       if (j.list) { LIT.top = j.list; if (j.total) LIT.total = j.total; drawScoopBoard(); }
-      SC.sent = "ok"; if (SC.done === D) scDoneUI();
+      SC.sent = "ok"; if (SC.done === D) scDoneUI(); stat("scoop", "reg");
       if (rk && SC.done === D) rk.textContent = (j.improved === false ? "沒有比你這個月最好的快，" : "") + "本月第 " + j.rank + " 名" + (j.renamed ? "（名字換成 " + j.name + "）" : "");
     } catch (err) {
       SC.sent = /已經登記過/.test(err.message || "") ? "ok" : false;
