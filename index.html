@@ -2085,6 +2085,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       }).catch((e) => console.warn("wc details", e));
       try { setupWCPlus(); } catch (e) { console.warn("wc plus", e); }
     }
+    if (GUARD_DETAILS && YANBA_AD) {   // 12/27 01:35 博源：員工休息室沙發後面那張「大包出擊 蚵不容緩」顏巴廣告，也貼一張在警衛室櫃子上面（原本巡邏地圖的位置）
+      const t = new THREE.TextureLoader().load("assets/poster_yanba.webp"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      const ad = plane("W", 0.03, 38.9, 2.565, 1.24, 0.774, std(16777215, 0.65, 0, { map: t }));
+      act(ad, "yanbaad", "顏巴的廣告");
+    }
     if (GUARD_DETAILS) {
       fetchB64("assets/guard_details.b64.txt", "").then((g) => {
         g.scene.traverse(fix);
@@ -2094,7 +2099,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
             act(o, "firstaid", "急救箱");
             ACTMESH.push(o);
           }
-          if (/^Cert/.test(o.name || "")) o.visible = false;   // 12/26 Matt：南牆「你星期五在做什麼」圓餅圖拿掉，改成交班留言板
+          if (/^Cert/.test(o.name || "")) o.visible = false;
+          if (YANBA_AD && /^Patrol_Map/.test(o.name || "")) o.visible = false;   // 12/27 01:35 博源：櫃子上面的巡邏地圖換成顏巴的洋芋片廣告（YANBA_AD 改 false 就換回來）   // 12/26 Matt：南牆「你星期五在做什麼」圓餅圖拿掉，改成交班留言板
         });
       }).catch((e) => console.warn("guard details", e));
     }
@@ -3176,7 +3182,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const b = $("novBody");
     b.dataset.ok = "";
     document.querySelector("#novel .tag").textContent = "警衛室床上的名冊";
-    $("novTitle").textContent = "夜班名冊・歷年前 100 名";
+    $("novTitle").textContent = "夜班名冊";
     b.textContent = "";
     const msg = (t) => { const p = document.createElement("p"); p.style.textIndent = "0"; p.style.textAlign = "center"; p.style.color = "#8a8270"; p.textContent = t; b.appendChild(p); return p; };
     const wait = msg("翻找中……");
@@ -3200,25 +3206,63 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       wait.textContent = "名冊被咖啡弄濕了，等一下再來看。";
       return;
     }
+    let sc = null;   // 12/27 01:10 博源：名冊裡也記顏巴的貓砂——歷年總共鏟幾次、誰鏟最多次、誰歷年最快
+    if (window.SCOOP) { try { if (!openRoster._s || Date.now() - openRoster._s.t > 60e3) { const r = await fetch("api/scoop?all=1", { cache: "no-store" }); if (r.ok) openRoster._s = { t: Date.now(), j: await r.json() }; } sc = openRoster._s && openRoster._s.j; } catch (_) {} }
     if (viewing !== "novel" || b.dataset.ok) return;
     wait.remove();
-    const h = document.createElement("h4"); h.textContent = NET.on ? "全店歷年最快下班的夜班" : "這台裝置的紀錄"; b.appendChild(h);
-    if (!list.length) msg("（還沒有人寫上名字）");
-    list.forEach((r, i) => {
-      const p = document.createElement("p");
-      p.style.textIndent = "0";
-      p.style.margin = "0 0 .55em";
-      p.style.borderBottom = "1px dashed #00000018";
-      p.style.paddingBottom = ".45em";
-      const top = i < 10 ? "color:#9b2a1e;font-weight:700" : "font-weight:700";
-      p.innerHTML = `<span style="${top};display:inline-block;min-width:2.6em">${i + 1}.</span><b></b><span style="float:right"></span><br><small style="color:#7a6a50;margin-left:2.6em"></small>`;
-      p.querySelector("b").textContent = String(r.name || "").slice(0, 12);
-      p.querySelector("span[style*=float]").textContent = fmtT(r.sec);
-      p.querySelector("small").textContent = `閃暈 ${r.stun}・被抓 ${r.caught}${r.date ? "　" + r.date : ""}`;
+    const row = (i, name, right, sub) => {
+      const p = document.createElement("p"); p.style.textIndent = "0"; p.style.margin = "0 0 .45em"; p.style.borderBottom = "1px dashed #00000018"; p.style.paddingBottom = ".35em";
+      p.innerHTML = `<span style="${i < 3 ? "color:#2a6b61;" : ""}font-weight:700;display:inline-block;min-width:2.6em">${i + 1}.</span><b></b><span style="float:right"></span>` + (sub ? `<br><small style="color:#7a6a50;margin-left:2.6em"></small>` : "");
+      p.querySelector("b").textContent = String(name || "").slice(0, 12); p.querySelector("span[style*=float]").textContent = right; if (sub) p.querySelector("small").textContent = sub;
       b.appendChild(p);
+    };
+    // 12/27 01:20 博源：名冊用分頁（表頭三個標籤），不用一直往下滑：夜班前 100／鏟最快 100／鏟最多次 100
+    const tabs = document.createElement("div");
+    tabs.style.cssText = "position:sticky;top:-1px;z-index:2;display:flex;gap:4px;padding:6px 0 10px;background:inherit;background-color:#f3ecdc";
+    const pane = document.createElement("div");
+    b.appendChild(tabs); b.appendChild(pane);
+    const paneMsg = (t, c) => { const p = document.createElement("p"); p.style.textIndent = "0"; p.style.textAlign = "center"; p.style.color = c || "#8a8270"; p.textContent = t; pane.appendChild(p); return p; };
+    const prow = (i, name, right, sub) => { row(i, name, right, sub); pane.appendChild(b.lastChild); };
+    const PAGES = [
+      ["🌙 夜班", () => {
+        const h = document.createElement("h4"); h.textContent = NET.on ? "全店歷年最快下班的夜班・前 100 名" : "這台裝置的紀錄"; pane.appendChild(h);
+        if (!list.length) paneMsg("（還沒有人寫上名字）");
+        list.forEach((r, i) => prow(i, r.name, fmtT(r.sec), `閃暈 ${r.stun}・被抓 ${r.caught}${r.date ? "　" + r.date : ""}`));
+      }],
+      ["🐾 鏟最快", () => {
+        const h = document.createElement("h4"); h.textContent = "顏巴的貓砂・歷年最快前 100 名"; pane.appendChild(h);
+        if (!sc || sc.error) return paneMsg("貓砂紀錄暫時翻不到，等一下再來看。");
+        const f = sc.fast || []; if (!f.length) paneMsg("（還沒有人寫上名字）");
+        f.forEach((r, i) => prow(i, r.name, (r.ms / 1000).toFixed(2) + " 秒", r.date || ""));
+      }],
+      ["🏅 鏟最多", () => {
+        const h = document.createElement("h4"); h.textContent = "鏟最多次的鏟屎官・前 10 名"; pane.appendChild(h);
+        if (!sc || sc.error) return paneMsg("貓砂紀錄暫時翻不到，等一下再來看。");
+        const t = paneMsg(`歷年大家一共幫顏巴鏟了 ${(sc.total || 0).toLocaleString()} 次`, "#2a6b61"); t.style.fontWeight = "700";
+        const m = sc.most || []; if (!m.length) paneMsg("（還沒有人寫上名字）");
+        m.forEach((r, i) => prow(i, r.name, `鏟了 ${r.plays} 次`));
+      }],
+      ["😺 摸最多", () => {   // 12/27 01:30 博源：顏巴最愛的人（摸貓最多次）前 10 名
+        const h = document.createElement("h4"); h.textContent = "顏巴最愛的人・摸最多次前 10 名"; pane.appendChild(h);
+        if (!sc || sc.error) return paneMsg("摸貓紀錄暫時翻不到，等一下再來看。");
+        const t = paneMsg(`大家一共摸了顏巴 ${(sc.petTotal || 0).toLocaleString()} 下`, "#2a6b61"); t.style.fontWeight = "700";
+        const m = sc.pets || []; if (!m.length) paneMsg("（還沒有人寫上名字）");
+        m.forEach((r, i) => prow(i, r.name, `摸了 ${r.pets} 下`));
+        paneMsg("名字用你夜班登記的名字，沒登記過就是「無名夜班」。");
+      }],
+    ];
+    const btns = PAGES.map(([label], k) => {
+      const bt = document.createElement("button"); bt.textContent = label;
+      bt.style.cssText = "flex:1;min-width:0;white-space:nowrap;padding:9px 1px;border-radius:8px;border:1.5px solid #c9a45c;font:inherit;font-size:14px;font-weight:700;cursor:pointer";
+      bt.onclick = (e) => { e.stopPropagation(); show(k); };
+      tabs.appendChild(bt); return bt;
     });
-    msg("— 名冊到這裡 —");
-    b.scrollTop = 0;
+    const show = (k) => {
+      openRoster._pg = k; pane.textContent = "";
+      btns.forEach((bt, n) => { bt.style.background = n === k ? "#2a6b61" : "#fffaf0"; bt.style.color = n === k ? "#fff" : "#5a4a30"; });
+      PAGES[k][1](); paneMsg("— 這一頁到這裡 —"); b.scrollTop = 0;
+    };
+    show(openRoster._pg || 0);
   }, openNovel = function() {
     const b = $("novBody");
     document.querySelector("#novel .tag").textContent = "桌上的小說";
@@ -4555,7 +4599,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }, catPet = function() {
     if (!NEKO.obj) return;
     NEKO.petT = 5;
-    NEKO.pets = (NEKO.pets || 0) + 1; stat("cat", "pet");
+    NEKO.pets = (NEKO.pets || 0) + 1; stat("cat", "pet"); window.__petQ = (window.__petQ || 0) + 1;   // 12/27 01:30 摸貓榜：攢著，每 20 秒送一次
     if (NEKO.state === "pose" || NEKO.state === "jump") { catMeow(0.3); toast(NEKO.poseName === "Cat_Belly_Up" ? "你摸了牠的肚子……牠沒有咬你，今天是好日子。" : "牠正在忙，用尾巴拍了你一下。"); return; }
     if (NEKO.state === "sleep" && Math.random() < 0.35) {
       catPose([["Cat_Yawn", 2.2], ["Cat_Stretch", 3.1]]); toast("被你吵醒了，打了一個大哈欠，伸個懶腰。"); return;
@@ -6822,7 +6866,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     FX.dust = dust;
   }
   let humG = null;
-  const RADIO = [{ f: "assets/radio_8.mp3", n: "FM 98.9　馬鈴薯紳士", v: 0.45 }, { f: "assets/radio_6.mp3", n: "FM 86.5　聖誕洋芋片派對", v: 0.55 }, { f: "assets/radio.mp3", n: "FM 88.1　深夜電台" }, { f: "assets/radio_1.mp3", n: "FM 91.7　蚵仔煎洋芋片的午夜凝視" }, { f: "assets/radio_2.mp3", n: "FM 95.3　氮氣靈魂" }, { f: "assets/radio_3.mp3", n: "FM 101.9　Porch Light Low" }, { f: "assets/radio_4.mp3", n: "FM 104.5　北漂荷包蛋" }, { f: "assets/radio_5.mp3", n: "FM 107.1　介紹你們有什麼品項" }, { f: "assets/radio_7.mp3", n: "FM 107.9　回家過年啦", v: 0.55 }];   // 12/26 Matt：加《馬鈴薯紳士》（前奏 15 秒剪掉、單聲道 22kHz 32kbps 收音機音質），排第一首＝開場預設播這首   // 2026-12-23 16:56 加兩首：聖誕洋芋片派對（開場播）、回家過年啦
+  const RADIO = [   /* 12/27 01:25 博源：加新歌《我的小顏巴》（單聲道 22kHz 32kbps，跟馬鈴薯紳士一樣壓） */ { f: "assets/radio_8.mp3", n: "FM 98.9　馬鈴薯紳士", v: 0.45 }, { f: "assets/radio_9.mp3", n: "FM 99.3　我的小顏巴", v: 0.45 }, { f: "assets/radio_6.mp3", n: "FM 86.5　聖誕洋芋片派對", v: 0.55 }, { f: "assets/radio.mp3", n: "FM 88.1　深夜電台" }, { f: "assets/radio_1.mp3", n: "FM 91.7　蚵仔煎洋芋片的午夜凝視" }, { f: "assets/radio_2.mp3", n: "FM 95.3　氮氣靈魂" }, { f: "assets/radio_3.mp3", n: "FM 101.9　Porch Light Low" }, { f: "assets/radio_4.mp3", n: "FM 104.5　北漂荷包蛋" }, { f: "assets/radio_5.mp3", n: "FM 107.1　介紹你們有什麼品項" }, { f: "assets/radio_7.mp3", n: "FM 107.9　回家過年啦", v: 0.55 }];   // 12/26 Matt：加《馬鈴薯紳士》（前奏 15 秒剪掉、單聲道 22kHz 32kbps 收音機音質），排第一首＝開場預設播這首   // 2026-12-23 16:56 加兩首：聖誕洋芋片派對（開場播）、回家過年啦
   let radioIdx = 0;
   let ambG = null, AC, master, radioGain, radioEl, radioOn = true, tvIsOn = true, lampOn = true;
   const sfx = {
@@ -6917,6 +6961,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   const toastEl = $("toast");
   let toastT;
   const VIEWS = {
+    yanbaad: ["assets/poster_yanba.webp", "大包出擊，蚵不容緩。——代言貓：顏巴"],   // 12/27 01:35 警衛室櫃子上面的顏巴廣告
     pc: ["assets/pc.jpg", "桌上電腦：諾～拿去用！"],
     egg: ["assets/egg.jpg", "恭喜荷包蛋洋芋片登陸韓國超商"],
     gpA: ["assets/poster_gacha_a.jpg", "海報：馬鈴薯紳士抽卡機", "https://wondrous-torrone-51c246.netlify.app/?from=potato-gaze&src=posterA"],
@@ -7353,7 +7398,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     WC_Door_3: [["meme_wc_5.jpg", 1, 1.55]]
   };
   const WAREHOUSE_DETAILS = true;
-  const WALL_DETAILS = true, WC_STANDEE = true, REST_DETAILS = true, WC_DETAILS = true, GUARD_DETAILS = true, FLOOR_GUIDES = true;
+  const WALL_DETAILS = true, WC_STANDEE = true, REST_DETAILS = true, WC_DETAILS = true, GUARD_DETAILS = true, FLOOR_GUIDES = true, YANBA_AD = true;
   const SQUID_FREEZER = true;
   // ===== 2026-12-23 22:35 Matt：真魷味冰櫃改成海鮮店活魚缸，一群魷魚在游。要改回去把 SEAFOOD_TANK 改 false =====
   // ===== 2026-12-23 22:50 Matt：另一邊雞塊冰櫃 → 直接冰大雞腿、大雞翅；招牌「冷凍直送鹹蔬雞」＋鹹蔬餅鸚鵡頭（眼睛打叉）。要改回去把 CHICKEN_FREEZER 改 false =====
@@ -9246,6 +9291,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     [[0.166,0.11,0],[0.334,0.099,0],[0.623,0.154,1],[0.896,0.12,1],[0.143,0.335,1],[0.356,0.341,1],[0.635,0.313,0],[0.814,0.296,0],[0.119,0.526,0],[0.362,0.539,1],[0.629,0.523,0],[0.841,0.511,1]],
     [[0.164,0.146,1],[0.333,0.149,1],[0.628,0.094,0],[0.816,0.146,0],[0.094,0.326,1],[0.43,0.311,1],[0.653,0.322,0],[0.904,0.329,0],[0.111,0.542,1],[0.388,0.548,0],[0.638,0.547,1],[0.888,0.539,0]]
   ];
+  const petFlush = () => {   // 12/27 01:30 博源：名冊加「摸貓最多次」——把這段時間摸了幾下送到後台
+    const n = window.__petQ || 0; if (!n) return; window.__petQ = 0;
+    let name = ""; try { name = localStorage.getItem(LB_NAME) || ""; } catch (_) {}
+    try { navigator.sendBeacon("api/scoop", new Blob([JSON.stringify({ pet: Math.min(n, 40), pid: scPid(), name: name || "無名夜班" })], { type: "application/json" })); } catch (_) {}
+  };
+  setInterval(petFlush, 20000);
+  addEventListener("pagehide", petFlush);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") petFlush(); });
   const scPid = () => { let p = ""; try { p = localStorage.getItem("pgDev") || ""; if (!p) { p = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("pgDev", p); } } catch (_) { p = "x" + Math.random().toString(36).slice(2); } return p; };
   const scFmt = (s) => s.toFixed(2) + " 秒";
   const scEsc = (v) => String(v || "").replace(/[<>&"']/g, "");
@@ -9311,7 +9364,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     g.strokeStyle = "#c9a45c"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(70, 178); g.lineTo(W2 / 2 - 14, 178); g.moveTo(W2 / 2 + 14, 178); g.lineTo(W2 - 70, 178); g.stroke();
     g.fillStyle = "#c9a45c"; g.beginPath(); g.moveTo(W2 / 2, 172); g.lineTo(W2 / 2 + 6, 178); g.lineTo(W2 / 2, 184); g.lineTo(W2 / 2 - 6, 178); g.fill();
     for (let i = 0; i < 10; i++) {
-      const r = list[i], y = 190 + i * 57;
+      const r = list[i], y = 190 + i * 54;
       if (i < 3) { g.fillStyle = GOLD[i]; g.beginPath(); g.arc(62, y + 28, 17, 0, 7); g.fill(); g.fillStyle = "#fff"; } else g.fillStyle = "#9a8f78";
       g.textAlign = "center"; g.font = `bold 22px ${BF}`; g.fillText(i + 1, 62, y + 36);
       g.textAlign = "left";
@@ -9320,15 +9373,17 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         g.fillStyle = INK; g.font = `bold 24px ${BF}`; g.fillText(String(r.name).slice(0, 10), 100, y + 27);
         g.textAlign = "right"; g.fillStyle = ACC; g.font = `bold 22px ${BF}`; g.fillText(scFmt(r.ms / 1000), W2 - 46, y + 27);
         g.textAlign = "left"; g.font = `15px ${BF}`; g.fillStyle = "#8a7a5a"; g.fillText(`${Math.max(0, Math.round(10000 - r.ms / 10))} 分　${r.date || ""}`, 100, y + 48);
+        if (r.plays) { g.textAlign = "right"; g.fillStyle = "#8a7a5a"; g.font = `15px ${BF}`; g.fillText(`玩了 ${r.plays} 次`, W2 - 46, y + 48); }   // 12/27 01:05 博源：加遊玩次數
       }
-      if (i < 9) { g.strokeStyle = "rgba(120,100,60,.18)"; g.lineWidth = 1; g.beginPath(); g.moveTo(44, y + 56); g.lineTo(W2 - 44, y + 56); g.stroke(); }
+      if (i < 9) { g.strokeStyle = "rgba(120,100,60,.18)"; g.lineWidth = 1; g.beginPath(); g.moveTo(44, y + 56); g.lineTo(W2 - 44, y + 53); g.stroke(); }
     }
     g.textAlign = "center"; g.fillStyle = "#8a7a5a"; g.font = `15px ${BF}`;
     g.fillText("點貓砂盆幫顏巴收拾・每台手機每月只留最好的一次", W2 / 2, H2 - 44);
+    if (LIT.total) { g.fillStyle = ACC; g.font = `bold 16px ${BF}`; g.fillText(`本月大家一共鏟了 ${LIT.total.toLocaleString()} 次`, W2 / 2, H2 - 62); }   // 12/27 01:05 全站遊玩次數
     if (LIT3.boardTex) LIT3.boardTex.needsUpdate = true;
     try { VIEWS.scoopboard = [cv.toDataURL("image/jpeg", 0.9), `${now.getMonth() + 1} 月 御用鏟屎官排行（前十名）`]; } catch (_) {}
   };
-  const loadScoopTop = async () => { try { const r = await fetch("api/scoop?limit=20", { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); LIT.top = j.list || []; LIT.topT = Date.now(); drawScoopBoard(); } catch (_) {} };
+  const loadScoopTop = async () => { try { const r = await fetch("api/scoop?limit=20", { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); LIT.top = j.list || []; LIT.total = j.total || 0; LIT.topT = Date.now(); drawScoopBoard(); } catch (_) {} };
   if (SCOOP_ON) { drawScoopBoard(); setTimeout(loadScoopTop, 4000); }
   // ---------- 小遊戲本體（全畫面 canvas 2D）----------
   const SC = { flip: 0, bagP: [0.5, 0.86], el: null, cv: null, g: null, sandC: null, raf: 0, mode: "", items: [], pits: [], parts: [], fl: [], t0: 0, pen: 0, buries: 0, scoops: 0, board: 0, token: null, tokenP: null, cd: 0, S: 1, ox: 0, oy: 0, dpr: 1, ptr: null, done: null, sent: false };
@@ -9445,7 +9500,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   function scCount() {
     if (LIT.uses <= 0) { scCard(`<b>貓砂用完了</b><p>員工休息室的桌上有一包華元牌貓砂，拿回來倒進盆裡。</p><button id="scBk" style="font:inherit;border:0;border-radius:10px;padding:10px 24px;background:#211c17;color:#f3ecdc">知道了</button>`); $("scBk").onclick = (e) => { e.stopPropagation(); scClose(); }; return; }
     LIT.uses--; litBagShow(); scCard(""); SC.mode = "count"; SC.cd = scNow();
-    SC.tokenP = netPost("scoop", { start: 1 }).then((j) => { SC.token = j && j.token; }).catch(() => {});
+    SC.tokenP = netPost("scoop", { start: 1, pid: scPid() }).then((j) => { SC.token = j && j.token; }).catch(() => {});
     stat("scoop", "start");
   }
   function scFinish() {
@@ -9516,7 +9571,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (!SC.token) { SC.sent = "ok"; if (rk) rk.textContent = "這局開始時沒連上排行榜，成績只記在這台手機"; if (SC.done === D) scDoneUI("✓ 已存在這台手機"); return; }   // 號碼牌要在開局時領，玩完才補領會對不上時間
     try {
       const j = await netPost("scoop", { token: SC.token, ms: D.ms, pen: SC.pen, board: SC.board, flip: SC.flip, buries: SC.buries, scoops: SC.scoops, name, pid: scPid() });
-      if (j.list) { LIT.top = j.list; drawScoopBoard(); }
+      if (j.list) { LIT.top = j.list; if (j.total) LIT.total = j.total; drawScoopBoard(); }
       SC.sent = "ok"; if (SC.done === D) scDoneUI();
       if (rk && SC.done === D) rk.textContent = (j.improved === false ? "沒有比你這個月最好的快，" : "") + "本月第 " + j.rank + " 名" + (j.renamed ? "（名字換成 " + j.name + "）" : "");
     } catch (err) {
