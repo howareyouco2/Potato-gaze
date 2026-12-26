@@ -25,6 +25,8 @@
 @font-face{font-family:GamePixel;src:url(assets/fonts/pixel.woff) format("woff");font-display:swap}
 #start h1,#start .sub,#start .story,#start .goal,#tasks .nb,#over h2,#viewCap{font-family:GameSerif,"Noto Serif TC","PMingLiU",serif}
 #loadTip{font-size:12px;color:#9a9484;margin:4px 0 0}
+#loadBar{width:min(260px,70vw);height:4px;margin:6px auto 0;background:#ffffff1a;border-radius:4px;overflow:hidden}#loadBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb347,#ffd27a);border-radius:4px;transition:width .3s}
+#loadGossip{min-height:3.2em;margin:12px 0 0;font-size:17px;line-height:1.55;color:#f1ead8;transition:opacity .6s;text-shadow:0 1px 3px #000}#loadGossip b{display:block;color:#ffb347;font-size:13px;font-weight:800;letter-spacing:.08em;margin-bottom:2px}
 #opts{margin:8px 0 4px;font-size:14px;color:#d8d2c4;display:grid;gap:8px}
 #opts .optRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
 #opts button{font:inherit;font-size:14px;min-width:46px;min-height:34px;border-radius:999px;border:1px solid #fff3;background:#fff1;color:#eee}
@@ -64,7 +66,9 @@ canvas{display:block}
 #start .sub{color:var(--amber);margin:0 0 14px;font-size:16px;font-weight:600}
 #start .story{color:#d9d2c4;line-height:1.85;margin:0 0 14px;font-size:15px;border-left:2px solid #ffb40066;padding-left:14px}
 #start .story em{font-style:normal;color:#ff6b5a}
-#start .goal{color:#d9d2c4;font-size:15px;margin:0 0 12px}#start .goal em{font-style:normal;color:#ff6b5a}
+#start .goal{color:#d9d2c4;font-size:15px;margin:0 0 12px}
+#loadBox{margin:4px 0 14px;padding:12px 14px;border:1px solid #ffffff1f;border-radius:12px;background:#00000059;max-width:440px}   /* 23:17 博源：遊戲說明那一格，載入時改成載入畫面＋冷知識 */
+#loadBox #load{margin:0;color:#cfc6b2;font-size:13px}#loadBox #loadBar{width:100%;margin:8px 0 0}#loadBox #loadTip{margin:8px 0 0;font-size:12px}#start .goal em{font-style:normal;color:#ff6b5a}
 #quickHelp{list-style:none;margin:0 0 16px;padding:10px 14px;background:#0009;border:1px solid #ffffff1f;border-radius:12px;display:grid;gap:6px;font-size:14px;color:#e8e1d2;max-width:520px}
 #quickHelp b{display:inline-block;min-width:6.5em;color:#f5c04a;font-weight:700}
 #start .btns{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
@@ -157,13 +161,37 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     <p class="kicker">華元超市　夜班監視錄影　TAPE 05</p>
     <h1>洋芋片的凝視</h1>
     <p class="en">THE GAZE OF THE POTATO CHIP</p>
-    <p class="goal">找齊三包零食，帶回警衛室就能下班。小心，<em>它一直看著你</em>。</p>
+    <div id="loadBox"><div id="load"></div><div id="loadBar"><i></i></div><p id="loadGossip"></p><p id="loadTip">載入中……建議用 Wi-Fi、關掉其他分頁</p></div>
+    <p class="goal" style="display:none">找齊三包零食，帶回警衛室就能下班。小心，<em>它一直看著你</em>。</p>
     <p class="phones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor"/></svg>建議開聲音或戴耳機遊玩</p>
     <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button></div></div>
     <div class="btns"><button id="go" disabled>載入中…</button><button id="goSafe" disabled title="馬鈴薯人走很慢、不會抓人，只會到處唱歌（不列入排行榜）"><span class="gsT">🫣 我怕怕模式</span><span class="gsS">不會被抓・怕的人點這</span></button></div>
     <p id="safeNote">我怕怕模式：馬鈴薯人走很慢、不抓人（不列入排行榜）</p>
-    <div id="load"></div>
-    <p id="loadTip">載入中……建議用 Wi-Fi、關掉其他分頁</p>
+
+    <script>/* 不等 3D 引擎載好，頁面一出來就開始換八卦 */
+  // 22:49 博源：載入時不要那麼無聊 → 進度條＋每 3.5 秒換一句店裡的八卦／小知識（載好就收起來）
+  const GOSSIP = [["店長八卦", "店長說他從不吃洋芋片，但他的垃圾桶裡都是空包裝。"], ["店長八卦", "店長每次經過冷凍區，都會跟魷魚打招呼。"], ["店長八卦", "聽說店長的抽屜裡，鎖著一頂黑色圓帽。"], ["店長八卦", "店長最怕的不是小偷，是盤點。"], ["店長八卦", "店長說今年跨年夜，你還是要值班。"],
+    ["顏巴小知識", "顏巴臉上有一塊胎記，那是牠的簽名。"], ["顏巴小知識", "顏巴上完廁所從來不埋，這是牠的態度。"], ["顏巴小知識", "顏巴突然炸毛，代表附近有東西。"], ["顏巴小知識", "顏巴最喜歡的味道是真魷味。"], ["顏巴小知識", "顏巴對鏟屎的速度很有要求。"],
+    ["夜班守則", "走路要慢，跑步會被聽見。"], ["夜班守則", "躲進櫃子時，記得關手電筒。"], ["夜班守則", "警衛室是安全的。大概。"], ["夜班守則", "三包零食帶回警衛室就能下班。"], ["夜班守則", "腳步聲突然停下來的時候，不要回頭。"],
+    ["店員傳聞", "前一班的人說，貨架後面有人在唱歌。"], ["店員傳聞", "自動門半夜會自己打開，然後說「歡迎光臨」。"], ["店員傳聞", "倉庫的紙箱，有時候會咕嚕咕嚕叫。"], ["店員傳聞", "監視器拍到一個戴帽子的身影，但店裡沒有人戴帽子。"],
+    ["玉黍叔八卦", "玉黍叔的玉米從來沒賣完過，因為都被他自己吃掉了。"], ["抽卡機傳聞", "有人連抽 80 包才出 S，他說值得。"], ["收音機", "FM 98.9 每天半夜都會播一首沒人點的歌。"]].sort(() => Math.random() - 0.5);
+  { let gi = 0; const gEl = document.getElementById("loadGossip"), show = () => { if (!gEl || gEl.dataset.off) return; gEl.style.opacity = 0; setTimeout(() => { const [t, x] = GOSSIP[gi++ % GOSSIP.length]; gEl.innerHTML = `<b>【${t}】</b>${x}`; gEl.style.opacity = 1; }, 450); };
+    show(); const gT = setInterval(() => { if (!gEl || gEl.dataset.off) { clearInterval(gT); return; } show(); }, 5500); }   // 23:17 慢一點
+  window.__loadPct = (p) => { window.__lp = p; const b = document.querySelector("#loadBar i"); if (b) b.style.width = Math.max(0, Math.min(100, p * 100)).toFixed(0) + "%"; };
+  // 23:13 博源：載入畫面先放收音機的「馬鈴薯紳士」。瀏覽器規定要先點一下才能出聲 → 點開始畫面任何地方就小聲播；
+  // 為了不跟模型搶網路，等模型下載到 85% 以上（或已載好）才開始載這首歌；進遊戲時慢慢淡出（警衛室的收音機會接手）
+  (function () {
+    let want = false, el = null, timer = 0;
+    const tryPlay = () => {
+      if (!want || el || window.__gameOn) return;
+      if (!(window.__lp >= 0.85 || window.__ready)) { clearTimeout(timer); timer = setTimeout(tryPlay, 600); return; }
+      try { el = new Audio("assets/radio_8.mp3"); el.loop = true; el.volume = 0.28; el.play().catch(() => { el = null; }); } catch (_) {}
+    };
+    const tap = () => { want = true; tryPlay(); };
+    ["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, tap, { passive: true }));
+    window.__menuMusicStop = () => { window.__gameOn = true; if (!el) return; const a = el; let v = a.volume; const f = setInterval(() => { v -= 0.03; if (v <= 0) { clearInterval(f); a.pause(); } else a.volume = v; }, 80); };
+  })();
+</script>
     <details class="howto" id="keyBox"><summary>操作說明</summary><ul id="quickHelp" style="margin:8px 0 4px"></ul><label class="fontlic" style="display:block;cursor:pointer"><input type="checkbox" id="subOpt" style="vertical-align:middle;margin-right:6px">顯示腳步聲字幕（聽不到聲音、或關著聲音玩的時候用）</label><p class="fontlic">字體：Noto Sans / Serif CJK TC、GNU Unifont（SIL Open Font License 1.1）・<a href="assets/fonts/LICENSE.txt" target="_blank" rel="noopener">授權全文</a></p></details>   <!-- 12/26 Matt：按鍵說明和操作說明重複，合併成一個 -->
     <details class="howto" id="optBox"><summary>設定</summary><div id="opts"><div class="optRow" id="anomOptRow" style="display:none"><span>異常測試</span><button id="anomOptBtn">開啟</button></div><div class="optRow"><span>轉頭靈敏度</span><button data-sens="low">低</button><button data-sens="mid">中</button><button data-sens="high">高</button></div>
     <label class="optRow"><input type="checkbox" id="calmOpt"><span>減少晃動（容易 3D 暈可打開）</span></label>
@@ -185,6 +213,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #dot.on{border-color:#ffc94a;transform:scale(.82)}
 #tapTag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);pointer-events:none;padding:10px 14px 0;z-index:5;opacity:0;transition:opacity .15s;text-align:center;white-space:nowrap}
 #tapTag.live{pointer-events:auto}
+#tapTag.aqua b{background:#2FD6C0;color:#0f3a35}#tapTag.aqua:after{border-top-color:#2FD6C0}
 #tapTag b{display:block;background:#ffb347;color:#1a1208;font-size:12px;font-weight:800;padding:3px 9px;border-radius:11px;box-shadow:0 2px 10px #0008;animation:tagBob 1.4s ease-in-out infinite}
 #tapTag span{display:block;margin-top:2px;font-size:11px;color:#f1ebdd;text-shadow:0 1px 3px #000}
 #tapTag:after{content:"";display:block;width:0;height:0;margin:2px auto 0;border:5px solid transparent;border-top-color:#ffb347}  /* 2026-12-23 「點擊互動」提示縮小約兩成 */
@@ -197,7 +226,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #view p{text-align:center;color:var(--dim);margin:12px 0 0;font-size:15px}
 </style>
 <div id="hud">
-  <div id="rec"><i></i><span id="clock">2026.12.19 PM 11:41:00</span></div>
+  <div id="rec"><i></i><span id="clock">2026.12.19 PM 11:41:00</span><b id="fpsN" style="display:block;font:600 10px/1.2 monospace;opacity:.5;letter-spacing:0;margin-top:2px;pointer-events:none"></b></div>
   <div id="item"><span id="itemName">手電筒</span><small id="itemKey">強光 OK</small></div><div id="list"></div>
   <div id="dot"></div>
   <div id="hint"></div><div id="tapTag"><b></b><span></span></div>
@@ -623,6 +652,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     tagEl.lastChild.textContent = verb;
     tagEl.style.opacity = 1;
     tagEl.classList.toggle("live", TOUCH);
+    tagEl.classList.toggle("aqua", /^(litter|litterbag|scoopboard)$/.test(m.userData.act || ""));   // 12/26 貓砂用湖水綠，跟任務洋芋片的橘色分開
   }, tapInteract = function(cx, cy) {
     if (!started || viewing) return;
     if (hiding) { interact(); return; }   // 12/26 櫃子會卡住：雙手模式沒有互動鍵、躲著又對不到東西，點畫面沒反應 → 躲著時點一下畫面就出來
@@ -741,7 +771,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const seed = file.length * 7.3, GW = 48, GH = 64;
     let dist = null;                                     // 每一格到包裝邊緣的距離（0～1），圖還沒載好時先用長方形
     const shape = (u, v) => {
-      if (!dist) return Math.pow(Math.sin(Math.PI * u), 0.55) * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, (v - 0.085) / 0.83))), 0.42);
+      if (!dist) return Math.pow(Math.max(0, Math.sin(Math.PI * u)), 0.55) * Math.pow(Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (v - 0.085) / 0.83)))), 0.42);   // 12/26 邊緣的正弦會變成極小負數，開根號成 NaN，先壓在 0 以上
       const gx = Math.min(GW - 1, Math.max(0, u * (GW - 1))), gy = Math.min(GH - 1, Math.max(0, (1 - v) * (GH - 1)));
       const x0 = gx | 0, y0 = gy | 0, x1 = Math.min(GW - 1, x0 + 1), y1 = Math.min(GH - 1, y0 + 1), fx = gx - x0, fy = gy - y0;
       const a = dist[y0 * GW + x0] * (1 - fx) + dist[y0 * GW + x1] * fx, b = dist[y1 * GW + x0] * (1 - fx) + dist[y1 * GW + x1] * fx;
@@ -761,7 +791,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         p.setXYZ(k, x * pinch, y, z * sgn);
       }
       p.needsUpdate = true;
-      q.computeVertexNormals();
+      q.computeVertexNormals(); q.computeBoundingSphere();   // 12/26 外形重長後範圍也要重算
     };
     const qf = new THREE.PlaneGeometry(w, h, 40, 52), qb = new THREE.PlaneGeometry(w, h, 40, 52);
     build(qf, 1); build(qb, -1);
@@ -1066,6 +1096,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     $("view").style.display = "none";
     try { $("viewGo").style.display = "none"; } catch (_) {}
     try { const nu = $("notesUI"); if (nu) nu.style.display = "none"; } catch (_) {}
+    try { window.SCOOP && SCOOP.close(true); } catch (_) {}
     $("book").style.display = "none";
     $("tasks").style.display = "none";
     if ($("novel").style.display !== "none" && $("novel").style.display && $("novBody").dataset.ok === "1") {
@@ -1188,6 +1219,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (k === "wcsink") { sfx.noise(1.2, 800, 5000, 0.12, 2); toast(["洗了手。這是今晚唯一讓人安心的事。", "水龍頭關不緊，一直滴、一直滴。", "抬頭看了一下鏡子……沒事，是你自己。", "洗手乳只剩一點點，用力擠還會發出怪聲。"][Math.random() * 4 | 0]); return; }
     if (k === "wcfan") { toast("排風扇轉得很慢，像在呼吸。"); return; }
     if (k === "squid") { toast("真魷你的！"); return; }
+    if (k === "squidgift") { toast("顏巴給你的禮物。\n（被店長發現的話，帳還是會算你的）"); return; }
     if (k === "nugget") { toast("哈哈，鹹蔬雞！"); return; }
     if (k === "mop") { toast("拖把水是黑的，難怪到處都是小心地滑。"); return; }
     if (k === "wetsign") {
@@ -1226,6 +1258,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       return;
     }
     if (k === "notes") { openNotes(); return; }
+    if (k === "litter") { window.SCOOP && SCOOP.open(); return; }
+    if (k === "litterbag") { window.SCOOP && SCOOP.bag(); return; }
+    if (k === "scoopboard") { if (VIEWS.scoopboard) openView("scoopboard"); else if (window.SCOOP) SCOOP.list(); return; }
     if (k === "raincoat") { toast("臭掉了，誰上次沒晾乾。"); return; }
     if (k === "umbrella") { toast("不知道是誰的雨傘。"); return; }
     if (k === "extinguisher") { toast("沒辦法拿起來噴，這不是 GTA6。"); return; }
@@ -1289,12 +1324,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       radioL.visible = radioOn;
       if (!radioOn) toast("收音機關掉了");
     } else if (k === "tv") {
-      tvIsOn = !tvIsOn;
       sfx.click();
-      tvScr.material = tvIsOn ? tvOn : tvOff;
-      tvL.visible = tvIsOn;
-      tvIsOn ? tvVid.play().catch(() => {
-      }) : tvVid.pause();
+      tvSound();
+      if (tvIsOn) tvGo((tvCh + 1) % TVCH.length);
+      else tvPower(true);
+    } else if (k === "tvoff") {
+      sfx.click();
+      tvSound();
+      tvPower(!tvIsOn);
     } else if (k === "lamp") {
       lampOn = !lampOn;
       sfx.click();
@@ -3271,14 +3308,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     c.style.animation = "";
     setTimeout(() => { $("gacha").style.display = "flex"; viewing = "gacha"; }, 400);
   }, NOTE_T = ["前面有{w}", "小心{w}", "{w}在這裡", "試試看{w}", "不要{w}", "{w}好可怕", "我在{w}被抓了", "{w}很安全", "謝謝{w}", "我需要{w}", "{w}……為什麼", "下班了！感謝{w}"],
-  NOTE_W = ["冷凍區", "倉庫", "廁所", "休息室", "收銀台", "零食區", "魚缸", "警衛室", "抽卡機", "蔬果區", "走道盡頭", "櫃子裡", "手電筒", "強光", "蹲下", "躲起來", "跑步", "回頭", "關門", "慢慢走", "馬鈴薯紳士", "鹽巴", "店長", "玉黍叔", "魷魚", "前一班的人", "零食", "罐罐", "泡麵", "腳步聲", "廣播", "收音機", "停電", "黑暗", "S 卡", "名冊"],
+  NOTE_W = ["冷凍區", "倉庫", "廁所", "休息室", "收銀台", "零食區", "魚缸", "警衛室", "抽卡機", "蔬果區", "走道盡頭", "櫃子裡", "手電筒", "強光", "蹲下", "躲起來", "跑步", "回頭", "關門", "慢慢走", "馬鈴薯紳士", "顏巴", "店長", "玉黍叔", "魷魚", "前一班的人", "零食", "罐罐", "泡麵", "腳步聲", "廣播", "收音機", "停電", "黑暗", "S 卡", "名冊"],
   NOTES = { list: [], tex: null, cv: null, t: 0 },
   noteText = function(n) { return n.x != null ? String(n.x) : (NOTE_T[n.t] || "").replace("{w}", NOTE_W[n.w] || ""); },
   drawNotes = function() {   // 12/26 門上的便利貼：最新 6 張
     if (!NOTES.cv) return;
     const g = NOTES.cv.getContext("2d"), W = NOTES.cv.width, H = NOTES.cv.height; g.clearRect(0, 0, W, H);
     g.fillStyle = "#f7f3ea"; g.fillRect(W / 2 - 150, 10, 300, 52); g.fillStyle = "#7a2a1e"; g.font = "700 34px GameSerif, serif"; g.textAlign = "center"; g.fillText("交班留言板", W / 2, 48);
-    const L = NOTES.list.length ? NOTES.list.slice(0, 20) : [{ t: 1, w: 20, name: "店長", date: "" }, { t: 9, w: 27, name: "鹽巴", date: "" }];
+    const L = NOTES.list.length ? NOTES.list.slice(0, 20) : [{ t: 1, w: 20, name: "店長", date: "" }, { t: 9, w: 27, name: "顏巴", date: "" }];
     const col = ["#f7e27a", "#f4b6c2", "#b8e0a8", "#a8d4f0", "#f7c58a", "#e8e8e8"];
     L.forEach((n, i) => {
       const cx = 104 + (i % 5) * 204, cy = 128 + ((i / 5) | 0) * 118, r = ((i * 37) % 11 - 5) * 0.025;   // 12/26 板子上最多 20 張（5×4）
@@ -4174,6 +4211,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (!tip) tip = "被追的時候，可以用強光讓它暈 3 秒，或跑回警衛室把門關上。";
     return [s.replace(/^在/, "它在"), tip];
   }, caught = function() {
+    if (SAFE_MODE) return;   // 12/26 玩家回報：我怕怕模式躲在櫃子裡開著手電筒，會被抓、跳凝視大圖。上一版已擋掉原因，這裡再加一道總開關：怕怕模式永遠不會被抓
     singTick(0, false);
     caughtN++;
     NET.caughts.push(Math.round(performance.now() - roundT0));
@@ -4476,7 +4514,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const ok = list.filter((x) => NEKO.acts[x[0]]);
     if (!ok.length || !NEKO.obj || NEKO.state === "jump") return false;
     NEKO.state = "pose"; NEKO.chain = ok.slice(1); NEKO.poseName = ok[0][0]; NEKO.t = ok[0][1]; NEKO.cur = null; return true;
-  }, catHiss = function() {   // 12/25 Matt：炸毛預警。馬鈴薯人靠近警衛室，鹽巴炸毛、壓低、對著牠哈氣
+  }, catHiss = function() {   // 12/25 Matt：炸毛預警。馬鈴薯人靠近警衛室，顏巴炸毛、壓低、對著牠哈氣
     NEKO.hissCD = 35; NEKO.puff = 1; stat("cat", "hiss");
     catPose([["Cat_Alert_Scan", 3.2]]);
     if (AC) {
@@ -4487,22 +4525,22 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       const g = AC.createGain(); g.gain.value = 0.5 / (1 + (Math.hypot(pos.x - NEKO.x, pos.z - NEKO.y) / 2.2) ** 2);
       src.connect(bp).connect(g).connect(master); src.start();
     }
-    if (started && inSafe(pos.x, pos.z)) toast("鹽巴突然炸毛，壓低身體對著外面哈氣……\n有東西在附近。");
-  }, catFeed = function() {   // 12/25 餵罐罐：開罐、倒進碗，鹽巴走過去低頭吃，吃完舔嘴、尾巴豎起來
+    if (started && inSafe(pos.x, pos.z)) toast("顏巴突然炸毛，壓低身體對著外面哈氣……\n有東西在附近。");
+  }, catFeed = function() {   // 12/25 餵罐罐：開罐、倒進碗，顏巴走過去低頭吃，吃完舔嘴、尾巴豎起來
     if (!NEKO.bowl) return;
-    if (NEKO.fed > 0) { toast("鹽巴剛吃飽，肚子圓圓的，等一下再餵。"); return; }
+    if (NEKO.fed > 0) { toast("顏巴剛吃飽，肚子圓圓的，等一下再餵。"); return; }
     NEKO.fed = 90; stat("cat", "feed"); NEKO.food.visible = true; NEKO.food.scale.set(1, 1, 1); sfx.noise(0.12, 900, 2500, 0.18);
     const b = NEKO.bowlXY, tx = b[0] + 0.28 * Math.sin(NEKO.bowlRot), ty = b[1] + 0.28 * Math.cos(NEKO.bowlRot);
-    if (NEKO.surf || NEKO.state === "jump" || !catPath(NEKO.x, NEKO.y, tx, ty)) { toast("你打開罐罐……鹽巴的耳朵轉了過來，但牠暫時過不來。"); NEKO.eatWait = true; return; }
+    if (NEKO.surf || NEKO.state === "jump" || !catPath(NEKO.x, NEKO.y, tx, ty)) { toast("你打開罐罐……顏巴的耳朵轉了過來，但牠暫時過不來。"); NEKO.eatWait = true; return; }
     NEKO.state = "walk"; NEKO.tgt = [tx, ty]; NEKO.toEat = true; catMeow(0.4);
-    toast("罐罐一打開，鹽巴馬上衝過來了。");
-  }, catPushTick = function(dt) {   // 鹽巴在桌上、離那包洋芋片很近時，用爪子撥一撥，推下桌（每局一次）
+    toast("罐罐一打開，顏巴馬上衝過來了。");
+  }, catPushTick = function(dt) {   // 顏巴在桌上、離那包洋芋片很近時，用爪子撥一撥，推下桌（每局一次）
     const P = NEKO.pushObj;
     if (P.done) {
       if (P.t < 1) {
         P.t += dt; P.vz -= 9.8 * dt;
         P.m.position.x += P.dx * dt; P.m.position.z += P.dy * dt; P.m.position.y = Math.max(0.0125, P.m.position.y + P.vz * dt); P.m.rotation.x += dt * 9;
-        if (P.m.position.y <= 0.0125 && !P.landed) { P.landed = true; P.dx = P.dy = 0; P.m.rotation.x = 0; sfx.noise(0.1, 700, 2000, 0.2); if (started && inSafe(pos.x, pos.z)) toast("鹽巴把桌上的洋芋片推下去了。\n牠盯著你，好像在問：然後呢？"); }
+        if (P.m.position.y <= 0.0125 && !P.landed) { P.landed = true; P.dx = P.dy = 0; P.m.rotation.x = 0; sfx.noise(0.1, 700, 2000, 0.2); if (started && inSafe(pos.x, pos.z)) toast("顏巴把桌上的洋芋片推下去了。\n牠盯著你，好像在問：然後呢？"); }
       }
       return;
     }
@@ -4556,6 +4594,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       NEKO.t = 6;
     }
   }, catNext = function() {
+    if (NEKO.surf === "litter") { window.SCOOP && SCOOP.litOut(); return; }   // 12/26 在貓砂盆裡：上完就跳出來
+    NEKO.toLit = false;
     const pin = started && inSafe(pos.x, pos.z), d = Math.hypot(pos.x - NEKO.x, pos.z - NEKO.y), r = Math.random();
     if (pin && d < 3 && r < 0.55) {
       NEKO.state = "sit";
@@ -4655,7 +4695,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         if (pin && (NEKO.poseName === "Cat_Happy_Tail" || NEKO.poseName === "Cat_Groom")) { catTurn(catFace(dx, dy), 0.8, dt); lookW = NEKO.poseName === "Cat_Happy_Tail" ? 1 : 0; }
         if (NEKO.t <= 0) {
           if (NEKO.chain && NEKO.chain.length) { const n = NEKO.chain.shift(); NEKO.poseName = n[0]; NEKO.t = n[1]; NEKO.cur = null; }
-          else if (NEKO.eating) { NEKO.eating = false; NEKO.food.visible = false; catPose([["Cat_Happy_Tail", 3]]); NEKO.petT = 4; toast("鹽巴把罐罐吃得一乾二淨，舔舔嘴巴，尾巴翹得高高的。"); }
+          else if (NEKO.eating) { NEKO.eating = false; NEKO.food.visible = false; catPose([["Cat_Happy_Tail", 3]]); NEKO.petT = 4; toast("顏巴把罐罐吃得一乾二淨，舔舔嘴巴，尾巴翹得高高的。"); }
           else if (NEKO.kneadThenSleep) { NEKO.kneadThenSleep = false; NEKO.state = "sleep"; NEKO.t = 15 + Math.random() * 20; }
           else { NEKO.state = "idle"; NEKO.t = 2 + Math.random() * 3; }
         }
@@ -4695,6 +4735,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
             NEKO.toDesk = false;
           } else if (NEKO.toEat) {
             NEKO.toEat = false; NEKO.eating = true; NEKO.rot = Math.atan2(NEKO.bowlXY[0] - NEKO.x, NEKO.bowlXY[1] - NEKO.y) ; catPose([[NEKO.acts && NEKO.acts.Cat_Eat ? "Cat_Eat" : "Cat_Groom", 5.5]]);   // 2026-12-25 吃罐罐改用專用動作（低頭吃，屁股不翹）
+          } else if (NEKO.toLit && Math.hypot(NEKO.x - 0.98, NEKO.y - 37.25) < 0.1) {
+            NEKO.toLit = false; window.SCOOP && SCOOP.litIn();
           } else if (NEKO.greet) {
             NEKO.greet = false; catPose([["Cat_Happy_Tail", 4]]); catMeow(0.35); toast("貓咪走過來，尾巴豎得直直的，跟你打招呼。");
           } else {
@@ -4745,6 +4787,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
           NEKO.t = 2 + Math.random() * 3;
           NEKO.cur = null;
           catPlay("Cat_Idle", 0.25);
+          if (NEKO.surf === "litter" && window.SCOOP) SCOOP.litSit();
         }
         break;
       }
@@ -4752,6 +4795,17 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (NEKO.head && NEKO.lastLook) {
       NEKO.head.quaternion.premultiply(NEKO.lastLook.invert());
       NEKO.lastLook = null;
+    }
+    if (!NEKO.surf && NEKO.state !== "jump" && NEKO.state !== "walk" && NEKO.state !== "follow") {   // 21:30 博源：尾巴穿模 → 坐著／躺著時，尾巴那一側如果插進牆或家具，就往前挪一點
+      const bx = -Math.sin(NEKO.rot), by = -Math.cos(NEKO.rot);
+      for (const k of [0.2, 0.32]) {
+        const tx = NEKO.x + bx * k, ty = NEKO.y + by * k;
+        if (circleHit(tx, ty, 0.04) || tx < 0.06 || tx > 4.84 || ty < 34.16 || ty > 39.94) {
+          const nx = NEKO.x - bx * dt * 0.6, ny = NEKO.y - by * dt * 0.6;
+          if (!circleHit(nx, ny, 0.16)) { NEKO.x = nx; NEKO.y = ny; }
+          break;
+        }
+      }
     }
     NEKO.mixer.update(dt);
     catPlace();
@@ -4788,6 +4842,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     hideTick(dt);
     fxTick(dt, now);
     catTick(dt, now);
+    if (window.SCOOP) { SCOOP.tick(dt); SCOOP.litTick(dt); }
     if (alarmT > 0) {
       alarmT -= dt;
       if (ALARM_BTN) { const on = alarmT > 0 && (now / 160 | 0) % 2 === 0; ALARM_BTN.btnM.emissiveIntensity = on ? 1.6 : 0.45; ALARM_BTN.lamp.material.emissiveIntensity = on ? 3 : 1.2; }
@@ -4903,6 +4958,10 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (!safe && !PZ.left) {
       PZ.left = true;
       PZ.spawnT = SAFE_MODE ? 4 : 18;
+    }
+    if (window.SCOOP && SCOOP.calm()) {   // 12/26 第一次去拿貓砂的那一趟：馬鈴薯人不出現
+      if (PZ.on) { PZ.on = false; POT.g.visible = false; }
+      PZ.spawnT = Math.max(PZ.spawnT, 20);
     }
     if (!PZ.on) {   // 2026-12-23 我怕怕模式也會出現馬鈴薯人（只會唱歌）
       PZ.spawnT -= dt;
@@ -5128,7 +5187,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (SAFE_MODE) safeSing(dt, now, dx, dy, d);
     fear(SAFE_MODE ? 0 : PZ.state === "chase" ? Math.max(0, 1 - d / 10) : Math.max(0, 1 - d / 14) * 0.45, dt, now);
     if (!SAFE_MODE && !safe && d < 0.75 && PZ.stun <= 0 && (!playerHidden() || hideSeen || PZ.state === "chase" && PZ.seeT > 0)) caught();
-    else if (hiding && hideSeen && Math.hypot(PZ.x - HIDE[hiding.i].ex, PZ.y - HIDE[hiding.i].ey) < 1.2) {
+    else if (!SAFE_MODE && hiding && hideSeen && Math.hypot(PZ.x - HIDE[hiding.i].ex, PZ.y - HIDE[hiding.i].ey) < 1.2) {
       const h = HIDE[hiding.i], di = hideDoor(h);
       if (di >= 0 && !DOORS[di].open) toggleDoor(di, true);
       if (h.doorObj) h.doorObj.visible = true;
@@ -5298,9 +5357,10 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   let texOK = false, storeOK = false;
   const tryReady = () => {
     if (texOK && storeOK) {
-      $("load").textContent = "";
+      $("load").textContent = ""; window.__ready = true;
       stat("ready");
       if ($("loadTip")) $("loadTip").style.display = "none";
+      try { const gg = $("loadGossip"); gg.dataset.off = 1; $("loadBox").style.display = "none"; document.querySelector("#start .goal").style.display = ""; } catch (_) {}   // 載好：收起載入框，換回遊戲說明
       $("go").disabled = false;
       $("go").textContent = "開始值班";
       if ($("goSafe")) $("goSafe").disabled = false;
@@ -5768,7 +5828,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     add(new THREE.Mesh(new RoundedBoxGeometry(W - 0.02, 0.018, 0.018, 2, 0.008), led), 0, Hh - 0.05, Dd + 0.004);
     // 正面圖（一張圖畫完：卡片窗、說明貼紙、投幣器、藍色螢幕、底下招牌），省繪圖次數
     const TC = { S: "#f2c14e", A: "#f07673", B: "#6aa8f0", C: "#7cc77a", D: "#a9a39a" };
-    const chips = ["b1.png", "b2.png", "b5.png", "b6.png", "b9.png"].map((f) => { const im = new Image(); im.crossOrigin = "anonymous"; im.src = "assets/" + f; return im; });   // 12/26 跟貼圖用同一份快取，不再重複下載（省 1.7MB）
+    const chips = ["b1.webp", "b2.webp", "b5.webp", "b6.webp", "b9.webp"].map((f) => { const im = new Image(); im.crossOrigin = "anonymous"; im.src = "assets/" + f; return im; });   // 12/26 跟貼圖用同一份快取，不再重複下載（省 1.7MB）
     const winIm = new Image(); winIm.src = "assets/cards/window.jpg";
     const fT = canvasTex(512, 1400, () => {});
     const drawFront = () => {
@@ -6104,7 +6164,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     root.add(pin);
   });
   {
-    const PX = 0.3, PY = 37.25;
+    const PX = 4.62, PY = 35.95;   // 12/26 貓砂小遊戲：盆栽搬到門旁邊靠牆，原位改放貓砂盆（改回去：0.3, 37.25）
     const potM = std(9849394, 0.75), rimM = std(8665898, 0.7), soilM = std(3022360, 1);
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.105, 0.24, 28, 1, true), potM);
     pot.position.copy(V(PX, PY, 0.12));
@@ -6159,7 +6219,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       root.add(L);
     }
   }
-  SOLID.push([0.15, 0.45, 37.1, 37.4]);
+  SOLID.push([4.47, 4.77, 35.8, 36.1]);   // 12/26 盆栽新位置（原本 [0.15, 0.45, 37.1, 37.4]）
   box(0.05, 0.6, 38, 39.8, 0, 1.9, M.locker, { solid: true });
   [38.3, 38.9, 39.5].forEach((yc, i) => {
     act(box(0.6, 0.612, yc - 0.29, yc + 0.29, 0.06, 1.86, M.locker), "glocker" + i, "置物櫃");
@@ -6401,7 +6461,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }
   box(3.16, 3.54, 39.545, 39.815, 0, 0.25, M.water, { solid: true });
   for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) cyl(3.23 + i * 0.12, 39.61 + j * 0.13, 0.25, 0.03, 0.03, 0.05, std(10471648, 0.2));
-  const SNACK = [["b5.png", 0.2, 0.234], ["b9.png", 0.2, 0.234], ["b1.png", 0.2, 0.234], ["b6.png", 0.2, 0.221], ["b2.png", 0.2, 0.233]];
+  const SNACK = [   // 21:15 博源：洋芋片包裝 PNG → WebP（1.98 MB → 0.33 MB，看起來一樣）
+   ["b5.webp", 0.2, 0.234], ["b9.webp", 0.2, 0.234], ["b1.webp", 0.2, 0.234], ["b6.webp", 0.2, 0.221], ["b2.webp", 0.2, 0.233]];
   SNACK.forEach(([f, w, h], i) => {
     const m = makeBag(f, w, h);
     if (i === 0) {
@@ -6426,7 +6487,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   box(4.88, 4.9, 35, 35.3, 2.3, 2.6, M.black);
   act(plane("E", 4.882, 34.75, 1.495, 0.58, 0.75, std(16777215, 0.7, 0, { map: tex("egg.jpg") })), "egg", "恭喜荷包蛋海報");
   // 12/26 Matt：《馬鈴薯紳士抽卡機》廣告海報（位置跟 Blender 同步：警衛室西牆、抽卡機旁東牆、服務台下前牆）
-  act(plane("W", 0.006, 37.55, 1.45, 0.52, 0.737, std(16777215, 0.65, 0, { map: tex("poster_gacha_a.jpg") })), "gpA", "抽卡機海報（點開看）");
+  /* 21:19 博源：排行旁邊的抽卡機海報 A 拿掉 */ // act(plane("W", 0.03, 37.66, 1.45, 0.52, 0.737,   /* 20:47 原本 x 0.006 被牆蓋住看不到 → 往外移，並往置物櫃那邊挪一點，讓出位置給排行 */ std(16777215, 0.65, 0, { map: tex("poster_gacha_a.jpg") })), "gpA", "抽卡機海報（點開看）");
   { const pB = plane("E", 24.994, 35.65, 1.5, 0.6, 0.85, std(16777215, 0.65, 0, { map: tex("poster_gacha_b.jpg") })); act(pB, "gpB", "抽卡機海報（點開看）");
     const pC = plane("S", 16.7, 39.994, 1.55, 0.6, 0.85, std(16777215, 0.65, 0, { map: tex("poster_gacha_c.jpg") })); act(pC, "gpC", "抽卡機海報（點開看）"); }
   const umb = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.85, 10), M.umbrella);
@@ -6467,7 +6528,13 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   box(3.47, 3.55, 34.1, 34.112, 1.77, 1.82, M.paper);
   box(3.95, 4.03, 34.1, 34.112, 1.77, 1.82, M.paper);
   const tvVid = document.createElement("video");
-  tvVid.src = "assets/tv.mp4";
+  // 12/26 Matt：電視可以切台。點電視＝下一台、點下面遙控器＝開關。只下載正在看的那一台。
+  const TVCH_ALL = [["tv_1", "最後一片"], ["tv_2", "自動門"], ["tv_3", "逗貓棒"], ["tv_4", "量身高"], ["tv_5", "找帽子"], ["tv_6", "先洗手"], ["tv_7", "打卡"], ["tv_8", "排整齊"], ["tv_9", "拖地"], ["tv_10", "照鏡子"], ["tv_11", "等跨年"], ["tv_12", "分一半"], ["tv", "深夜廣告"]];
+  const TV_EPS = 3;   // 21:10 博源：先放三集就好（要放回 12 集改成 12）
+  const TVCH = TVCH_ALL.slice(0, TV_EPS).concat([TVCH_ALL[12]]);
+  const tvSrc = (i) => (TVCH[i][0] === "tv" ? "assets/" : "") + TVCH[i][0] + ".mp4";
+  let tvCh = Math.random() * TV_EPS | 0, tvG = null, tvWait = 0, tvK = 0, tvAway = false;
+  tvVid.src = tvSrc(tvCh);
   tvVid.muted = true;
   tvVid.loop = true;
   tvVid.playsInline = true;
@@ -6492,6 +6559,80 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   tvMount.position.set(0.05, 0.17, 0);
   tv.add(tvMount);
   act(tv, "tv", "小電視");
+  const tvRc = new THREE.Group();   // 電視下面掛一支遙控器（開關）
+  tvRc.position.set(-0.012, -0.12, 0.17);
+  const tvRcB = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.17, 0.066), new THREE.MeshStandardMaterial({ color: 14932410, roughness: 0.5 }));
+  tvRc.add(tvRcB);
+  const tvRcT = canvasTex(66, 170, (g, w, h) => {
+    g.fillStyle = "#efe2ba"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#c8402c"; g.beginPath(); g.arc(33, 30, 15, 0, 7); g.fill();
+    g.fillStyle = "#23221e"; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(15 + i % 3 * 18, 70 + (i / 3 | 0) * 22, 6, 0, 7); g.fill(); }
+    g.font = "bold 14px sans-serif"; g.textAlign = "center"; g.fillText("華元", 33, 154);
+  });
+  const tvRcF = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.17), new THREE.MeshStandardMaterial({ map: tvRcT, roughness: 0.6 }));
+  tvRcF.position.x = -0.0146;
+  tvRcF.rotation.y = -Math.PI / 2;
+  tvRc.add(tvRcF);
+  tv.add(tvRc);
+  act(tvRc, "tvoff", "電視遙控器");
+  // 切台時的雜訊（預先畫好 3 張輪流換，不會每格重畫）
+  const tvSnow = [0, 1, 2].map(() => {
+    const t = canvasTex(104, 60, (g, w, h) => {
+      const im = g.createImageData(w, h);
+      for (let i = 0; i < im.data.length; i += 4) { const v = 40 + Math.random() * 150; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+      g.putImageData(im, 0, 0);
+    });
+    return basic(t);
+  });
+  function tvSet(m) {   // 異常事件正在借用電視畫面時不要搶
+    const c = tvScr.material;
+    if (c === tvOn || c === tvOff || tvSnow.includes(c)) tvScr.material = m;
+  }
+  const tvRest = () => !tvIsOn ? tvOff : tvWait > 0 ? tvSnow[0] : tvOn;
+  function tvPlay() {
+    const p = tvVid.play();
+    if (p && p.catch) p.catch((e) => {
+      if (e && e.name === "NotAllowedError" && !tvVid.muted) { tvVid.muted = true; tvVid.play().catch(() => {}); }
+    });
+  }
+  function tvSound() {   // 第一次按電視才接上聲音：小小聲、走遠就聽不到
+    if (AC && !tvG) {
+      try {
+        const s = AC.createMediaElementSource(tvVid);
+        tvG = AC.createGain();
+        tvG.gain.value = 0;
+        s.connect(tvG).connect(master);
+      } catch (_) {
+      }
+    }
+    if (tvG) tvVid.muted = false;
+  }
+  function tvGo(i) {
+    tvCh = i;
+    tvWait = 0.4;
+    tvVid.src = tvSrc(i);
+    tvPlay();
+    if (AC) sfx.noise(0.3, 1200, 6000, 0.12, 1);
+    toast("第 " + (i + 1) + " 台　" + TVCH[i][1]);
+  }
+  function tvPower(on) {
+    tvIsOn = on;
+    tvL.visible = on;
+    tvWait = on ? 0.3 : 0;
+    tvSet(tvRest());
+    if (on) { tvPlay(); toast("第 " + (tvCh + 1) + " 台　" + TVCH[tvCh][1]); } else { tvVid.pause(); toast("電視關掉了"); }
+  }
+  tvVid.addEventListener("loadeddata", () => tvTex.dispose());   // 每台畫面大小可能不同，換台重建貼圖
+  function tvTick(dt) {
+    if (!started) return;
+    const d = camera.position.distanceTo(tvL.position), away = d > 9;
+    if (away !== tvAway) { tvAway = away; if (tvIsOn) away ? tvVid.pause() : tvPlay(); }   // 走遠就暫停，省電省效能
+    if (tvIsOn && (tvWait > 0 || tvVid.readyState < 2)) {
+      tvWait -= dt;
+      if ((tvK += dt) > 0.07) { tvK = 0; tvSet(tvSnow[Math.random() * 3 | 0]); }
+    } else tvSet(tvIsOn ? tvOn : tvOff);
+    if (tvG) tvG.gain.setTargetAtTime(tvIsOn && tvWait <= 0 && inSafe(pos.x, pos.z) ? 0.12 / (1 + (d / 1.8) ** 2) : 0, AC.currentTime, 0.12);   // 21:19 博源：電視要比收音機小聲（收音機最小聲那台約 0.22）→ 0.12
+  }
   act(cyl(4.25, 35.15, 0, 0.12, 0.14, 0.3, M.bin), "trash", "垃圾桶");
   SOLID.push([4.11, 4.39, 35.01, 35.29]);
   box(1.54, 1.86, 34.42, 34.48, 0, 0.04, M.strip);
@@ -6948,6 +7089,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       history.pushState({ pgGuard: 1 }, "", location.href);
       addEventListener("popstate", () => {
         if (!started) return;
+        if (viewing) { closeView(); history.pushState({ pgGuard: 1 }, "", location.href); return; }   // 12/26 開著畫面（例如貓砂小遊戲）時，返回＝關掉畫面
         const now = performance.now();
         if (now - (window.__pgBackT || 0) < 2500) { history.back(); return; }   // 2.5 秒內又滑一次＝真的要走
         window.__pgBackT = now; history.pushState({ pgGuard: 1 }, "", location.href);
@@ -7077,7 +7219,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     } catch (_) {}   // 12/26 一開始就把材質改好、編譯好，遊戲中不再重新編譯（之前 4 秒、15 秒各改一次會頓一下）   // 22:22 弱手機一開始就關陰影
     if (TOUCH && OPT.oneHand) setTimeout(() => toast((OPT.oneHand === "L" ? "單手模式（左手）" : "單手模式（右手）") + "：推搖桿走路、往左右推是轉彎；搖桿上方的按鍵看上下"), 1200);
     $("start").style.display = "none";
-    started = true; document.body.classList.add("playing");
+    started = true; document.body.classList.add("playing"); try { window.__menuMusicStop && __menuMusicStop(); } catch (_) {}
     try {
       sfx.init();
       clownMusicStart();
@@ -7087,8 +7229,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       });
     } catch (_) {
     }
-    tvVid.play().catch(() => {
-    });
+    if (tvIsOn) tvPlay();
     if (!TOUCH) {
       try {
         const p = cvs.requestPointerLock();
@@ -7126,6 +7267,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       parts.push(value);
       got += value.length;
       if (label) $("load").textContent = `${label} ${(got / 1048576).toFixed(1)}${tot ? " / " + (tot / 1048576).toFixed(1) : ""} MB`;
+      if (label && window.__loadPct) { const T = tot || (/整間店/.test(label) ? 4.7e6 : 0); if (T) __loadPct(Math.min(1, got / T) * 0.9); }
     }
     return new Uint8Array(await new Blob(parts).arrayBuffer());
   }
@@ -7485,6 +7627,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       const m = byMat[k].m.clone();
       if (m.roughness !== undefined) m.roughness = Math.min(m.roughness, 0.38);
       if (/Red|Orange/.test(k) && m.color) m.color.lerp(new THREE.Color(0xd9806a), 0.35);   // 活魷魚：退冰、帶點透亮
+      (window.__tankSquid = window.__tankSquid || []).push({ geo, mat: m.clone() });   // 12/26 貓砂小遊戲的獎勵：顏巴叼的那支魷魚借用這份模型
       m.onBeforeCompile = (sh) => {
         sh.uniforms.uT = uT;
         sh.vertexShader = "uniform float uT;\n" + sh.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>
@@ -7614,7 +7757,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       console.warn("壓縮版模型載入失敗，改用原始版", e);
       g = await fetchB64("assets/market_full.b64.txt", "下載整間店的模型");
     }
-    $("load").textContent = "組裝賣場中…";
+    $("load").textContent = "組裝賣場中…"; if (window.__loadPct) __loadPct(0.95);
     g.scene.traverse((o) => {
       if (!o.isMesh) return;
       (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
@@ -7904,7 +8047,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     return true;
   };
-  const POOL = [["波的多蚵仔煎", "b6.png", 0.221], ["真魷味紅燒口味", "b9.png", 0.234], ["波的多焗烤起司", "b1.png", 0.234], ["玉黍叔", "b2.png", 0.233], ["波的多 2倍濃厚蚵仔煎", "b5.png", 0.234], ["蝦肉蝦餅", "b3.png", 0.298]];
+  const POOL = [["波的多蚵仔煎", "b6.webp", 0.221], ["真魷味紅燒口味", "b9.webp", 0.234], ["波的多焗烤起司", "b1.webp", 0.234], ["玉黍叔", "b2.webp", 0.233], ["波的多 2倍濃厚蚵仔煎", "b5.webp", 0.234], ["蝦肉蝦餅", "b3.webp", 0.298]];
   const SHX = [0, 1, 2, 3, 4, 5].map((i) => [2.99 + SHELF_OFF + i * 3, 2.99 + SHELF_OFF + i * 3 + SHELF_W]), SHY = [[13.6, 19.9], [22.1, 28.4]];
   const glowT = canvasTex(64, 64, (g) => {
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -8209,7 +8352,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       g.fillStyle = "#ffd23f"; g.fillRect(0, 0, w, h); g.fillStyle = "#b3261e"; g.font = "bold 30px sans-serif"; g.textAlign = "center"; g.fillText("華元", w / 2, 34);
       g.font = "58px serif"; g.save(); g.translate(w / 2, 104 - b); g.rotate(Math.sin(now / 150) * 0.3); g.fillText("🥔", 0, 0); g.restore();
       g.font = "bold 16px sans-serif"; g.fillStyle = "#3a1a00"; g.fillText("蚵仔煎洋芋片　跳起來！", w / 2, 150); st.tex.needsUpdate = true;
-    }, end(st) { tvScr.material = st.old || (tvIsOn ? tvOn : tvOff); }, dur: 20 },
+    }, end(st) { tvScr.material = tvIsOn ? tvOn : tvOff; }, dur: 20 },
     4: { n: "一排洋芋片轉過來看你", start(st) {
       const p = aAhead(4.5, 7, 0.3, 0.9); if (!p) return false;
       const sx = Math.cos(yaw), sy = -Math.sin(yaw); st.b = []; st.p = p; st.seen = 0;
@@ -8337,7 +8480,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }, dur: 26 },
     20: { n: "電視變雜訊", room: true, start(st) { st.tex = aTex(128, 80, () => {}); st.old = tvScr.material; tvScr.material = new THREE.MeshBasicMaterial({ map: st.tex, toneMapped: false }); st.k = 0; },
       tick(st, dt) { if ((st.k += dt) < 0.06) return; st.k = 0; const g = st.tex._g, im = g.createImageData(128, 80); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } g.putImageData(im, 0, 0); g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, 28, 128, 26); g.fillStyle = "#fff"; g.font = "bold 13px sans-serif"; g.textAlign = "center"; g.fillText("華元　夜班愉快", 64, 46); st.tex.needsUpdate = true; },
-      end(st) { tvScr.material = st.old || (tvIsOn ? tvOn : tvOff); }, dur: 20 },
+      end(st) { tvScr.material = tvIsOn ? tvOn : tvOff; }, dur: 20 },
     21: { n: "貓咪變大", room: true, round: true, start() { const c = NEKO.obj; if (!c) return false; const s0 = c.scale.clone(); c.scale.multiplyScalar(1.8); ANOM.roundUndo.push(() => c.scale.copy(s0)); }, dur: 1 },
     22: { n: "奇怪的價錢牌", start(st) {
       const L = ["0 元", "1 包換 1 個擁抱", "免費（騙你的）", "今晚限定 ∞ 元", "薯薯友情價", "請用微笑結帳"]; st.s = [];
@@ -8980,7 +9123,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       ACTMESH.push(NEKO.box);
       catPlay("Cat_Idle", 0);
       catPlace();
-      try {   // 12/25 貓碗＋罐罐（點了餵鹽巴）
+      try {   // 12/25 貓碗＋罐罐（點了餵顏巴）
         const cand = [[1.0, 39.05], [4.2, 39.1], [0.75, 35.2], [4.25, 35.3], [3.4, 39.2]];
         const ok = cand.find((c) => !inRect(c[0], c[1], 0.2, SOLID) && !inRect(c[0], c[1], 0.2, GWALL) && catPath(3, 37.3, c[0], c[1] + (c[1] > 37 ? -0.28 : 0.28)));
         if (ok) {
@@ -8996,7 +9139,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
           NEKO.bowl = g; NEKO.food = food; NEKO.bowlXY = ok; NEKO.bowlRot = ok[1] > 37 ? Math.PI : 0;
         }
       } catch (e) { console.warn("catbowl", e); }
-      try {   // 12/25 推東西：桌上放一小包洋芋片，鹽巴在桌上時偶爾把它推下去
+      try {   // 12/25 推東西：桌上放一小包洋芋片，顏巴在桌上時偶爾把它推下去
         surfInit(); const S = SURF.desk;
         if (S.cells) {
           let best = null; S.cells.forEach((c, key) => { const [i, j] = key.split(",").map(Number); const x = S.x0 + i * SURF_G, y = S.y0 + j * SURF_G; if (!best || y > best[1] || (y === best[1] && Math.abs(x - 2.5) < Math.abs(best[0] - 2.5))) best = [x, y, c.h]; });
@@ -9058,6 +9201,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   };
   const losClear = (tx, ty) => {
     const ax = pos.x, ay = pos.z;
+    if (tx > 4 && tx < 4.9 && ty > 34 && ty < 34.6 && ax < 4.9 && ay > 34.1) return true;
+    if (tx < 0.12 && ty > 36.8 && ty < 37.7 && ax < 4.9 && ay > 34.1) return true;   // 21:19 博源：御用鏟屎官排行要能點（前面的貓砂盆很矮，不算擋住）   // 12/26 警衛室牆上的電視：以前被桌子的碰撞擋住，怎麼站都按不到
     for (const L of [STORE, SOLID, GWALL, DOORC]) for (const r of L) {
       const t = segHits(ax, ay, tx, ty, r);
       if (t === false) continue;
@@ -9083,7 +9228,535 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (c.isMesh) ACTMESH.push(c);
   }));
   const radioPos = V(0.33, 35.7, 1.1), tmp = new THREE.Vector3();
-  const HINTS = { urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => "看看魷魚", nugget: () => "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", catfood: () => NEKO.fed > 0 ? "鹽巴剛吃飽" : "餵鹽巴吃罐罐", upstairs: () => "開門" };
+  const HINTS = { urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => "看看魷魚", nugget: () => "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
+  // ===== 2026-12-26 Matt：貓砂小遊戲（鏟屎官）。顏巴上完從來不埋，玩家幫牠「埋」和「鏟」，比速度上排行榜。=====
+  // 要整個關掉：把 SCOOP_ON 改 false（貓砂盆、貓砂包、排行榜都不會出現，盆栽回原位要另外把 PX/PY 改回 0.3/37.25）
+  const SCOOP_ON = true;
+  const LIT_FULL = 10;   // 12/26 會議：一包 3 次太少 → 一包 10 次
+  const LIT = { uses: LIT_FULL, carry: false, poop: 0, reward: false, best: 0, lastBoard: -1, top: [], topT: 0 };
+  try { LIT.best = +localStorage.getItem("scoopBest") || 0; } catch (_) {}
+  const SC_CFG = { strokes: 3, strokeLen: 0.06, cure: 1.5, vmax: 2.2, vmaxT: 0.08, pen: 2, hitR: 0.07, hitPx: 24, rubOut: 0.2, bagR: 0.11 };
+  const SC_BOARDS = [
+    [[0.113,0.137,0],[0.385,0.113,1],[0.581,0.103,1],[0.867,0.146,0],[0.174,0.295,1],[0.404,0.342,0],[0.654,0.343,0],[0.87,0.327,1],[0.154,0.562,1],[0.368,0.509,1],[0.644,0.498,0],[0.853,0.542,0]],
+    [[0.108,0.13,1],[0.367,0.089,0],[0.65,0.086,0],[0.897,0.149,1],[0.173,0.346,1],[0.334,0.316,0],[0.668,0.305,1],[0.858,0.331,0],[0.19,0.561,0],[0.349,0.554,0],[0.668,0.555,1],[0.844,0.549,1]],
+    [[0.18,0.129,0],[0.355,0.134,0],[0.67,0.115,1],[0.826,0.096,1],[0.164,0.352,1],[0.33,0.307,1],[0.631,0.36,0],[0.882,0.302,0],[0.118,0.523,1],[0.339,0.496,0],[0.636,0.531,1],[0.828,0.545,0]],
+    [[0.129,0.151,1],[0.414,0.093,0],[0.629,0.134,0],[0.845,0.134,1],[0.114,0.291,0],[0.348,0.291,1],[0.618,0.345,0],[0.865,0.326,1],[0.161,0.505,0],[0.396,0.52,0],[0.611,0.543,1],[0.841,0.55,1]],
+    [[0.164,0.149,0],[0.384,0.107,1],[0.645,0.125,1],[0.859,0.144,0],[0.173,0.305,1],[0.359,0.305,1],[0.669,0.3,0],[0.909,0.346,0],[0.116,0.565,0],[0.39,0.558,0],[0.663,0.536,1],[0.855,0.544,1]],
+    [[0.125,0.099,1],[0.403,0.113,1],[0.666,0.151,0],[0.899,0.109,0],[0.14,0.35,0],[0.416,0.342,0],[0.66,0.319,1],[0.828,0.294,1],[0.119,0.539,0],[0.413,0.563,1],[0.615,0.526,0],[0.856,0.51,1]],
+    [[0.166,0.11,0],[0.334,0.099,0],[0.623,0.154,1],[0.896,0.12,1],[0.143,0.335,1],[0.356,0.341,1],[0.635,0.313,0],[0.814,0.296,0],[0.119,0.526,0],[0.362,0.539,1],[0.629,0.523,0],[0.841,0.511,1]],
+    [[0.164,0.146,1],[0.333,0.149,1],[0.628,0.094,0],[0.816,0.146,0],[0.094,0.326,1],[0.43,0.311,1],[0.653,0.322,0],[0.904,0.329,0],[0.111,0.542,1],[0.388,0.548,0],[0.638,0.547,1],[0.888,0.539,0]]
+  ];
+  const scPid = () => { let p = ""; try { p = localStorage.getItem("pgDev") || ""; if (!p) { p = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("pgDev", p); } } catch (_) { p = "x" + Math.random().toString(36).slice(2); } return p; };
+  const scFmt = (s) => s.toFixed(2) + " 秒";
+  const scEsc = (v) => String(v || "").replace(/[<>&"']/g, "");
+  // ---------- 3D：貓砂盆（盆栽原本的位置）、牆上的排行榜、休息室桌上的貓砂包 ----------
+  const LIT3 = { poops: [], board: null, boardCv: null, bag: null, ring: null, sq: null };
+  if (SCOOP_ON) {
+    const LX = 0.30, LY = 37.25, LW = 0.42, LL = 0.56, LH = 0.15, T = 0.022;
+    const boxM = std(0xe7d8b6, 0.55), rimM = std(0xd9c79f, 0.5);
+    const sandT = canvasTex(128, 160, (g, w, h) => { g.fillStyle = "#d6ccb7"; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const v = 150 + Math.random() * 80 | 0; g.fillStyle = `rgb(${v},${v * 0.95 | 0},${v * 0.86 | 0})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } for (let i = 0; i < 40; i++) { g.fillStyle = "#6d655a"; g.fillRect(Math.random() * w, Math.random() * h, 1, 1); } });
+    const LB = new THREE.Group(); LB.position.copy(V(LX, LY, 0)); root.add(LB);
+    const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; LB.add(o); return o; };
+    add(new THREE.BoxGeometry(LW, 0.02, LL), boxM, 0, 0.01, 0);
+    add(new THREE.BoxGeometry(T, LH, LL), boxM, -LW / 2 + T / 2, LH / 2, 0); add(new THREE.BoxGeometry(T, LH, LL), boxM, LW / 2 - T / 2, LH / 2, 0);
+    add(new THREE.BoxGeometry(LW, LH, T), boxM, 0, LH / 2, -LL / 2 + T / 2); add(new THREE.BoxGeometry(LW, LH, T), boxM, 0, LH / 2, LL / 2 - T / 2);
+    [[LW + 0.012, 0.014, 0.03, 0, -LL / 2 + 0.012], [LW + 0.012, 0.014, 0.03, 0, LL / 2 - 0.012], [0.03, 0.014, LL, -LW / 2 + 0.012, 0], [0.03, 0.014, LL, LW / 2 - 0.012, 0]].forEach(([a, b, c, x, z]) => add(new THREE.BoxGeometry(a, b, c), rimM, x, LH + 0.004, z));
+    const sand = add(new THREE.PlaneGeometry(LW - 2 * T, LL - 2 * T), new THREE.MeshStandardMaterial({ map: sandT, roughness: 1 }), 0, 0.1, 0); sand.rotation.x = -Math.PI / 2;
+    const poopM = std(0x6e4122, 0.6), pg = new THREE.CapsuleGeometry(0.014, 0.035, 3, 6);
+    for (let i = 0; i < 3; i++) { const p = add(pg, poopM, [-0.06, 0.07, 0.02][i], 0.108, [0.1, -0.05, -0.15][i]); p.rotation.set(Math.PI / 2, 0, [0.6, -0.9, 0.2][i]); p.visible = false; p.castShadow = false; LIT3.poops.push(p); }
+    act(LB, "litter", "貓砂盆");
+    SOLID.push([LX - LW / 2 - 0.0, LX + LW / 2 + 0.0, LY - LL / 2 + 0.0, LY + LL / 2]);
+    // 牆上的鏟屎官排行榜（西牆，抽卡機海報右邊）
+    const cv = document.createElement("canvas"); cv.width = 600; cv.height = 820; LIT3.boardCv = cv;   // 21:29 博源：跟休息室的排行榜一樣的樣式
+    const bt = new THREE.CanvasTexture(cv); bt.colorSpace = THREE.SRGBColorSpace; bt.anisotropy = 4; LIT3.boardTex = bt;
+    // 12/26 博源：叫「御用鏟屎官排行」，掛在貓砂盆正後方的牆上，高一點、明顯一點，不要讓人誤按（比抽卡機海報上緣 1.82 還高）
+    // 20:47 博源：跟旁邊的員工布告欄（z 1.15～2.05）一樣高；原本 x 0.008 被牆面蓋住只剩框 → 往外移到 0.03
+    const BYc = 37.25, BZc = 1.6,   /* 21:30 博源：跟貓砂盆置中 */ BW = 0.72, BH = 0.72 * 820 / 600;   // 21:19 博源：做明顯一點 → 加大、更亮、湖水綠框
+    const bp = plane("W", 0.03, BYc, BZc, BW, BH, std(16777215, 0.85, 0, { map: bt, emissive: 0xffffff, emissiveMap: bt, emissiveIntensity: 0.28 }));
+    act(bp, "scoopboard", "御用鏟屎官排行");
+    const fm = std(0x3b2a1e, 0.55), y0 = BYc - BW / 2 - 0.025, y1 = BYc + BW / 2 + 0.025, z0 = BZc - BH / 2 - 0.025, z1 = BZc + BH / 2 + 0.025;
+    box(0.02, 0.045, y0, y1, z0, z0 + 0.025, fm); box(0.02, 0.045, y0, y1, z1 - 0.025, z1, fm);
+    box(0.02, 0.045, y0, y0 + 0.025, z0, z1, fm); box(0.02, 0.045, y1 - 0.025, y1, z0, z1, fm);
+    { const gm = std(0xc9a45c, 0.35, 0.6), a0 = y0 + 0.025, a1 = y1 - 0.025, b0 = z0 + 0.025, b1 = z1 - 0.025;   // 細細一圈黃銅內框
+      box(0.02, 0.034, a0, a1, b0, b0 + 0.006, gm); box(0.02, 0.034, a0, a1, b1 - 0.006, b1, gm); box(0.02, 0.034, a0, a0 + 0.006, b0, b1, gm); box(0.02, 0.034, a1 - 0.006, a1, b0, b1, gm); }
+    // 員工休息室桌上的華元牌貓砂（湖水綠光圈，跟任務洋芋片的暖黃色分開）
+    const bagT = canvasTex(140, 190, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#f4f1e6"); gr.addColorStop(1, "#d9e8e4"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#2FD6C0"; g.fillRect(0, 0, w, 26); g.fillRect(0, h - 18, w, 18);
+      g.fillStyle = "#16534b"; g.textAlign = "center"; g.font = "bold 22px GameSans, sans-serif"; g.fillText("華元牌", w / 2, 62); g.font = "bold 34px GameSans, sans-serif"; g.fillText("貓砂", w / 2, 104);
+      g.fillStyle = "#e9a24a"; g.beginPath(); g.arc(w / 2, 140, 18, 0, 7); g.fill(); g.fillStyle = "#16534b"; g.beginPath(); g.arc(w / 2 - 6, 136, 2.5, 0, 7); g.arc(w / 2 + 6, 136, 2.5, 0, 7); g.fill();
+      g.font = "12px GameSans, sans-serif"; g.fillText("豆腐砂　低粉塵", w / 2, 176);
+    });
+    const side = std(0xe9efe8, 0.7), face = std(16777215, 0.6, 0, { map: bagT });
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.38, 0.13), [side, side, std(0x2FD6C0, 0.7), side, face, face]);
+    bag.position.copy(V(21.41, 3.41, 0.76 + 0.19)); bag.castShadow = true; scene.add(bag); LIT3.bag = bag;
+    act(bag, "litterbag", "華元牌貓砂");
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.157, 0.175, 40), new THREE.MeshBasicMaterial({ color: 0x2FD6C0, transparent: true, opacity: 0.7, depthWrite: false, toneMapped: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.copy(V(21.41, 3.41, 0.768)); ring.renderOrder = 2; scene.add(ring); LIT3.ring = ring;
+    [LB, bp, bag].forEach((o) => o.traverse((c) => { if (c.isMesh) ACTMESH.push(c); }));   // 這裡比 ACTMESH 建好還晚，要自己加進去才點得到
+  }
+  const litShowPoop = () => LIT3.poops.forEach((p, i) => p.visible = i < LIT.poop);
+  const litBagShow = () => { if (!LIT3.bag) return; const v = !LIT.carry && LIT.uses <= 0; LIT3.bag.visible = LIT3.ring.visible = v || LIT.bagFirst; };
+  LIT.bagFirst = true;
+  const drawScoopBoard = () => {   // 21:29 博源：呈現方式跟休息室的月排行榜一樣（紙張、前十名、點了放大看）；21:30 配色改精緻：米白紙、墨綠字、金色前三名
+    const cv = LIT3.boardCv; if (!cv) return; const g = cv.getContext("2d"), W2 = 600, H2 = 820, now = new Date(), list = LIT.top.slice(0, 10);
+    const BF = '"PingFang TC", "Heiti TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif';   // 22:48 博源：字體不一致（遊戲內建字型缺「顏巴鏟屎」等字會混到別的字型）→ 全部用手機內建的同一套黑體
+    const INK = "#1d3b36", ACC = "#2a6b61", GOLD = ["#b8892f", "#8e9aa3", "#a8713f"];
+    const bg = g.createLinearGradient(0, 0, 0, H2); bg.addColorStop(0, "#f6f1e5"); bg.addColorStop(1, "#ece4d2"); g.fillStyle = bg; g.fillRect(0, 0, W2, H2);
+    for (let i = 0; i < 2200; i++) { g.fillStyle = `rgba(110,90,50,${((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1 * 0.045})`; g.fillRect((i * 97) % W2, (i * 53 + (i >> 3) * 7) % H2, 2, 2); }
+    g.strokeStyle = "#c9a45c"; g.lineWidth = 2; g.strokeRect(18, 18, W2 - 36, H2 - 36); g.lineWidth = 0.8; g.strokeRect(25, 25, W2 - 50, H2 - 50);
+    g.textAlign = "center"; g.fillStyle = "#8a7a5a"; g.font = `600 20px ${BF}`; g.fillText("— 顏 巴 欽 點 —", W2 / 2, 64);
+    g.font = `bold 46px ${BF}`; g.fillStyle = INK; g.fillText("御用鏟屎官排行", W2 / 2, 122);
+    g.font = `18px ${BF}`; g.fillStyle = "#6f6450"; g.fillText(`${now.getMonth() + 1} 月・最快把貓砂盆收拾乾淨的前十名`, W2 / 2, 156);
+    g.strokeStyle = "#c9a45c"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(70, 178); g.lineTo(W2 / 2 - 14, 178); g.moveTo(W2 / 2 + 14, 178); g.lineTo(W2 - 70, 178); g.stroke();
+    g.fillStyle = "#c9a45c"; g.beginPath(); g.moveTo(W2 / 2, 172); g.lineTo(W2 / 2 + 6, 178); g.lineTo(W2 / 2, 184); g.lineTo(W2 / 2 - 6, 178); g.fill();
+    for (let i = 0; i < 10; i++) {
+      const r = list[i], y = 190 + i * 57;
+      if (i < 3) { g.fillStyle = GOLD[i]; g.beginPath(); g.arc(62, y + 28, 17, 0, 7); g.fill(); g.fillStyle = "#fff"; } else g.fillStyle = "#9a8f78";
+      g.textAlign = "center"; g.font = `bold 22px ${BF}`; g.fillText(i + 1, 62, y + 36);
+      g.textAlign = "left";
+      if (!r) { g.fillStyle = "#b5ab95"; g.font = `20px ${BF}`; g.fillText("（空著，等你上榜）", 100, y + 35); }
+      else {
+        g.fillStyle = INK; g.font = `bold 24px ${BF}`; g.fillText(String(r.name).slice(0, 10), 100, y + 27);
+        g.textAlign = "right"; g.fillStyle = ACC; g.font = `bold 22px ${BF}`; g.fillText(scFmt(r.ms / 1000), W2 - 46, y + 27);
+        g.textAlign = "left"; g.font = `15px ${BF}`; g.fillStyle = "#8a7a5a"; g.fillText(`${Math.max(0, Math.round(10000 - r.ms / 10))} 分　${r.date || ""}`, 100, y + 48);
+      }
+      if (i < 9) { g.strokeStyle = "rgba(120,100,60,.18)"; g.lineWidth = 1; g.beginPath(); g.moveTo(44, y + 56); g.lineTo(W2 - 44, y + 56); g.stroke(); }
+    }
+    g.textAlign = "center"; g.fillStyle = "#8a7a5a"; g.font = `15px ${BF}`;
+    g.fillText("點貓砂盆幫顏巴收拾・每台手機每月只留最好的一次", W2 / 2, H2 - 44);
+    if (LIT3.boardTex) LIT3.boardTex.needsUpdate = true;
+    try { VIEWS.scoopboard = [cv.toDataURL("image/jpeg", 0.9), `${now.getMonth() + 1} 月 御用鏟屎官排行（前十名）`]; } catch (_) {}
+  };
+  const loadScoopTop = async () => { try { const r = await fetch("api/scoop?limit=20", { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); LIT.top = j.list || []; LIT.topT = Date.now(); drawScoopBoard(); } catch (_) {} };
+  if (SCOOP_ON) { drawScoopBoard(); setTimeout(loadScoopTop, 4000); }
+  // ---------- 小遊戲本體（全畫面 canvas 2D）----------
+  const SC = { flip: 0, bagP: [0.5, 0.86], el: null, cv: null, g: null, sandC: null, raf: 0, mode: "", items: [], pits: [], parts: [], fl: [], t0: 0, pen: 0, buries: 0, scoops: 0, board: 0, token: null, tokenP: null, cd: 0, S: 1, ox: 0, oy: 0, dpr: 1, ptr: null, done: null, sent: false };
+  const scHash = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  function scBuildUI() {
+    const el = document.createElement("div"); el.id = "scoop";
+    el.style.cssText = "position:fixed;inset:0;z-index:18;display:none;background:#211c17;color:#f3ecdc;touch-action:none;user-select:none;-webkit-user-select:none;font-family:GameSans,sans-serif";
+    el.innerHTML = `<div id="scTop" style="position:absolute;left:0;right:0;top:0;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;z-index:2">
+        <span>⏱ <span id="scTime">0.00</span></span><span>剩 <span id="scLeft">12</span> 坨</span><span style="flex:1"></span><button id="scX" style="font:inherit;font-size:16px;border:0;border-radius:10px;padding:8px 14px;background:#f3ecdc;color:#211c17">離開</button></div>
+      <canvas id="scCv" style="position:absolute;left:0;right:0;bottom:0;top:calc(54px + env(safe-area-inset-top));width:100%;height:calc(100% - 54px - env(safe-area-inset-top));touch-action:none"></canvas>
+      <div id="scCard" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,380px);max-height:86vh;overflow:auto;background:#f3ecdc;color:#2b2620;border-radius:14px;padding:18px;box-shadow:0 10px 40px #000a;z-index:3;text-align:center;font-size:15px;line-height:1.5"></div>`;
+    document.body.appendChild(el); SC.el = el; SC.cv = $("scCv"); SC.g = SC.cv.getContext("2d");
+    const stop = (e) => e.stopPropagation();
+    ["pointerdown", "pointermove", "pointerup", "click", "touchstart", "touchmove", "touchend", "keydown", "keyup", "wheel"].forEach((t) => el.addEventListener(t, stop));
+    $("scX").onclick = (e) => { e.stopPropagation(); scClose(); };
+    const cv = SC.cv;
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); if (SC.ptr !== null || SC.mode !== "play") return; SC.ptr = e.pointerId; try { cv.setPointerCapture(e.pointerId); } catch (_) {} scDown(e); });
+    cv.addEventListener("pointermove", (e) => { if (e.pointerId === SC.ptr) scMove(e); });
+    const up = (e) => { if (e.pointerId !== SC.ptr) return; SC.ptr = null; scUp(e); };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    addEventListener("resize", () => { if (SC.mode) scFit(); });
+    if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (SC.mode) scFit(); });
+  }
+  function scFit() {
+    const vv = window.visualViewport;
+    if (vv && SC.el) { const st = SC.el.style; st.inset = "auto"; st.left = vv.offsetLeft + "px"; st.top = vv.offsetTop + "px"; st.width = vv.width + "px"; st.height = vv.height + "px"; }   // 22:36 博源截圖：畫面往右超出 → 用實際看得到的範圍
+    const cv = SC.cv, r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.max(1, r.width * d | 0); cv.height = Math.max(1, r.height * d | 0); SC.dpr = d;
+    const S = Math.min(cv.width / 1.14, cv.height / 1.06) * 0.92; SC.S = S;
+    SC.ox = (cv.width - S) / 2; SC.oy = (cv.height - 1.04 * S) / 2 + (SC.flip & 2 ? 0.24 : 0.06) * S;   // 上下翻轉時垃圾袋在上面
+    // 砂的底圖只畫一次（坑也畫進去）
+    const sc = SC.sandC || (SC.sandC = document.createElement("canvas")); sc.width = S | 0; sc.height = 0.75 * S | 0;
+    const g = sc.getContext("2d"); g.fillStyle = "#d8cebb"; g.fillRect(0, 0, sc.width, sc.height);
+    for (let i = 0; i < 2600; i++) { const v = 160 + scHash(i, 1) * 80 | 0; g.fillStyle = `rgb(${v},${v * 0.95 | 0},${v * 0.86 | 0})`; const s = 1 + scHash(i, 3) * 2 * d; g.fillRect(scHash(i, 2) * sc.width, scHash(i, 4) * sc.height, s, s); }
+    for (let i = 0; i < 160; i++) { g.fillStyle = "#6f675c"; g.fillRect(scHash(i, 7) * sc.width, scHash(i, 8) * sc.height, d, d); }
+    g.strokeStyle = "#0000000f"; g.lineWidth = 3 * d; for (let k = 0; k < 4; k++) { g.beginPath(); for (let x = 0; x <= sc.width; x += 8) { const y = sc.height * (0.18 + k * 0.22) + Math.sin(x / sc.width * 9 + k) * 6 * d; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
+    SC.pits.forEach((p) => scPit(p[0], p[1]));
+  }
+  function scPit(x, y) { const g = SC.sandC.getContext("2d"), S = SC.S; const gr = g.createRadialGradient(x * S, y * S, 0, x * S, y * S, 0.045 * S); gr.addColorStop(0, "#b4a88f"); gr.addColorStop(0.7, "#c7bba3"); gr.addColorStop(1, "#d8cebb00"); g.fillStyle = gr; g.beginPath(); g.ellipse(x * S, y * S, 0.045 * S, 0.036 * S, 0, 0, 7); g.fill(); }
+  const scU = (e) => { const r = SC.cv.getBoundingClientRect(); return [((e.clientX - r.left) * SC.dpr - SC.ox) / SC.S, ((e.clientY - r.top) * SC.dpr - SC.oy) / SC.S]; };
+  const scNow = () => performance.now();
+  function scFloat(x, y, t, c = "#fff") { SC.fl.push({ x, y, t, c, a: 1.2 }); }
+  function scHit(u) {
+    const R = Math.max(SC_CFG.hitR, SC_CFG.hitPx * SC.dpr / SC.S); let best = null, bd = 1e9;
+    for (const it of SC.items) { if (it.st === "gone" || it.st === "held") continue; const d = Math.hypot(it.x - u[0], it.y - u[1]); if (d < R && d < bd) { bd = d; best = it; } }
+    return best;
+  }
+  function scDown(e) {
+    const u = scU(e); SC.pu = u; SC.pt = scNow(); SC.fastT = 0; SC.penNow = false; SC.rub = null;
+    const it = scHit(u);
+    if (!it) return;
+    if (it.st === "clump") { it.st = "held"; it.px = it.x; it.py = it.y; SC.held = it; sfx.noise(0.12, 600, 2400, 0.12); return; }
+    if (it.st === "curing") { scFloat(it.x, it.y - 0.05, "還在結塊…", "#ffe9a8"); return; }
+    if (it.st === "fresh") SC.rub = { it, dir: null, seg: 0, armed: true };
+  }
+  function scMove(e) {
+    if (SC.mode !== "play") return;
+    const u = scU(e), now = scNow(), dt = Math.max(1e-3, (now - SC.pt) / 1000), dx = u[0] - SC.pu[0], dy = u[1] - SC.pu[1], dl = Math.hypot(dx, dy);
+    SC.pu = u; SC.pt = now; SC.cur = u;
+    if (SC.held) {
+      const it = SC.held; it.x = u[0]; it.y = u[1] - 0.02;
+      if (dl / dt > SC_CFG.vmax) SC.fastT += dt; else SC.fastT = 0;
+      if (Math.random() < 0.3 && SC.parts.length < 20) SC.parts.push({ x: it.x + (Math.random() - 0.5) * 0.05, y: it.y + 0.02, vy: 0.2 + Math.random() * 0.3, a: 1 });
+      if (SC.fastT > SC_CFG.vmaxT) {   // 拖太快：掉在半路
+        SC.held = null; it.st = "clump"; it.x = Math.min(0.95, Math.max(0.05, it.x)); it.y = Math.min(0.7, Math.max(0.05, it.y));
+        scFloat(it.x, it.y - 0.05, "太快了，掉了！", "#ffd08a"); sfx.noise(0.1, 400, 1200, 0.15); stat("scoop", "drop");
+      }
+      return;
+    }
+    if (!SC.rub) { const it = scHit(u); if (it && it.st === "fresh") SC.rub = { it, dir: null, seg: 0, armed: true }; else return; }
+    const R = SC.rub, it = R.it;
+    if (it.st !== "fresh") { SC.rub = null; return; }
+    if (Math.hypot(u[0] - it.x, u[1] - it.y) > SC_CFG.rubOut) {   // 沒埋就直接拖：黏鏟子
+      if (!SC.penNow) { SC.penNow = true; SC.pen += SC_CFG.pen; scFloat(it.x, it.y - 0.05, "還沒埋！+2 秒", "#ff8f7a"); sfx.noise(0.18, 200, 700, 0.2); stat("scoop", "wrong"); }
+      SC.rub = null; return;
+    }
+    if (dl < 1e-4) return;
+    const nx = dx / dl, ny = dy / dl;
+    if (!R.dir || nx * R.dir[0] + ny * R.dir[1] >= 0) { R.dir = R.dir || [nx, ny]; R.seg += dl; } else { R.dir = [nx, ny]; R.seg = dl; R.armed = true; }
+    if (R.armed && R.seg >= SC_CFG.strokeLen) {
+      R.armed = false; it.n++; sfx.noise(0.09, 1500, 5000, 0.1);
+      for (let k = 0; k < 4 && SC.parts.length < 20; k++) SC.parts.push({ x: it.x + (Math.random() - 0.5) * 0.06, y: it.y + (Math.random() - 0.5) * 0.03, vy: -0.05, a: 0.8 });
+      if (it.n >= SC_CFG.strokes) { it.st = "curing"; it.cure = scNow(); SC.buries++; SC.rub = null; }
+    }
+  }
+  function scUp(e) {
+    if (!SC.held) { SC.rub = null; return; }
+    const it = SC.held; SC.held = null;
+    const b = SC.bagP;
+    if (Math.hypot(it.x - b[0], it.y - b[1]) < SC_CFG.bagR) {
+      it.st = "gone"; SC.scoops++; SC.pits.push([it.px, it.py]); scPit(it.px, it.py); sfx.noise(0.16, 300, 900, 0.18);
+      if (SC.items.every((q) => q.st === "gone")) scFinish();
+    } else { it.st = "clump"; it.x = Math.min(0.95, Math.max(0.05, it.x)); it.y = Math.min(0.7, Math.max(0.05, it.y)); }
+  }
+  function scPick() { let i; do { i = Math.random() * SC_BOARDS.length | 0; } while (i === LIT.lastBoard); LIT.lastBoard = i; return i; }
+  function scReset() {
+    SC.board = scPick(); SC.flip = Math.random() * 4 | 0;   // 12/26 會議：8 組 × 左右鏡像 × 上下翻轉 = 32 種；垃圾袋跟著換邊，拖的距離不變
+    SC.bagP = SC.flip & 2 ? [0.5, -0.11] : [0.5, 0.86];
+    SC.items = SC_BOARDS[SC.board].map((p, i) => ({ x: SC.flip & 1 ? 1 - p[0] : p[0], y: SC.flip & 2 ? 0.75 - p[1] : p[1], st: p[2] ? "fresh" : "clump", n: 0, rot: scHash(i, SC.board) * 6.28, i }));
+    SC.pits = []; SC.parts = []; SC.fl = []; SC.pen = 0; SC.buries = 0; SC.scoops = 0; SC.held = null; SC.rub = null; SC.cur = null; SC.done = null; SC.sent = false; SC.token = null; SC.jump = false;
+    scFit();
+  }
+  function scCard(html) { const c = $("scCard"); c.innerHTML = html; c.style.display = html ? "block" : "none"; }
+  function scIntro() {
+    SC.mode = "intro"; scReset();
+    scCard(`<b style="font-size:21px">顏巴又沒埋。幫牠收拾一下。</b>
+      <div style="display:flex;gap:10px;justify-content:center;margin:14px 0 8px">
+        <div style="flex:1;background:#fff8;border-radius:10px;padding:8px"><div style="font-size:30px">💩 ↔︎</div><b>撥三下＝埋</b><div style="font-size:12px;color:#6a5a40">在咖啡色那坨上面來回撥</div></div>
+        <div style="flex:1;background:#fff8;border-radius:10px;padding:8px"><div style="font-size:30px">🪨 → 🗑</div><b>拖到袋子＝鏟</b><div style="font-size:12px;color:#6a5a40">灰色的結塊拖進下面的袋子</div></div></div>
+      <div style="font-size:13px;color:#6a5a40">埋好要等一下才會結塊。沒埋就鏟 +2 秒，拖太快會掉。<br>外面的時間還在走。　貓砂還能用 ${LIT.uses} 次</div>
+      <button id="scGo" style="margin-top:12px;font:inherit;font-size:19px;font-weight:800;border:0;border-radius:12px;padding:12px 34px;background:#2FD6C0;color:#0f3a35">開始</button>`);
+    $("scGo").onclick = (e) => { e.stopPropagation(); scCount(); };
+  }
+  function scCount() {
+    if (LIT.uses <= 0) { scCard(`<b>貓砂用完了</b><p>員工休息室的桌上有一包華元牌貓砂，拿回來倒進盆裡。</p><button id="scBk" style="font:inherit;border:0;border-radius:10px;padding:10px 24px;background:#211c17;color:#f3ecdc">知道了</button>`); $("scBk").onclick = (e) => { e.stopPropagation(); scClose(); }; return; }
+    LIT.uses--; litBagShow(); scCard(""); SC.mode = "count"; SC.cd = scNow();
+    SC.tokenP = netPost("scoop", { start: 1 }).then((j) => { SC.token = j && j.token; }).catch(() => {});
+    stat("scoop", "start");
+  }
+  function scFinish() {
+    const raw = (scNow() - SC.t0) / 1000, tot = Math.round((raw + SC.pen) * 100) / 100, ms = Math.round(tot * 1000);
+    SC.mode = "end"; SC.done = { tot, ms, raw };
+    LIT.poop = 0; litShowPoop(); LIT.reward = true;
+    const isBest = !LIT.best || ms < LIT.best; if (isBest) { LIT.best = ms; try { localStorage.setItem("scoopBest", String(ms)); } catch (_) {} }
+    SC.done.best = isBest; LIT.rewardBig = isBest;
+    stat("scoop", "clear"); sfx.noise(0.3, 1800, 6000, 0.1);
+    let name = ""; try { name = localStorage.getItem(LB_NAME) || ""; } catch (_) {}
+    scCard(`<div style="font-size:14px;color:#6a5a40">${isBest ? "🎉 個人新紀錄！" : "收拾乾淨了"}</div>
+      <div style="font-size:40px;font-weight:800;color:#16534b">${scFmt(tot)}</div>
+      <div>${Math.max(0, Math.round(10000 - tot * 100))} 分${SC.pen ? `（含罰 ${SC.pen} 秒）` : ""}　你最快 ${scFmt(LIT.best / 1000)}</div>
+      <div id="scQuip" style="margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#fff8e6;border:2px dashed #e0c58a;color:#5a3417;font-size:22px;font-weight:800;line-height:1.4;opacity:0;transition:opacity .5s"></div>
+      <div style="font-size:12px;color:#a08a60;margin-bottom:4px">— 顏巴的評語（可以截圖分享）</div>
+      <div id="scRank" style="min-height:1.5em;color:#16534b;font-weight:700;margin:6px 0"></div>
+      <div style="display:flex;gap:8px;margin:8px 0"><input id="scName" maxlength="12" value="${scEsc(name)}" placeholder="你的名字" style="flex:1;min-width:0;font:inherit;padding:10px;border-radius:8px;border:1px solid #0003;background:#fffbe8;color:#2b2620;-webkit-text-fill-color:#2b2620"><button id="scSend" style="font:inherit;font-weight:700;border:0;border-radius:8px;padding:0 14px;background:#2FD6C0;color:#0f3a35">登記</button></div>
+      <div id="scBtns" style="display:flex;gap:8px;justify-content:center;margin-top:6px"><button id="scAgain" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 18px;background:#211c17;color:#f3ecdc">再來一局</button><button id="scBye" style="font:inherit;border:0;border-radius:10px;padding:10px 18px;background:#0002">離開</button></div>
+      <div style="font-size:12px;color:#6a5a40;margin-top:10px">記得洗手 🧼</div>`);
+    const ni = $("scName"); ["keydown", "keyup"].forEach((t) => ni.addEventListener(t, (e) => e.stopPropagation()));
+    $("scSend").onclick = (e) => { e.stopPropagation(); scSend(); };
+    $("scAgain").onclick = (e) => { e.stopPropagation(); scSend(); scIntro(); };
+    $("scBye").onclick = (e) => { e.stopPropagation(); scClose(); };
+    scShowQuip();   // 22:52 博源：結束畫面一出來就有評語（不用等登記），字大一點好截圖
+  }
+  // 22:38 博源：登記完給一句無厘頭的評價（依秒數分級，每級隨機一句）
+  const SC_QUIP = [   // 22:39 博源：每級十句、不要重複（同一級十句輪完才會再出現，記在這台手機）
+    [20, ["哇，你知道你很會鏟屎嗎？", "顏巴決定把你寫進遺囑。", "這手速，貓砂業界都在找你。", "你的鏟子剛剛突破音速。", "建議你履歷寫上「專業鏟屎」。",
+      "奧運如果有鏟屎項目，金牌是你的。", "顏巴宣布：從今天起你是首席鏟屎官。", "你鏟得比顏巴拉得還快。", "這速度，屎都還沒反應過來就被鏟走了。", "請問你是不是偷偷練過？"]],
+    [30, ["鏟得乾淨俐落，顏巴點頭了（應該）。", "你跟貓砂之間，有一種默契。", "隔壁的貓都想搬過來住。", "這不是鏟屎，這是藝術。", "店長說可以考慮幫你加薪（他沒說）。",
+      "顏巴對你眨了眨眼，這是最高讚美。", "你的鏟子會記得今天。", "手法穩健，屎屎安息。", "這盆貓砂乾淨到可以當沙灘。", "你已經解鎖「鏟屎官・進階」稱號。"]],
+    [45, ["穩穩的，像一位資深鏟屎官。", "顏巴看了你一眼，決定今天不咬你。", "還行，至少你沒有把屎鏟回去。", "你的鏟子跟你一樣，很有耐心。", "平凡的一天，平凡的一盆屎，不平凡的你。",
+      "不快不慢，剛剛好，跟貓的心情一樣難捉摸。", "顏巴打了一個哈欠，算是滿意。", "你鏟屎的樣子，有一種上班的味道。", "合格！但顏巴不會說出來。", "這一盆，你盡力了，屎也盡力了。"]],
+    [70, ["慢慢來，屎不會跑掉。", "顏巴已經睡了一覺又醒來了。", "你是不是邊鏟邊在想晚餐吃什麼？", "這速度，屎都快變化石了。", "沒關係，重點是你有洗手（有嗎？）",
+      "你跟每一坨都有好好道別。", "顏巴在旁邊默默數著秒。", "鏟屎是一種修行，你修得很認真。", "你鏟得很仔細，連砂都被你感動了。", "下次試試看先埋再鏟，會快很多喔。"]],
+    [1e9, ["顏巴等到開始懷疑貓生。", "你在跟每一坨屎培養感情嗎？", "這盆貓砂已經可以申請古蹟了。", "鏟完了！顏巴已經長大了一歲。", "下次可以考慮雙手一起鏟。",
+      "外面的馬鈴薯人都來問你還好嗎。", "顏巴已經自己去找別的貓砂盆了。", "這局可以拍成紀錄片了。", "你鏟屎的時間，夠顏巴再拉一次。", "恭喜完成！屎們都很感謝你的溫柔。"]],
+  ];
+  const scQuip = (sec) => {
+    const qi = SC_QUIP.findIndex((q) => sec < q[0]), L = SC_QUIP[qi][1];
+    let used = []; try { used = JSON.parse(localStorage.getItem("scQuip" + qi) || "[]"); } catch (_) {}
+    if (used.length >= L.length) used = [];
+    const left = L.map((_, i) => i).filter((i) => !used.includes(i)), k = left[Math.random() * left.length | 0];
+    used.push(k); try { localStorage.setItem("scQuip" + qi, JSON.stringify(used)); } catch (_) {}
+    return L[k];
+  };
+  function scShowQuip() { const q = $("scQuip"); if (q && SC.done && !q.textContent) { q.textContent = "「" + scQuip(SC.done.tot) + "」"; q.style.opacity = 1; } }
+  function scDoneUI(msg) {   // 22:52 博源：按完登記要有反饋 → 按鈕變「已登記榜單」，下面變成「看榜單」「離開」
+    const b = $("scSend"), ni = $("scName"), bt = $("scBtns"); if (!b || !bt) return;
+    b.textContent = msg || "✓ 已登記榜單"; b.disabled = true; b.style.background = "#d9eee9"; b.style.color = "#16534b"; b.style.cursor = "default";
+    if (ni) { ni.readOnly = true; ni.style.opacity = 0.7; }
+    bt.innerHTML = `<button id="scSee" style="font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 18px;background:#2FD6C0;color:#0f3a35">看榜單</button><button id="scAgain2" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:#211c17;color:#f3ecdc">再來一局</button><button id="scBye2" style="font:inherit;border:0;border-radius:10px;padding:10px 18px;background:#0002">離開</button>`;
+    $("scSee").onclick = (e) => { e.stopPropagation(); scClose(); drawScoopBoard(); if (VIEWS.scoopboard) openView("scoopboard"); };
+    $("scAgain2").onclick = (e) => { e.stopPropagation(); scIntro(); };
+    $("scBye2").onclick = (e) => { e.stopPropagation(); scClose(); };
+  }
+  function scJump(D) {   // 22:44 博源：按完登記，讓評語停一下，再直接跳到御用鏟屎官排行
+    if (!SC.jump) return; SC.jump = false;
+    setTimeout(() => { if (SC.mode !== "end" || SC.done !== D) return; scClose(); drawScoopBoard(); if (VIEWS.scoopboard) openView("scoopboard"); }, 2200);
+  }
+  async function scSend() {
+    if (!SC.done) return;
+    if (SC.sent === "ok" || SC.sent === "busy") return;   // 22:36 博源：按登記沒反應 → 已登記就閃一下；失敗可以再按
+    const D = SC.done; SC.sent = "busy";
+    let name = ($("scName") && $("scName").value || "").trim(); if (name) { try { localStorage.setItem(LB_NAME, name); } catch (_) {} } else name = "無名鏟屎官";
+    const rk = $("scRank"); if (rk) rk.textContent = "登記中……"; { const b = $("scSend"); if (b) { b.textContent = "登記中…"; b.disabled = true; } }
+    try { await SC.tokenP; } catch (_) {}
+    if (!SC.token) { SC.sent = "ok"; if (rk) rk.textContent = "這局開始時沒連上排行榜，成績只記在這台手機"; if (SC.done === D) scDoneUI("✓ 已存在這台手機"); return; }   // 號碼牌要在開局時領，玩完才補領會對不上時間
+    try {
+      const j = await netPost("scoop", { token: SC.token, ms: D.ms, pen: SC.pen, board: SC.board, flip: SC.flip, buries: SC.buries, scoops: SC.scoops, name, pid: scPid() });
+      if (j.list) { LIT.top = j.list; drawScoopBoard(); }
+      SC.sent = "ok"; if (SC.done === D) scDoneUI();
+      if (rk && SC.done === D) rk.textContent = (j.improved === false ? "沒有比你這個月最好的快，" : "") + "本月第 " + j.rank + " 名" + (j.renamed ? "（名字換成 " + j.name + "）" : "");
+    } catch (err) {
+      SC.sent = /已經登記過/.test(err.message || "") ? "ok" : false;
+      if (rk && SC.done === D) rk.textContent = String(err.message || "現在登記不了") + (SC.sent ? "" : "（可以再按一次登記）");
+      if (SC.done === D) { if (SC.sent) scDoneUI(); else { const b = $("scSend"); if (b) { b.textContent = "再登記一次"; b.disabled = false; } } }
+    }
+  }
+  function scDraw() {
+    const g = SC.g, S = SC.S, cv = SC.cv, d = SC.dpr, now = scNow();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#211c17"; g.fillRect(0, 0, cv.width, cv.height);
+    g.setTransform(S, 0, 0, S, SC.ox, SC.oy);
+    const T = (t, x, y, px, c) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = `bold ${Math.max(9, px * S) | 0}px GameSans, sans-serif`; g.textAlign = "center"; g.fillStyle = c; g.fillText(t, SC.ox + x * S, SC.oy + y * S); g.restore(); };
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); };
+    // 垃圾袋（盆子正下方外側）
+    const b = SC.bagP, near = SC.held && Math.hypot(SC.held.x - b[0], SC.held.y - b[1]) < SC_CFG.bagR * 1.6;
+    g.save(); g.translate(b[0], b[1]); if (SC.flip & 2) g.scale(1, -1);
+    g.fillStyle = "#3b3f44"; g.beginPath(); g.moveTo(-0.13, -0.05); g.quadraticCurveTo(-0.15, 0.12, 0, 0.12); g.quadraticCurveTo(0.15, 0.12, 0.13, -0.05); g.fill();
+    g.fillStyle = near ? "#2FD6C0" : "#15181b"; g.beginPath(); g.ellipse(0, -0.04, 0.12, 0.03, 0, 0, 7); g.fill(); g.restore();
+    T("垃圾袋", b[0], b[1] + (SC.flip & 2 ? -0.06 : 0.07), 0.032, "#c9c1b2");
+    // 盆子
+    g.fillStyle = "#0006"; rr(-0.035, -0.025, 1.09, 0.83, 0.07); g.fill();
+    g.fillStyle = "#e7d8b6"; rr(-0.05, -0.05, 1.1, 0.85, 0.07); g.fill();
+    g.fillStyle = "#cdbb93"; rr(-0.018, -0.018, 1.036, 0.786, 0.045); g.fill();
+    g.drawImage(SC.sandC, 0, 0, 1, 0.75);
+    const ish = g.createLinearGradient(0, 0, 0, 0.06); ish.addColorStop(0, "#0005"); ish.addColorStop(1, "#0000"); g.fillStyle = ish; g.fillRect(0, 0, 1, 0.06);
+    const ish2 = g.createLinearGradient(0, 0, 0.05, 0); ish2.addColorStop(0, "#0003"); ish2.addColorStop(1, "#0000"); g.fillStyle = ish2; g.fillRect(0, 0, 0.05, 0.75);
+    // 便便、結塊
+    for (const it of SC.items) {
+      if (it.st === "gone" || it.st === "held") continue;
+      if (it.st === "fresh") scPoop(g, it);
+      else if (it.st === "curing") {
+        const k = Math.min(1, (now - it.cure) / 1000 / SC_CFG.cure);
+        g.fillStyle = "#cbbfa6"; g.beginPath(); g.ellipse(it.x, it.y, 0.05, 0.04, it.rot, 0, 7); g.fill();
+        g.strokeStyle = "#2FD6C0"; g.lineWidth = 0.006; g.beginPath(); g.arc(it.x, it.y, 0.06, -Math.PI / 2, -Math.PI / 2 + k * 6.283); g.stroke();
+        if (k >= 1) it.st = "clump";
+      } else scClump(g, it, 1);
+      if (it.st === "fresh" && it.n > 0) { g.fillStyle = `rgba(214,204,183,${0.3 * it.n})`; g.beginPath(); g.ellipse(it.x, it.y, 0.05, 0.04, it.rot, 0, 7); g.fill(); }
+    }
+    // 漏下去的砂
+    g.fillStyle = "#e7dcc6"; SC.parts = SC.parts.filter((p) => (p.a -= 0.03) > 0); SC.parts.forEach((p) => { p.y += p.vy * 0.016; g.globalAlpha = p.a; g.fillRect(p.x, p.y, 0.006, 0.006); }); g.globalAlpha = 1;
+    // 鏟子（跟著手指）
+    if (SC.ptr !== null && SC.cur && SC.mode === "play") {
+      const [x, y] = SC.cur;
+      g.save(); g.translate(x, y); g.rotate(-0.35);
+      g.fillStyle = "#e9748a"; g.fillRect(0.03, 0.035, 0.022, 0.13); rr(-0.06, -0.05, 0.12, 0.1, 0.02); g.fill();
+      g.fillStyle = "#b54d61"; for (let k = 0; k < 5; k++) g.fillRect(-0.045 + k * 0.021, -0.035, 0.008, 0.07);
+      g.restore();
+    }
+    if (SC.held) scClump(g, SC.held, 1.05);
+    // 浮動文字
+    SC.fl = SC.fl.filter((f) => (f.a -= 0.016) > 0); SC.fl.forEach((f) => { g.globalAlpha = Math.min(1, f.a); const yy = f.y - (1.2 - f.a) * 0.06; T(f.t, f.x + 0.003, yy + 0.003, 0.042, "#000a"); T(f.t, f.x, yy, 0.042, f.c); }); g.globalAlpha = 1;
+    if (SC.mode === "count") { const k = 3 - Math.floor((now - SC.cd) / 1000); g.fillStyle = "#000a"; g.fillRect(-0.06, -0.06, 1.12, 0.87); T(String(Math.max(1, k)), 0.5, 0.45, 0.22, "#2FD6C0"); }
+  }
+  function scPoop(g, it) {   // 卡通便便（圓潤的咖啡色條狀，小朋友會看到，不寫實）
+    g.save(); g.translate(it.x, it.y); g.rotate(it.rot);
+    g.fillStyle = "#0003"; g.beginPath(); g.ellipse(0.004, 0.008, 0.05, 0.024, 0, 0, 7); g.fill();
+    g.fillStyle = "#7a4a26"; g.strokeStyle = "#4e2e15"; g.lineWidth = 0.004;
+    g.beginPath(); g.ellipse(0, 0, 0.046, 0.02, 0, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0.028, -0.012, 0.018, 0.014, 0.5, 0, 7); g.fill(); g.stroke();
+    g.strokeStyle = "#5e3719"; g.beginPath(); g.moveTo(-0.018, -0.017); g.lineTo(-0.012, 0.017); g.moveTo(0.006, -0.019); g.lineTo(0.01, 0.018); g.stroke();
+    g.fillStyle = "#a8703f"; g.beginPath(); g.ellipse(-0.02, -0.007, 0.012, 0.004, 0, 0, 7); g.fill();
+    g.restore();
+  }
+  function scClump(g, it, s) {   // 灰色不規則結塊，表面黏著砂粒
+    g.save(); g.translate(it.x, it.y); g.scale(s, s);
+    g.fillStyle = "#0003"; g.beginPath(); g.ellipse(0.004, 0.008, 0.04, 0.03, 0, 0, 7); g.fill();
+    g.fillStyle = "#8f8a80"; g.beginPath();
+    for (let k = 0; k <= 9; k++) { const a = k / 9 * 6.283, r = 0.033 * (0.82 + scHash(it.i, k % 9) * 0.32); k ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.85) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r * 0.85); }
+    g.fill(); g.fillStyle = "#b9b2a5"; for (let k = 0; k < 9; k++) g.fillRect((scHash(it.i, k + 20) - 0.5) * 0.045, (scHash(it.i, k + 40) - 0.5) * 0.035, 0.005, 0.005);
+    g.fillStyle = "#ffffff22"; g.beginPath(); g.ellipse(-0.01, -0.01, 0.014, 0.008, 0, 0, 7); g.fill();
+    g.restore();
+  }
+  function scLoop() {
+    if (!SC.mode) return;
+    const now = scNow();
+    if (SC.mode === "count" && now - SC.cd >= 3000) { SC.mode = "play"; SC.t0 = scNow(); }
+    if (SC.mode === "play") $("scTime").textContent = ((now - SC.t0) / 1000 + SC.pen).toFixed(2);
+    else if (SC.mode !== "end") $("scTime").textContent = "0.00";
+    $("scLeft").textContent = SC.items.filter((q) => q.st !== "gone").length;
+    scDraw();
+    SC.raf = requestAnimationFrame(scLoop);
+  }
+  function scOpen() {
+    if (!SC.el) scBuildUI();
+    SC.el.style.display = "block"; viewing = "scoop";
+    scIntro(); cancelAnimationFrame(SC.raf); SC.raf = requestAnimationFrame(scLoop);
+    stat("scoop", "open");
+  }
+  function scList() {
+    if (!SC.el) scBuildUI();
+    SC.el.style.display = "block"; viewing = "scoop"; SC.mode = "list"; scReset();
+    const paint = () => { scCard(`<b style="font-size:20px">御用鏟屎官排行（本月）</b><div style="text-align:left;margin:10px 0">${LIT.top.length ? LIT.top.slice(0, 20).map((r, i) => `<div style="display:flex;gap:8px;padding:5px 2px;border-bottom:1px solid #0001"><b style="width:2em">${i + 1}</b><span style="flex:1">${scEsc(r.name)}</span><span>${scFmt(r.ms / 1000)}</span></div>`).join("") : "還沒有人上榜，點貓砂盆幫顏巴收拾。"}</div>${LIT.best ? `<div style="font-size:13px">你最快 ${scFmt(LIT.best / 1000)}</div>` : ""}<button id="scBye" style="margin-top:8px;font:inherit;border:0;border-radius:10px;padding:10px 24px;background:#211c17;color:#f3ecdc">關閉</button>`); $("scBye").onclick = (e) => { e.stopPropagation(); scClose(); }; };
+    paint(); cancelAnimationFrame(SC.raf); SC.raf = requestAnimationFrame(scLoop);
+    if (Date.now() - LIT.topT > 30e3) loadScoopTop().then(() => { if (SC.mode === "list") paint(); });
+  }
+  function scClose(fromView) {
+    if (!SC.el || SC.el.style.display === "none") return;
+    if (SC.mode === "end") scSend();
+    SC.el.style.display = "none"; SC.mode = ""; SC.ptr = null; SC.held = null; cancelAnimationFrame(SC.raf);
+    if (SC.sandC) { SC.sandC.width = SC.sandC.height = 1; }
+    if (!fromView) viewing = false;
+    if (LIT.reward) { LIT.reward = false; setTimeout(scReward, 400); }
+  }
+  // ---------- 獎勵：顏巴叼一支真魷味的魷魚過來 ----------
+  function scSquid() {
+    if (LIT3.sq) return LIT3.sq;
+    const G = new THREE.Group(), src = window.__tankSquid;
+    if (src && src.length) src.forEach((p) => G.add(new THREE.Mesh(p.geo, p.mat)));
+    else { const m = std(0xd9806a, 0.5); const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.16, 4, 8), m); b.rotation.z = Math.PI / 2; G.add(b); }
+    const bb = new THREE.Box3().setFromObject(G), sz = new THREE.Vector3(), c = new THREE.Vector3(); bb.getSize(sz); bb.getCenter(c);
+    const k = 0.30 / Math.max(sz.x, sz.y, sz.z, 1e-3); G.children.forEach((o) => { o.position.sub(c); });
+    const W = new THREE.Group(); W.add(G); G.scale.setScalar(k); W.userData.k = 1; W.visible = false; scene.add(W);
+    act(W, "squidgift", "顏巴的禮物"); W.traverse((c) => { if (c.isMesh) ACTMESH.push(c); });
+    LIT3.sq = W; return W;
+  }
+  function scReward() {
+    const big = LIT.rewardBig, sq = scSquid(); sq.scale.setScalar(big ? 1.3 : 1); sq.visible = true;
+    const msg = big ? "新紀錄！顏巴特地挑了最大支的，放在床邊給你。" : "顏巴叼了一支真魷味的魷魚，放在床邊給你。真魷你的！";
+    const tx = SQ_BED[0], ty = SQ_BED[1] - 0.18;   // 12/26 博源：魷魚叼回來放在床附近
+    if (NEKO.obj && !NEKO.surf && NEKO.state !== "jump" && catPath(NEKO.x, NEKO.y, tx, ty)) {
+      NEKO.state = "walk"; NEKO.tgt = [tx, ty]; NEKO.bring = { t: 0, msg }; NEKO.toDesk = false; NEKO.toEat = false; NEKO.greet = false; NEKO.toLit = false;
+      catMeow(0.35); toast("顏巴嘴裡叼著東西，朝你走過來……");
+    } else { scDrop(SQ_BED[0], SQ_BED[1], 0); toast(msg); NEKO.petT = 4; }
+  }
+  const SQ_BED = [1.65, 39.12];   // 床前面的地板（床 x 1.12～2.8、y 39.38～39.8）
+  function scDrop(x, y, r) { const sq = scSquid(); sq.position.copy(V(x, y, 0.025)); sq.rotation.set(0, r, 0); sq.visible = true; sfx.noise(0.12, 500, 1500, 0.15); }
+  const _sqv = new THREE.Vector3();
+  function scTick(dt) {
+    if (!SCOOP_ON) return;
+    if (LIT3.ring && LIT3.ring.visible) LIT3.ring.material.opacity = 0.45 + 0.3 * Math.sin(performance.now() / 600);
+    scFollowTick(dt);
+    const B = NEKO.bring; if (!B) return;
+    B.t += dt;
+    const sq = scSquid();
+    if (NEKO.head) { NEKO.head.getWorldPosition(_sqv); } else _sqv.copy(V(NEKO.x, NEKO.y, 0.2));
+    const fx = Math.sin(NEKO.rot), fz = Math.cos(NEKO.rot);
+    sq.position.set(_sqv.x + fx * 0.07, _sqv.y - 0.04, _sqv.z + fz * 0.07); sq.rotation.set(0, NEKO.rot, 0);
+    if (NEKO.state !== "walk" || B.t > 12) scArrive();
+  }
+  function scArrive() {
+    const B = NEKO.bring; if (!B) return; NEKO.bring = null;
+    scDrop(SQ_BED[0], SQ_BED[1], 0);
+    if (NEKO.state === "walk") NEKO.state = "idle";
+    catPose([["Cat_Happy_Tail", 4]]); NEKO.petT = 4; catMeow(0.35); toast(B.msg); stat("scoop", "squid");
+  }
+  // 12/26 會議：第一次去休息室拿貓砂，那一趟保證馬鈴薯人不出現（不明講），暗示是顏巴陪你走。
+  // 顏巴沿著「玩家自己剛走過的路」跟在後面，不另外算路線（不吃效能），也不會穿過貨架；玩家停下來牠就坐著等。
+  const scCalm = () => SCOOP_ON && LIT.uses <= 0 && !LIT.tripDone;
+  const inGuard = (x, y) => x > 0.42 && x < 4.62 && y > 34.38 && y < 39.52;
+  const TRAIL = [];
+  // 12/26 博源：進行貓砂任務時要讓玩家知道跟主線分開 → 最上方一條湖水綠細橫條＋小標（只講要做什麼，不講「這趟安全」）
+  let scQuestEl = null, scQuestK = "";
+  function scQuestTick() {
+    const k = !started || viewing ? "" : LIT.carry ? "carry" : LIT.uses <= 0 ? "get" : "";
+    if (k === scQuestK) return; scQuestK = k;
+    if (!scQuestEl) {
+      scQuestEl = document.createElement("div");
+      scQuestEl.style.cssText = "position:fixed;left:0;right:0;top:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .4s";   // 會議：整圈外框會擋視野 → 只在最上方放一條細橫條
+      scQuestEl.innerHTML = '<div style="height:3px;background:#2FD6C0;margin-top:env(safe-area-inset-top)"></div><div style="width:max-content;margin:0 auto;background:#0f3a35d9;color:#bff5ec;border-radius:0 0 10px 10px;padding:3px 12px;font:700 12px GameSans,sans-serif;white-space:nowrap">🐾 顏巴的貓砂任務　<span></span></div>';
+      document.body.appendChild(scQuestEl);
+    }
+    scQuestEl.style.opacity = k ? 1 : 0;
+    if (k) scQuestEl.querySelector("span").textContent = k === "carry" ? "帶貓砂回警衛室，倒進盆裡" : "去員工休息室拿一包貓砂";
+  }
+  function scFollowTick(dt) {
+    scQuestTick();
+    const calm = scCalm();
+    if (calm) {
+      LIT.inTrip = true;
+      const L = TRAIL[TRAIL.length - 1];
+      if (!L || Math.hypot(L[0] - pos.x, L[1] - pos.z) > 0.15) { TRAIL.push([pos.x, pos.z]); LIT.moveT = performance.now(); if (TRAIL.length > 600) { TRAIL.splice(0, 100); if (NEKO.follow) NEKO.follow.i = Math.max(0, NEKO.follow.i - 100); } }
+    }
+    const F = NEKO.follow, out = !inGuard(pos.x, pos.z);
+    if (!F) {
+      if (calm && out && NEKO.obj && !NEKO.surf && !NEKO.bring && NEKO.state !== "jump" && TRAIL.length > 2) {
+        let bi = 0, bd = 1e9; TRAIL.forEach((t, i) => { const d = Math.hypot(t[0] - NEKO.x, t[1] - NEKO.y); if (d < bd) { bd = d; bi = i; } });
+        NEKO.follow = { i: bi }; NEKO.state = "follow"; NEKO.toLit = NEKO.toDesk = NEKO.greet = false;
+      }
+      return;
+    }
+    const catIn = inGuard(NEKO.x, NEKO.y);
+    if ((!calm && catIn) || (!out && catIn && Math.hypot(pos.x - NEKO.x, pos.z - NEKO.y) < 2.5)) { NEKO.follow = null; NEKO.state = "idle"; NEKO.t = 2; if (!calm) TRAIL.length = 0; return; }
+    if (NEKO.state === "pose") return;
+    NEKO.state = "follow";
+    // 會議：玩家停下來，顏巴小跑到玩家旁邊坐著（一定看得到）；玩家再走，牠回到腳印上繼續跟
+    if (performance.now() - (LIT.moveT || 0) > 800 && Math.hypot(pos.x - NEKO.x, pos.z - NEKO.y) < 3) {
+      if (!F.side) {
+        const fx = -Math.sin(yaw), fy = -Math.cos(yaw), rx = -fy, ry = fx;
+        for (const k of [1, -1]) { const tx = pos.x + rx * 0.5 * k + fx * 0.25, ty = pos.z + ry * 0.5 * k + fy * 0.25; if (!circleHit(tx, ty, 0.18)) { F.side = [tx, ty]; break; } }
+        if (!F.side) F.side = [NEKO.x, NEKO.y];
+      }
+      const dx = F.side[0] - NEKO.x, dy = F.side[1] - NEKO.y, l = Math.hypot(dx, dy), st = Math.min(l, 2.6 * dt);
+      if (l > 0.04) { NEKO.x += dx / l * st; NEKO.y += dy / l * st; catTurn(catFace(dx, dy), 8, dt); catPlay("Cat_Walk_Patrol", 0.2); }
+      else { catTurn(catFace(pos.x - NEKO.x, pos.z - NEKO.y), 4, dt); catPlay("Cat_Sit_Stare", 0.3); }
+      NEKO.z = 0; catPlace(); return;
+    }
+    if (F.side) { F.side = null; let bi = F.i, bd = 1e9; for (let i = F.i; i < TRAIL.length; i++) { const d = Math.hypot(TRAIL[i][0] - NEKO.x, TRAIL[i][1] - NEKO.y); if (d < bd) { bd = d; bi = i; } } F.i = bi; }
+    // 會議：玩家繞圈、來回走時，碰到繞回來的腳印就直接抄近路，不跟著繞
+    for (let j = TRAIL.length - 1; j > F.i + 3; j--) if (Math.hypot(TRAIL[j][0] - NEKO.x, TRAIL[j][1] - NEKO.y) < 0.3) { F.i = j; break; }
+    let moved = 0; const sp = 3.4 * dt;
+    while (F.i < TRAIL.length - 1 && moved < sp) {
+      if ((TRAIL.length - 1 - F.i) * 0.15 < 1.0) break;   // 跟在後面約 1 公尺
+      const t = TRAIL[F.i], dx = t[0] - NEKO.x, dy = t[1] - NEKO.y, l = Math.hypot(dx, dy);
+      if (l < 0.02) { F.i++; continue; }
+      const st = Math.min(l, sp - moved); NEKO.x += dx / l * st; NEKO.y += dy / l * st; moved += st;
+      catTurn(catFace(dx, dy), 8, dt);
+    }
+    NEKO.z = 0;
+    catPlay(moved > 0.2 * dt ? "Cat_Walk_Patrol" : "Cat_Sit_Stare", 0.3);
+    catPlace();
+  }
+  // 顏巴用貓砂盆：每 2 到 4 分鐘一次，走到盆子前面跳進去、坐一下、跳出來就走掉（不埋）
+  NEKO.litT = 60 + Math.random() * 60;
+  function scLitterTick(dt) {
+    if (!SCOOP_ON || !NEKO.obj) return;
+    NEKO.litT -= dt;
+    if (NEKO.litT > 0 || NEKO.bring || NEKO.surf || LIT.poop >= 3 || !(NEKO.state === "idle" || NEKO.state === "sit")) return;
+    NEKO.litT = 120 + Math.random() * 120;
+    if (!catPath(NEKO.x, NEKO.y, 0.98, 37.25)) return;
+    NEKO.state = "walk"; NEKO.tgt = [0.98, 37.25]; NEKO.toLit = true;
+  }
+  function scLitterIn() {   // 走到盆子前面了：沿著盆子跳進去
+    NEKO.state = "jump"; NEKO.jump = { t: 0, a: [NEKO.x, NEKO.y], b: [0.33, 37.25], z0: 0, z1: 0.1, surf: "litter" };
+  }
+  function scLitterSit() { catPose([["Cat_Sit_Stare", 3.5]]); }
+  function scLitterOut() {   // 上完了：直接跳出來走掉，不埋
+    LIT.poop = Math.min(3, LIT.poop + 1); litShowPoop(); sfx.noise(0.25, 1200, 4000, 0.08);
+    NEKO.state = "jump"; NEKO.jump = { t: 0, a: [NEKO.x, NEKO.y], b: [0.98, 37.25], z0: NEKO.z, z1: 0, surf: null };
+    if (started && Math.hypot(pos.x - 0.3, pos.z - 37.25) < 3.2) toast("顏巴上完了。牠看了你一眼，沒有要埋的意思。");
+  }
+  function scUse() {   // 點貓砂盆
+    if (LIT.carry) { LIT.carry = false; LIT.uses = LIT_FULL; LIT.bagFirst = false; LIT.tripDone = LIT.tripDone || LIT.inTrip; LIT.inTrip = false; litBagShow(); sfx.noise(0.6, 800, 3000, 0.12, 1); toast("倒好新的貓砂了（可以玩 " + LIT_FULL + " 次）。"); setTimeout(scOpen, 700); return; }
+    if (LIT.uses <= 0) { toast("貓砂用完了。\n員工休息室的桌上有一包華元牌貓砂。"); return; }
+    scOpen();
+  }
+  function scBag() {
+    if (LIT.carry) return; LIT.carry = true; LIT.bagFirst = false; litBagShow(); sfx.noise(0.2, 400, 1600, 0.15); toast("拿到貓砂，回警衛室倒進盆裡。"); stat("scoop", "bag");
+  }
+  window.SCOOP = { calm: scCalm, open: scUse, list: scList, bag: scBag, close: scClose, tick: scTick, litTick: scLitterTick, litIn: scLitterIn, litSit: scLitterSit, litOut: scLitterOut, arrive: scArrive, on: () => viewing === "scoop" };
   applyItem();
   const FPSM = { t: 0, n: 0, good: 0 };
   // 2026-12-23 手機只開最近的燈：店裡約 14 顆點光源，手機每個像素都要每顆算一次。只留「最可能照到你」的 6 顆，
@@ -9123,7 +9796,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const add = want.find((l) => !l.visible), drop = [...sc].reverse().map((x) => x[0]).find((l) => l.visible && !want.includes(l));
     if (add && drop && drop !== LITE.fadeIn) { LITE.out = drop; LITE.in = add; drop.userData.liteBase = drop.intensity; drop.userData.liteMul = 1; add.userData.liteBase = add.intensity; }   // 記下當下真正的亮度（停電之類的異常改過也不會記錯）
   }
+  // 12/26 博源：遊戲角落放一個小小的幀數（不影響遊戲）。會議：正式版預設關掉，網址加 ?fps（或 ?perf）才顯示，給測試的人截圖回報
+  const FPS_SHOW = /[?&](fps|perf)/.test(location.search), FPSC = { n: 0 };
+  if (FPS_SHOW) setInterval(() => { const e = $("fpsN"); if (e) e.textContent = document.hidden ? "" : FPSC.n + " FPS"; FPSC.n = 0; }, 1000);
   renderer.setAnimationLoop(() => {
+    FPSC.n++;
     if (PERF) { PERF.f++; renderer.info.reset(); }
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1e3);
     last = now;
@@ -9307,9 +9984,10 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       hint.style.opacity = 0;
       showTag(null);
     }
+    tvTick(dt);
     if (radioGain) {
       const d = camera.position.distanceTo(radioPos);
-      radioGain.gain.setTargetAtTime(radioOn && inSafe(pos.x, pos.z) ? 0.5 * ((RADIO[Math.max(0, radioIdx)] || {}).v || 1) / (1 + (d / 1.8) ** 2) : 0, AC.currentTime, 0.25);   // 20:43 新歌聽起來比較大聲 → 這兩台再乘 0.55   // 20:39 Matt：收音機小聲一點（0.85 → 0.5）
+      radioGain.gain.setTargetAtTime(radioOn && inSafe(pos.x, pos.z) ? 0.5 * ((RADIO[Math.max(0, radioIdx)] || {}).v || 1)  / (1 + (d / 1.8) ** 2) : 0, AC.currentTime, 0.25);   // 20:43 新歌聽起來比較大聲 → 這兩台再乘 0.55   // 20:39 Matt：收音機小聲一點（0.85 → 0.5）
     }
     CCTV.forEach((m, i) => {
       m.color.setScalar(0.85 + Math.random() * 0.08 + (Math.random() < 4e-3 ? -0.5 : 0));
@@ -9326,10 +10004,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         if (!(ANOM && ANOM.clock)) drawClock(hh, mm, ss);
       }
     }
-    renderer.clear();
-    renderer.render(scene, camera);
-    renderer.clearDepth();
-    renderer.render(handScene, handCam);
+    if (viewing !== "scoop") {   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
+      renderer.clear();
+      renderer.render(scene, camera);
+      renderer.clearDepth();
+      renderer.render(handScene, handCam);
+    }
   });
 }
 </script>
