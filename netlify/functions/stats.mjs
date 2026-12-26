@@ -35,6 +35,9 @@ export default async (req, context) => {
     firstActS: b.firstActS == null ? -1 : Math.max(-1, Math.min(36000, Math.round(Number(b.firstActS) || -1))), novel: NUM(b.novel, 100),
     cat: { pet: NUM(b.cat?.pet, 999), feed: NUM(b.cat?.feed, 99), hiss: NUM(b.cat?.hiss, 99) },
     btn: MAP(b.btn, 10, 9999), runS: NUM(b.runS, 36000), fps: NUM(b.fps, 240), fpsLow: NUM(b.fpsLow, 240),
+    // 12/27 03:30 博源：貓砂小遊戲、名冊分頁、收音機換台、載入畫面
+    sc: MAP(b.sc, 20, 999), scBest: NUM(b.scBest, 600000), scQ: b.scQ == null ? -1 : Math.max(-1, Math.min(9, Math.round(Number(b.scQ)))),
+    rtab: MAP(b.rtab, 8, 999), radio: MAP(b.radio, 20, 999), menuMusic: b.menuMusic ? 1 : 0, gossip: NUM(b.gossip, 999),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }
   return new Response(null, { status: 204 });
