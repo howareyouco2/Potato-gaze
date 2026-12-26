@@ -6447,7 +6447,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   {
     const mat = box(1, 2.9, 39.28, 39.88, 0.31, 0.37, M.cot, { solid: true });
     mat.geometry.dispose(); mat.geometry = new RoundedBoxGeometry(1.9, 0.06, 0.6, 2, 0.022);
-    act(mat, "cot", "行軍床");
+    // act(mat, "cot", "行軍床");   // 12/27 00:30 博源：床的互動拿掉（床邊的魷魚禮物、名冊會一直點到床）
     const bar = (len, r, mt) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 10), mt); m.castShadow = m.receiveShadow = true; root.add(m); return m; };
     [39.265, 39.895].forEach((y) => { const b = bar(1.94, 0.016, M.cotFrame); b.position.copy(V(1.95, y, 0.33)); b.rotation.z = Math.PI / 2; });   // 兩側管子
     [0.985, 2.915].forEach((x) => { const b = bar(0.63, 0.014, M.cotFrame); b.position.copy(V(x, 39.58, 0.33)); b.rotation.x = Math.PI / 2; });   // 床頭床尾橫管
