@@ -49,7 +49,7 @@ const heavy = (cs, land, rnd) => { const v = cs.map((c) => (land ? land[c.id] : 
 // 隨機對手：先隨機抽一個敵對陣營，再從裡面抽一包，三國才不會被「其他」的數量淹沒
 export function randomFoe(me, ids, rnd = Math.random, land = null) {
   const mine = campOf(me), cs = CAMPS.filter((c) => c.id !== mine), c = heavy(cs, land, rnd), pool = ids.filter((i) => campOf(i) === c.id);
-  const bag = pool.flatMap((i) => Array([0, 1, 2, 3][levelOf(i)]).fill(i));   // 12/27 14:51 博源：隨機對手要更強。越強越常出現
+  const bag = pool.flatMap((i) => Array([0, 4, 4, 1][levelOf(i)]).fill(i));   // 12/27 18:41 博源：少遇到強的（弱 4、普通 4、強 1）
   return bag[(rnd() * bag.length) | 0];
 }
 // 贏一場的貢獻分

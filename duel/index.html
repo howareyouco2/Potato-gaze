@@ -160,7 +160,7 @@ const heavy = (cs, land, rnd) => { const v = cs.map((c) => (land ? land[c.id] : 
 // 隨機對手：先隨機抽一個敵對陣營，再從裡面抽一包，三國才不會被「其他」的數量淹沒
 function randomFoe(me, ids, rnd = Math.random, land = null) {
   const mine = campOf(me), cs = CAMPS.filter((c) => c.id !== mine), c = heavy(cs, land, rnd), pool = ids.filter((i) => campOf(i) === c.id);
-  const bag = pool.flatMap((i) => Array([0, 1, 2, 3][levelOf(i)]).fill(i));   // 12/27 14:51 博源：隨機對手要更強。越強越常出現
+  const bag = pool.flatMap((i) => Array([0, 4, 4, 1][levelOf(i)]).fill(i));   // 12/27 18:41 博源：少遇到強的（弱 4、普通 4、強 1）
   return bag[(rnd() * bag.length) | 0];
 }
 // 贏一場的貢獻分
@@ -208,7 +208,8 @@ const C={w:62,h:76,dt:1/120,shelf:[17,55,383,557],home:[[200,412],[200,200]],
   st:{base:.12,full:.46,back:.3,min:.22,gain:.3},   // 力氣：每次出手扣多少（輕推少、拉滿多）、每秒回多少、沒力時最小力道、反擊成功回多少
     // 第 2 包的罐頭、最後一包變窄的貨架
   
-  lv:[0,{ai:[1.05,.88,.75],aim:.58,err:.11,cor:2,care:2,hunt:1.3},{ai:[.72,.6,.48],aim:.47,err:.06,cor:2,care:3,hunt:1.8},{ai:[.46,.37,.3],aim:.4,err:.03,cor:1,fake:1,care:3,hunt:2.4}]};
+  // 12/27 18:41 博源：電腦太強，三級都調弱。ai 出手間隔秒、aim 瞄準秒、err 瞄歪、cor 每幾次角擊、care 會不會看路、hunt 趁你弱的時候搶攻、pow 力道
+  lv:[0,{ai:[1.7,1.5,1.3],aim:.8,err:.24,cor:4,care:1,hunt:1,pow:.7},{ai:[1.25,1.1,.95],aim:.68,err:.15,cor:3,care:2,hunt:1.2,pow:.82},{ai:[.98,.84,.72],aim:.6,err:.1,cor:2,fake:1,care:3,hunt:1.3,pow:.88}]};
 // 選手：編號、品名、寬高比、代表色。圖在 img/編號.webp，選到才下載；選單用一張小圖 img/thumbs.webp
 const ROS=[["001","蚵仔煎",0.855,"#b9c833"],
   ["002","辣味蚵仔煎",0.859,"#f0a03c"],
@@ -279,7 +280,7 @@ const tryShot=(E,P,dir,p,wait)=>{const v=C.v0+C.v1*p,D=1/60,sh=G.stage>2?C.small
     if(P&&!hit&&Math.hypot(P.x-x,P.y-y)<C.h*.9){hit=n;break}
     if(x<sh[0]||x>sh[2]||y<sh[1]||y>sh[3])return{fall:1,can,hit,x,y}}
   return{fall:0,can,hit,x,y,edge:Math.min(x-sh[0],sh[2]-x,y-sh[1],sh[3]-y)}};
-const think=(E,P,d,wait)=>{const L=LV(),D=Math.hypot(P.x-E.x,P.y-E.y),base=Math.atan2(P.y-E.y,P.x-E.x);let p=power(E,Math.max(.35,Math.min(1,D/330)));
+const think=(E,P,d,wait)=>{const L=LV(),D=Math.hypot(P.x-E.x,P.y-E.y),base=Math.atan2(P.y-E.y,P.x-E.x);let p=power(E,Math.max(.35,Math.min(1,D/330))*(L.pow||1));
   const a=tryShot(E,P,base+d.e,p,wait);
   if(!a.can&&!a.fall){let f=0;if(G.ai.n%3<L.care)while((f=tryShot(E,null,base+d.e,p,wait).fall)&&p>.3)p-=.08;if(!f)return{dir:base+d.e,p,go:1}}   // 你要是躲開，他會不會衝過頭：越強越會收力
   let best=null,bs=-1e9;for(let i=0;i<16;i++)for(const q of[.12,.3,.5]){const dir=base+i*Math.PI/8,r=tryShot(E,P,dir,q,wait);if(r.can||r.fall||r.hit||r.edge<50)continue;   // 路被罐頭擋住：先挪到打得到你的位置
