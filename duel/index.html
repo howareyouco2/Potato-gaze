@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>華元：繼承之戰</title>
-<meta name="claude:search" content="華元：繼承之戰：從 21 種洋芋片和餅乾挑一包，在超市貨架上互撞的手機小遊戲。按住要撞的地方蓄力再放開，像彈珠一樣把對手彈下架，轉到包裝角再放會撞更大力，比誰最快。蚵仔煎對荷包蛋，flick, slingshot, carrom, sumo, time attack mini game.">
+<meta name="claude:search" content="華元：繼承之戰：從 21 種洋芋片和餅乾挑一包，在超市貨架上互撞的手機小遊戲。手指按住蓄力、輕輕往後拉選方向再放開，像彈珠一樣把對手彈下架，轉到包裝角再放會撞更大力，比誰最快。蚵仔煎對荷包蛋，flick, slingshot, carrom, sumo, time attack mini game.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
 h1 small{display:block;width:max-content;margin:0 auto 7px;padding:5px 16px 6px;font-size:.42em;letter-spacing:.3em;text-indent:.3em;background:var(--rd);color:#fff6e2;border-radius:99px;text-shadow:none}
@@ -92,7 +92,7 @@ ol{margin:0;padding:3px 14px;list-style:none}ol li{display:flex;justify-content:
   <section class="panel pg" id="list" hidden><div class="top"><b id="lT"></b><button id="back" aria-label="關閉">×</button></div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
   <section class="panel pg" id="war" hidden><div class="top"><b>地盤爭奪戰</b><button id="warX" aria-label="關閉">×</button></div><div class="chips" id="wT"></div><div class="wbody" id="wB"></div></section>
   <section class="panel pg" id="help" hidden><div class="top"><b>玩法</b><button id="helpX" aria-label="關閉">×</button></div><div class="wbody" style="padding-top:16px"><ul class="how">
-    <li><i>按</i><div><b>按住要撞的地方，放開</b><span>按越久越大力，輕點一下就是小碰。像彈珠一樣衝出去，把對手撞下貨架</span></div></li>
+    <li><i>按</i><div><b>按住蓄力，輕拉選方向，放開</b><span>按越久越大力，往後拉就往前衝，不用拉很遠。像彈珠一樣衝出去，把對手撞下貨架</span></div></li>
     <li><i>角</i><div><b>抓準角擊</b><span>按住時包裝會轉，箭頭變金色的瞬間放開，力道最大</span></div></li>
     <li><i>反</i><div><b>抓準反擊</b><span>對手的箭頭變白時放開，他飛得更遠，你退得更少，還會補力氣。強的對手會假裝要衝</span></div></li>
     <li><i>力</i><div><b>省著用力氣</b><span>按越久越花力氣，紅色就是快沒力，撞不遠。對手沒力的時候最好打</span></div></li>
@@ -202,8 +202,7 @@ function moraleOf(camp, yesterday) {
 }
 // ---------- 可以調的數字 ----------
 const C={w:62,h:76,dt:1/120,shelf:[17,55,383,557],home:[[200,412],[200,200]],
-  charge:.55,   // 按住幾秒蓄滿力
-  v0:260,v1:640,fric:880,drag:.35,rest:.5,corner:1.2,flat:0.5,spin:2.5,win:.24,cd:.35,lives:3,pen:2,respawn:.85,safe:.8,
+  charge:.55,turn:9,   /* 12/27 18:30 博源：按住蓄力、輕拉選方向。charge＝按幾秒滿力，turn＝拉多遠就算選好方向；力道跟拉多遠無關，不用大力拉，比較不會把分頁滑掉 */v0:260,v1:640,fric:880,drag:.35,rest:.5,corner:1.2,flat:0.5,spin:2.5,win:.24,cd:.35,lives:3,pen:2,respawn:.85,safe:.8,
   ctr:.17,ctrF:1.25,   // 反擊：對手出手前幾秒內放開才算、多飛幾倍
   can:{r:24,y:306,x:200,go:112,sp:1.25,rest:.75},small:[62,100,338,512],
   st:{base:.12,full:.46,back:.3,min:.22,gain:.3},   // 力氣：每次出手扣多少（輕推少、拉滿多）、每秒回多少、沒力時最小力道、反擊成功回多少
@@ -240,12 +239,15 @@ let save={r:[],n:0,pick:"001"};
 try{const s=JSON.parse(localStorage.getItem("duel4"));if(s&&Array.isArray(s.r)&&IDS.includes(s.pick))save=s}catch(_){}
 const store=()=>{try{localStorage.setItem("duel4",JSON.stringify(save))}catch(_){}};
 // ---------- 聲音（程式合成，不用音檔） ----------
-let AC=null,mute=false,nb=null;
-const snd=(f0,f1,d,v,type="triangle")=>{if(!AC||mute)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)};
-const crunch=(d,v,f)=>{if(!AC||mute)return;if(!nb){nb=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;b.type="bandpass";b.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(AC.destination);s.start(t);s.stop(t+d)};
+let AC=null,mute=false,nb=null,OUT=null;
+const SFX_VOL=.35;   // 特效音量（12/27 18:27 博源：小聲一點，原本 1）
+const out=()=>{if(!OUT){OUT=AC.createGain();OUT.gain.value=SFX_VOL;OUT.connect(AC.destination)}return OUT};
+const snd=(f0,f1,d,v,type="triangle")=>{if(!AC||mute)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out());o.start(t);o.stop(t+d)};
+const crunch=(d,v,f)=>{if(!AC||mute)return;if(!nb){nb=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;b.type="bandpass";b.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(out());s.start(t);s.stop(t+d)};
 let bT=0,bN=0,bI=0;
 const MEL=[72,0,76,79,0,76,72,0,74,0,77,81,0,77,74,0,76,0,79,84,0,79,76,74,72,76,79,76,74,71,67,0],BAS=[48,55,48,55,50,57,50,57,52,59,52,59,43,50,43,47];
-const bgm=()=>{const go=AC&&!mute&&!document.hidden&&G;if(!go){clearInterval(bI);bI=0;return}if(bI)return;bT=AC.currentTime+.05;
+const BGM_ON=false;   // 12/27 18:27 博源：配樂太吵，拿掉，聽警衛室的收音機就好。改 true 可恢復
+const bgm=()=>{if(!BGM_ON)return;const go=AC&&!mute&&!document.hidden&&G;if(!go){clearInterval(bI);bI=0;return}if(bI)return;bT=AC.currentTime+.05;
   const note=(m,t,d,v,ty)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)};
   bI=setInterval(()=>{if(AC.currentTime>bT+1)bT=AC.currentTime+.05;while(bT<AC.currentTime+.25){const m=MEL[bN%32];if(m)note(m,bT,.13,.028,"square");if(!(bN%2))note(BAS[(bN/2)%16],bT,.2,.07,"triangle");bN++;bT+=.135}},90)};
 document.addEventListener("visibilitychange",()=>bgm());
@@ -325,7 +327,7 @@ const step=dt=>{
   if(G.mode==="count"){if(G.t>=1.8){G.mode="play";say("開打！",200,300,"#fff8e6",64);snd(500,1000,.25,.12)}return}
   if(G.mode==="over"){G.b.forEach(b=>b.lives>0||b.fall<2?move(b,dt):0);if(G.t>1.5&&!G.shown){G.shown=true;finish()}return}
   G.clock+=dt;const[P,E]=G.b,n=1;G.canH=Math.max(0,G.canH-dt);G.slide=false;if(G.stage>2)for(let i=0;i<4;i++){const d=C.small[i]-G.sh[i];if(d){G.slide=true;G.sh[i]+=Math.sign(d)*Math.min(Math.abs(d),45*dt)}}
-  if(pt&&!P.fall){const A=G.aim||(G.aim={dir:Math.atan2(E.y-P.y,E.x-P.x),p:.15}),x=pt.gx-P.x,y=pt.gy-P.y;A.p=Math.min(1,A.p+dt/C.charge);if(Math.hypot(x,y)>26)A.dir=Math.atan2(y,x)}   // 按著：往手指的方向蓄力
+  if(pt&&!P.fall){const A=G.aim||(G.aim={dir:0,p:.15});A.p=Math.min(1,A.p+dt/C.charge);A.dir=pt.dir??Math.atan2(E.y-P.y,E.x-P.x)}   // 按著：力氣慢慢滿，方向看往哪邊拉
   if(G.aim&&G.aim.p>=.08&&!P.fall)P.a+=C.spin*dt;   // 拉著的時候包裝慢慢轉，要抓角對準的瞬間
   for(let i=0;i<n;i++){move(P,dt/n);move(E,dt/n);if(G.mode!=="play")return;if(G.stage>1){if(!P.fall)hitCan(P);if(!E.fall)hitCan(E)}if(!P.fall&&!E.fall&&!P.safe&&!E.safe)collide(P,E)}
   // 對手：每次出手前紅色箭頭會先亮 0.6 秒，每三次有一次是角擊（固定的，不看運氣）
@@ -468,7 +470,7 @@ const draw=()=>{if(!bgC)paintBg();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.
   g.strokeStyle="#c48a2c";g.fillStyle="#f3cf6b";g.lineWidth=1.5;for(const p of G.pt){g.save();g.globalAlpha=Math.min(1,p.a*2);g.translate(p.x,p.y);g.rotate(p.r+p.a*5);g.beginPath();g.ellipse(0,0,p.w,p.w*.6,0,0,7);g.fill();g.stroke();g.restore()}g.globalAlpha=1;
   if(G.say&&!G.say.b.fall){const b=G.say.b;g.font=F(17);const w=g.measureText(G.say.s).width+22,x=Math.max(40+w/2,Math.min(360-w/2,b.x)),up=b.y>300,y=b.y+(up?-70:74),k=up?1:-1;g.fillStyle="#fff6e2";g.strokeStyle="#29231f";g.lineWidth=3;g.beginPath();g.moveTo(x-w/2,y-16*k);g.lineTo(x+w/2,y-16*k);g.lineTo(x+w/2,y+16*k);g.lineTo(x+9,y+16*k);g.lineTo(x,y+27*k);g.lineTo(x-9,y+16*k);g.lineTo(x-w/2,y+16*k);g.closePath();g.fill();g.stroke();g.fillStyle="#29231f";g.fillText(G.say.s,x,y+6)}
   if(G.mode==="count"){txt(String(3-Math.floor(G.t/.6)),200,362,110,"#fff6e2");txt((run&&run.raid?"討伐 ":"對手 ")+TEAM[G.foe].n,200,238,28,"#ffc233")};
-  if(G.mode==="play"&&!G.shots&&!A&&G.clock>.6){const u=RM?.6:(performance.now()/1100)%1;g.fillStyle="#29231fcc";g.beginPath();g.arc(P.x,P.y-88,17,0,7);g.fill();g.strokeStyle="#ffc233";g.lineWidth=6;g.beginPath();g.arc(P.x,P.y-88,25,-1.57,-1.57+u*6.283);g.stroke();txt("按住要撞的地方，放開",200,P.y+88>530?530:P.y+88,26,"#fff6e2")}
+  if(G.mode==="play"&&!G.shots&&!A&&G.clock>.6){const u=RM?.6:(performance.now()/1100)%1;g.fillStyle="#29231fcc";g.beginPath();g.arc(P.x,P.y+8+Math.max(0,u-.55)*40,15,0,7);g.fill();g.strokeStyle="#ffc233";g.lineWidth=6;g.beginPath();g.arc(P.x,P.y+8+Math.max(0,u-.55)*40,23,-1.57,-1.57+Math.min(1,u/.55)*6.283);g.stroke();txt("按住，輕輕往後拉，放開",200,P.y+92>530?530:P.y+92,26,"#fff6e2")}
   for(const f of G.fl){g.globalAlpha=Math.min(1,f.a*2.5);txt(f.s,f.x,f.y-(1-f.a)*30,f.z,f.c)}g.globalAlpha=1};
 let hudK="";
 const hud=()=>{$("clock").textContent=(G.clock+G.pen).toFixed(2);const k=G.b.map(b=>b.lives).join();if(k===hudK)return;hudK=k;[["lL",0],["lR",1]].forEach(([id,i])=>[...$(id).children].forEach((m,j)=>m.classList.toggle("off",j>=G.b[i].lives)))};
@@ -479,9 +481,9 @@ document.addEventListener("visibilitychange",kick);
 const start=(me,foe)=>{if(!TH.src)TH.src="img/thumbs.webp";load(me);load(foe);
   newGame(me,foe);hudK="";$("nL").textContent=TEAM[me].n;$("nR").textContent=TEAM[G.foe].n;[["lL",me],["lR",G.foe]].forEach(([id,k])=>$(id).innerHTML=`<img src="${TEAM[k].img}" alt="">`.repeat(C.lives));
   $("home").hidden=$("end").hidden=true;fit();kick();bgm()};
-// 手指：按住要撞的地方蓄力，放開就衝，完全不用滑。12/27 17:58 博源：往後拉、往前推都有機會要往下滑，會把網頁關掉（跟貓砂遊戲的垃圾袋一樣）
+// 手指：按住蓄力，輕輕往後拉選方向（往反方向衝），放開出手。沒有拉就直接瞄準對手。在畫面任何地方按都可以
 let pt=null;
-const drag=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/S;pt.gx=(e.clientX-r.left)*k-ox;pt.gy=(e.clientY-r.top)*k-oy};
+const drag=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/S,dx=(pt.x-e.clientX)*k,dy=(pt.y-e.clientY)*k;if(Math.hypot(dx,dy)>C.turn)pt.dir=Math.atan2(dy,dx)};
 cv.addEventListener("pointerdown",e=>{if(pt||!G||G.mode==="over")return;pt={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}drag(e)});
 cv.addEventListener("pointermove",e=>{if(pt&&e.pointerId===pt.id&&G)drag(e)});
 cv.addEventListener("pointerup",e=>{if(pt&&e.pointerId===pt.id){drag(e);pt=null;if(G)fire()}});
