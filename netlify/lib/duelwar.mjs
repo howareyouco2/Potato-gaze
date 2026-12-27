@@ -11,7 +11,8 @@ export const campOf = (id) => (CAMPS.find((c) => c.has.includes(id)) || CAMPS[3]
 export const LEVEL = { "002": 3, "054": 3, "072": 3, "085": 3, "103": 3, "051": 1, "052": 1, "019": 1, "080": 1, "074": 1, "087": 1, "096": 1 };
 export const levelOf = (id) => LEVEL[id] || 2;
 export const WAR = {
-  // 地盤（12/27 13:56 博源）：一共 400 格，每個陣營 100 格開始。每場贏最多搶 3 格、輸最多掉 3 格，搶多少對方就少多少
+  // 地盤（12/27 13:56 博源）：一共 400 格，每個陣營 100 格開始。每場贏最多搶 3 格，搶多少對方就少多少
+  // 12/27 17:58 博源：怕有人選敵隊故意輸、幫自己隊加地盤 → 輸了只還回「自己今天替這隊搶來的格子」，最多 3 格，沒搶過就不用還
   LAND: 100, MAX: 3,
   KEEP: 10,             // 大本營 10 格搶不走，不會有陣營整個消失
   NIGHT: 5,             // 每天半夜，不到 100 格的陣營拿回最多 5 格，從最大的陣營拿（蚵仔煎沒有）
@@ -43,9 +44,11 @@ export const weekStart = (d) => addDay(d, -((new Date(ms(d)).getUTCDay() + 6) % 
 export const monthStart = (d) => d.slice(0, 8) + "01";
 export const nextMonth = (d) => addDay(monthStart(d), 32).slice(0, 8) + "01";
 export const span = (a, b) => { const o = []; for (let d = a; d <= b; d = addDay(d, 1)) o.push(d); return o; };
+// 地盤越大的陣營越常被抽到當對手，人多的隊才不會一直贏（模擬過：4 成的人選同一隊，那隊大約一半的週拿冠軍）
+const heavy = (cs, land, rnd) => { const v = cs.map((c) => (land ? land[c.id] : 1) ** 6); let r = rnd() * v.reduce((a, b) => a + b, 0); return cs.find((c, i) => (r -= v[i]) < 0) || cs[0]; };
 // 隨機對手：先隨機抽一個敵對陣營，再從裡面抽一包，三國才不會被「其他」的數量淹沒
-export function randomFoe(me, ids, rnd = Math.random) {
-  const mine = campOf(me), cs = CAMPS.filter((c) => c.id !== mine), c = cs[(rnd() * cs.length) | 0], pool = ids.filter((i) => campOf(i) === c.id);
+export function randomFoe(me, ids, rnd = Math.random, land = null) {
+  const mine = campOf(me), cs = CAMPS.filter((c) => c.id !== mine), c = heavy(cs, land, rnd), pool = ids.filter((i) => campOf(i) === c.id);
   const bag = pool.flatMap((i) => Array([0, 1, 2, 3][levelOf(i)]).fill(i));   // 12/27 14:51 博源：隨機對手要更強。越強越常出現
   return bag[(rnd() * bag.length) | 0];
 }
@@ -61,8 +64,8 @@ export function sumDay(evs, w0, m0) {
   const f = {}, p = {}, w = { ...w0 }, m = { ...m0 }; CAMPS.forEach((c) => (f[c.id] = [0, 0, 0]));
   for (const e of evs) {
     const me = campOf(e.me), foe = campOf(e.foe), a = e.win ? me : foe, b = e.win ? foe : me;
-    if (e.left) for (const l of [w, m]) { const n = cells(l, a, b, e.left, e.raid && e.win); l[a] += n; l[b] -= n; }
-    const q = p[e.pid] || (p[e.pid] = ["", 0, 0, 1e9, {}, 0]); if (e.name) q[0] = e.name;
+    const q = p[e.pid] || (p[e.pid] = ["", 0, 0, 1e9, {}, 0, {}]); if (e.name) q[0] = e.name;
+    if (e.left) { const cap = e.win ? 9 : q[6][me] || 0, d = [w, m].map((l) => { const n = Math.min(cap, cells(l, a, b, e.left, e.raid && e.win)); l[a] += n; l[b] -= n; return n; })[0]; q[6][me] = Math.max(0, (q[6][me] || 0) + (e.win ? d : -d)); }   // q[6]：今天替每個陣營搶到、還沒還回去的格子
     if (!e.win) { f[me][2]++; q[5]++; continue; }
     f[me][0] += e.pts; f[me][1]++; q[1] += e.pts; q[2]++; if (levelOf(e.foe) === 3) q[3] = Math.min(q[3], e.ms); q[4][me] = (q[4][me] || 0) + e.pts;
   }

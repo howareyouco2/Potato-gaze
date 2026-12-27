@@ -32,6 +32,7 @@
 #opts button{font:inherit;font-size:14px;min-width:46px;min-height:34px;border-radius:999px;border:1px solid #fff3;background:#fff1;color:#eee}
 #opts button.on{background:#f5c04a;color:#1a1208;border-color:#f5c04a}
 #opts input{width:20px;height:20px}
+#iab{display:flex;gap:10px;align-items:center;background:#2a2110e6;border:1px solid #f5c04a66;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.4;color:#e9dfc8}#iab[hidden],#iab button[hidden]{display:none}#iab p{flex:1;margin:0;min-width:0}#iab b{display:block;color:#f5c04a;font-size:14px}#iab div{display:flex;flex-direction:column;gap:6px}#iab button{font:inherit;font-weight:700;font-size:13px;min-height:36px;border:1px solid #f5c04a;border-radius:999px;background:none;color:#f5c04a;padding:0 12px;margin:0;width:auto;white-space:nowrap}
 #start .fontlic{font-size:11px;color:#8a857a;margin:10px 0 0;line-height:1.5}#start .fontlic a{color:#a9a294}
 body.playing,body.playing #stick,body.playing #lookpad,body.playing canvas{touch-action:none}   /* 12/26 遊戲中不讓瀏覽器拿去捲動／拖拉頁面 */
 html,body{margin:0;height:100%;background:#0b0c0b;color:var(--ink);font:16px/1.5 GameSans,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -164,6 +165,23 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     <div id="loadBox"><div id="load"></div><div id="loadBar"><i></i></div><p id="loadGossip"></p><p id="loadTip">載入中……建議用 Wi-Fi、關掉其他分頁</p></div>
     <p class="goal" style="display:none">找齊三包零食，帶回警衛室就能下班。小心，<em>它一直看著你</em>。</p>
     <p class="phones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor"/></svg>建議開聲音或戴耳機遊玩</p>
+    <div id="iab" hidden><p><b>改用瀏覽器開比較穩</b><span id="iabT"></span></p><div><button type="button" id="iabOpen" hidden></button><button type="button" id="iabCopy">複製網址</button></div></div>
+    <script>/* 12/27 18:13 博源：從脆、IG、LINE 裡面打開時，往下滑會把整頁關掉，網頁擋不完 → 開場提醒用瀏覽器開。一般瀏覽器不顯示 */
+  (function () {
+    const ua = navigator.userAgent || "", app = /Barcelona/i.test(ua) ? "脆" : /Instagram/i.test(ua) ? "IG" : /FBAN|FBAV|FB_IAB/i.test(ua) ? "Facebook" : /Line\//i.test(ua) ? "LINE" : "";
+    if (!app) return;
+    const el = (i) => document.getElementById(i), and = /Android/i.test(ua), url = location.origin + location.pathname, br = and ? "Chrome" : "Safari";
+    el("iab").hidden = false;
+    el("iabT").textContent = `在${app}裡往下滑，可能會關掉整頁。點角落「⋯」選瀏覽器，或貼到 ${br}。`;
+    const o = el("iabOpen");
+    if (app === "LINE" || and) { o.hidden = false; o.textContent = app === "LINE" ? "用瀏覽器開" : "用 Chrome 開"; o.onclick = () => { location.href = app === "LINE" ? url + "?openExternalBrowser=1" : "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end"; }; }
+    el("iabCopy").onclick = async (e) => {
+      const b = e.currentTarget; let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (_) { try { const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch (_) {} }
+      b.textContent = ok ? "複製好了" : "複製失敗"; if (!ok) el("iabT").textContent = "請手動輸入：" + url; setTimeout(() => { b.textContent = "複製網址"; }, 2500);
+    };
+  })();
+</script>
     <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button></div></div>
     <div class="btns"><button id="go" disabled>載入中…</button><button id="goSafe" disabled title="馬鈴薯人走很慢、不會抓人，只會到處唱歌（不列入排行榜）"><span class="gsT">🫣 我怕怕模式</span><span class="gsS">不會被抓・怕的人點這</span></button></div>
     <p id="safeNote">我怕怕模式：馬鈴薯人走很慢、不抓人（不列入排行榜）</p>
@@ -181,15 +199,18 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
   // 23:13 博源：載入畫面先放收音機的「馬鈴薯紳士」。瀏覽器規定要先點一下才能出聲 → 點開始畫面任何地方就小聲播；
   // 為了不跟模型搶網路，等模型下載到 85% 以上（或已載好）才開始載這首歌；進遊戲時慢慢淡出（警衛室的收音機會接手）
   (function () {
-    let want = false, el = null, timer = 0;
+    // 12/27 18:20 博源：載入音樂太大聲。iPhone 不理會 el.volume，會用最大聲播 → 改走 Web Audio（跟收音機一樣）才壓得下來。
+    // MENU_VOL：剛進遊戲時站的位置，收音機大約是 0.03，這裡 0.04，進遊戲不會忽大忽小
+    const MENU_VOL = 0.04;
+    let want = false, el = null, timer = 0, ac = null, gn = null;
     const tryPlay = () => {
       if (!want || el || window.__gameOn) return;
       if (!(window.__lp >= 0.85 || window.__ready)) { clearTimeout(timer); timer = setTimeout(tryPlay, 600); return; }
-      try { el = new Audio("assets/radio_8.mp3"); el.loop = true; el.volume = 0.28; el.play().then(() => { window.__menuPlayed = 1; }).catch(() => { el = null; }); } catch (_) {}
+      try { if (!ac) return; el = new Audio("assets/radio_8.mp3"); el.loop = true; gn = ac.createGain(); gn.gain.value = MENU_VOL; ac.createMediaElementSource(el).connect(gn).connect(ac.destination); el.play().then(() => { window.__menuPlayed = 1; }).catch(() => { el = null; }); } catch (_) {}
     };
-    const tap = () => { want = true; tryPlay(); };
+    const tap = () => { if (window.__gameOn) return; want = true; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume().catch(() => {}); } catch (_) {} tryPlay(); };   // 要在手指點下去的當下打開，手機才准出聲
     ["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, tap, { passive: true }));
-    window.__menuMusicStop = () => { window.__gameOn = true; if (!el) return; const a = el; let v = a.volume; const f = setInterval(() => { v -= 0.03; if (v <= 0) { clearInterval(f); a.pause(); } else a.volume = v; }, 80); };
+    window.__menuMusicStop = () => { window.__gameOn = true; clearTimeout(timer); const a = el, c = ac; ac = null; if (a && gn && c) try { gn.gain.setTargetAtTime(0, c.currentTime, 0.4); } catch (_) {} setTimeout(() => { try { a && a.pause(); c && c.close(); } catch (_) {} }, a ? 1800 : 0); };
   })();
 </script>
     <details class="howto" id="keyBox"><summary>操作說明</summary><ul id="quickHelp" style="margin:8px 0 4px"></ul><label class="fontlic" style="display:block;cursor:pointer"><input type="checkbox" id="subOpt" style="vertical-align:middle;margin-right:6px">顯示腳步聲字幕（聽不到聲音、或關著聲音玩的時候用）</label><p class="fontlic">字體：Noto Sans / Serif CJK TC、GNU Unifont（SIL Open Font License 1.1）・<a href="assets/fonts/LICENSE.txt" target="_blank" rel="noopener">授權全文</a></p></details>   <!-- 12/26 Matt：按鍵說明和操作說明重複，合併成一個 -->
@@ -565,6 +586,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (drop.size) I.needsUpdate = true;
     return drop.size;
   }, actLive = function(m) {   // 17:45 這個東西還在場景裡嗎（撿走、移除的就不算）
+    // 12/27 17:58 博源：點門外的海報會隔牆點到遊戲機 → 遊戲機只有人在警衛室裡才點得到，海報只有在門外才點得到
+    { const k = m.userData.act; if (k === "duel" || k === "duelposter") { const inG = pos.x < 5 && pos.z > 33.95; if (inG !== (k === "duel")) return false; } }
     let q = m; while (q.parent) q = q.parent; return q === scene;
   }, clownLaugh = function() {
     // 「哈、哈、哈哈哈～」：每個音節＝有聲的「哈」（鋸齒波經過「ㄚ」的共振峰）＋一點氣音，音高一路往下，最後拖長抖音，有點詭異
@@ -9050,6 +9073,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }
   addEventListener("pagehide", statSend);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") statSend(); });
+  for (const id of ["iabCopy", "iabOpen"]) { const b = document.getElementById(id); if (b) b.addEventListener("click", () => stat("click", id)); }   // 開場提醒「用瀏覽器開」有沒有人按
   try { document.querySelector("details.howto").addEventListener("toggle", (e) => { if (e.target.open) stat("help"); }); } catch (_) {}
   const NAME_A = ["發抖的", "不敢回頭的", "跑很快的", "躲櫃子的", "拿手電筒的", "迷路的", "冷靜的", "餓肚子的", "膽小的", "愛吃蚵仔煎的", "半夜的", "最後的", "沒下班的", "踮腳走的"];
   const NAME_B = ["夜班", "店員", "警衛", "新人", "巡夜人", "值班員", "理貨員"];

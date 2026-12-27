@@ -25,12 +25,13 @@ async function compute(st, date) {
     // 12/27 03:30 新東西
     scoop: { openRuns: 0, playRuns: 0, clearRuns: 0, regRuns: 0, againRuns: 0, bagRuns: 0, squidRuns: 0, plays: 0, clears: 0, drops: 0, wrongs: 0, bestMed: 0, best: 0, tiers: {} },
     duel: { runs: 0, opens: 0, poster: 0, btn: {}, starts: 0, games: 0, playRuns: 0, multi: 0, secMed: 0, lv: { 1: [0, 0, 0, 0], 2: [0, 0, 0, 0], 3: [0, 0, 0, 0] }, pick: {}, raid: 0, offline: 0, shots: 0, corner: 0, ctr: 0, low: 0, can: 0, falls: 0, ctrGames: 0, fps: 0, loseAt: [0, 0, 0] },
-    anom: {}, shine: 0, roomF: {}, tex: { lostRuns: 0, k: 0, o: 0, slim: 0, lostBy: {} }, ball: { throwRuns: 0, throws: 0, swatRuns: 0, swats: 0 }, rtab: {}, radio: {}, load: { menuMusic: 0, gossipMed: 0, preMenuMusic: 0 } };
+    iab: { seen: 0, copy: 0, open: 0 }, anom: {}, shine: 0, roomF: {}, tex: { lostRuns: 0, k: 0, o: 0, slim: 0, lostBy: {} }, ball: { throwRuns: 0, throws: 0, swatRuns: 0, swats: 0 }, rtab: {}, radio: {}, load: { menuMusic: 0, gossipMed: 0, preMenuMusic: 0 } };
   const play = [], loads = [], fpsA = [], osF = {}, safePlay = [], normPlay = [];
   const duSec = [], duFps = [], lvSec = { 1: [], 2: [], 3: [] }, rF = {};
   const leftL = [], titleT = [], firstA = [], scB = [], gosA = []; let gachaN = 0;
   for (const r of recs) {
     A.funnel.visits++;
+    if (r.app && r.app !== "瀏覽器") A.iab.seen++; if (r.clicks?.iabCopy) A.iab.copy++; if (r.clicks?.iabOpen) A.iab.open++;   // 開場提醒用瀏覽器開（沒按開始就離開的也算）
     if (r.menuMusic) { A.load.menuMusic++; if (r.pre) A.load.preMenuMusic++; }
     if (r.gossip) gosA.push(r.gossip);
     if (r.pre) { if (r.stage === "loading") { A.funnel.leftLoading++; if (r.leftMs) leftL.push(r.leftMs); } else A.funnel.leftTitle++; continue; }   // 還沒按開始就走的人：只算漏斗

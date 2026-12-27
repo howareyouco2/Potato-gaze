@@ -1,6 +1,6 @@
 // 2026-12-27 帳號B：《華元：繼承之戰》地盤戰。資料都放在 du/ 底下，跟其他排行榜分開。
 // GET：本週、本月的陣營地盤和玩家貢獻榜，加上週、上個月的冠軍。?brief=1 只給當週第一名和上期冠軍（警衛室外的海報用）。
-// POST {start:1, me, pid}：開打時領號碼牌，對手由後端隨機抽。加 raid:"編號" 是討伐，每人每天 3 次，可以自己挑。POST {token, win, ms, falls, downs, shots, name, pid}：打完交成績，輸了也要交（會掉地盤）。falls 自己掉幾次、downs 對手掉幾次。
+// POST {start:1, me, pid}：開打時領號碼牌，對手由後端隨機抽。加 raid:"編號" 是討伐，每人每天 3 次，可以自己挑。POST {token, win, ms, falls, downs, shots, name, pid}：打完交成績，輸了也要交（只還回自己今天替這隊搶到的格子）。falls 自己掉幾次、downs 對手掉幾次。
 // 不用排程：過完的日子第一次有人查的時候才加總存起來。
 import { randomUUID } from "node:crypto";
 import { json, store, cleanName } from "../lib/board.mjs";
@@ -64,7 +64,7 @@ export default async (req) => {
         if (pid.length < 8) return json({ error: "pid" }, 400);
         const n = await raids(st, dayOf(now), pid); if (n >= WAR.RAIDS) return json({ error: "今天的討伐用完了，明天再來" }, 429);
         await st.setJSON(`du/x/${dayOf(now)}/${pid}/${randomUUID().slice(0, 8)}`, 1); left = WAR.RAIDS - n - 1;
-      } else foe = randomFoe(me, IDS);
+      } else foe = randomFoe(me, IDS, Math.random, (await dayData(st, dayOf(now), dayOf(now))).w);
       const token = randomUUID().replace(/-/g, "");
       await st.setJSON("du/r/" + token, { t: now, me, foe, raid });
       return json({ token, foe, raid, raids: left });
@@ -82,7 +82,7 @@ export default async (req) => {
     const day = dayOf(now), { name, renamed } = cleanName(b.name), td = await dayData(st, day, day), mine = campOf(run.me), his = campOf(run.foe), old = td.p[pid] || ["", 0, 0, 0, {}, 0];
     const morale = moraleOf(mine, await dayData(st, addDay(day, -1), day)), full = (win ? old[2] : old[5]) >= WAR.FULL, left = full ? 0 : 3 - (win ? falls : downs);
     const e = { day, pid, name, me: run.me, foe: run.foe, win, left, raid: run.raid, ms: t, pts: win ? points({ ms: t, falls, foe: run.foe }, morale, old[2]) : 0 };
-    const land = left ? cells(td.w, win ? mine : his, win ? his : mine, left, run.raid && win) : 0;
+    const land = left ? Math.min(win ? 9 : old[6]?.[mine] || 0, cells(td.w, win ? mine : his, win ? his : mine, left, run.raid && win)) : 0;
     await st.setJSON(keyOf(e, now), 1);
     cache.t = 0;
     const s = await summary(st, now), i = s.week.camps.findIndex((c) => c.id === mine);
