@@ -37,7 +37,11 @@ export default async (req, context) => {
     btn: MAP(b.btn, 10, 9999), runS: NUM(b.runS, 36000), fps: NUM(b.fps, 240), fpsLow: NUM(b.fpsLow, 240),
     // 12/27 03:30 博源：貓砂小遊戲、名冊分頁、收音機換台、載入畫面
     sc: MAP(b.sc, 20, 999), scBest: NUM(b.scBest, 600000), scQ: b.scQ == null ? -1 : Math.max(-1, Math.min(9, Math.round(Number(b.scQ)))),
-    rtab: MAP(b.rtab, 8, 999), radio: MAP(b.radio, 20, 999), menuMusic: b.menuMusic ? 1 : 0, gossip: NUM(b.gossip, 999),
+    rtab: MAP(b.rtab, 8, 999), radio: MAP(b.radio, 20, 999), ball: MAP(b.ball, 4, 9999), duel: MAP(b.duel, 16, 999),
+    // 12/27 17:32 博源：新內容都埋數據。duG 每場＝[自己,對手,實力,結果 1贏0輸2離開,秒,自己掉,對手掉,出手,角擊,反擊,沒力,罐頭,討伐,幀數,連線]
+    duG: (Array.isArray(b.duG) ? b.duG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 15 }, (_, i) => Math.max(0, Math.min(3600, Math.round((Number(g[i]) || 0) * 10) / 10)))),
+    duS: NUM(b.duS, 36000), anom: MAP(b.anom, 60, 99), shine: NUM(b.shine, 999), roomF: MAP(b.roomF, 5, 240), lost: NUM(b.lost, 99), texk: NUM(b.texk, 20), texo: NUM(b.texo, 20), slim: NUM(b.slim, 1e6),
+    menuMusic: b.menuMusic ? 1 : 0, gossip: NUM(b.gossip, 999),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }
   return new Response(null, { status: 204 });

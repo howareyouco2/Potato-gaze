@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>華元：繼承之戰</title>
+<meta name="claude:search" content="華元：繼承之戰：從 21 種洋芋片和餅乾挑一包，在超市貨架上互撞的手機小遊戲。手指往後拉再放開，像彈珠一樣把對手彈下架，轉到包裝角再放會撞更大力，比誰最快。蚵仔煎對荷包蛋，flick, slingshot, carrom, sumo, time attack mini game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+h1 small{display:block;width:max-content;margin:0 auto 7px;padding:5px 16px 6px;font-size:.42em;letter-spacing:.3em;text-indent:.3em;background:var(--rd);color:#fff6e2;border-radius:99px;text-shadow:none}
+/* 2026-12-27 帳號B：《華元：繼承之戰》。13:09 博源：介面照馬鈴薯紳士抽卡機的復古印刷風。圖都是用到才下載 */
+@font-face{font-family:MG;src:url(ui/mg.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--cr:#f3e5c2;--rd:#ac3828;--gd:#e5ae42;--gn:#34483c;--nv:#243348;--ik:#29231f;--br:#b68b50}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#2c3c33 url(ui/w1.webp) 50% 0/196px;color:var(--ik);font:500 16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:none;padding:0}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+b,h1,h2,.mg,.big,button{font-family:MG,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-weight:900}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#hud{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:7px 10px 6px;background:var(--gn);border-bottom:3px solid var(--ik);box-shadow:inset 0 -3px 0 var(--br);color:var(--cr)}
+#hud b{font-size:15px;display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud .r{text-align:right}
+.lv{height:36px;display:flex;gap:3px}.r .lv{justify-content:flex-end}.lv img{height:36px;width:auto;transition:.25s}.lv img.off{filter:grayscale(1) brightness(.3);transform:translateY(5px) rotate(14deg)}
+#clock{font-family:MG;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;min-width:100px;text-align:center;background:var(--cr);color:var(--ik);border-radius:99px;border:3px solid var(--ik);padding:6px 4px 7px}
+#cv{flex:1;min-height:0;width:100%;display:block;touch-action:none;cursor:grab}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;z-index:3;overflow:auto}
+.small{font-size:14px;opacity:.8}
+/* 首頁 */
+#home{background:#2c3c33 url(ui/w1.webp) 50% 0/196px;gap:10px;padding:12px 12px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-between}
+.mach{background:var(--rd);border:4px solid var(--ik);border-radius:44px 44px 12px 12px/30px 30px 12px 12px;padding:30px 12px 12px;position:relative;box-shadow:inset 0 0 0 4px #c9503c,0 6px 0 var(--ik);display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
+.bl{position:absolute;left:26px;right:26px;top:9px;display:flex;justify-content:space-between}.bl i{width:13px;height:13px;border-radius:50%;background:#fff6cf;border:2px solid var(--ik);animation:bl 1.2s steps(1) infinite}.bl i:nth-child(2n){animation-delay:.6s}@keyframes bl{0%{background:#fff6cf}50%{background:#c98a2c}}
+h1{margin:0;text-align:center;font-size:clamp(38px,12.4vw,58px);line-height:1;color:var(--rd);background:var(--cr);border:4px solid var(--ik);box-shadow:0 0 0 5px var(--gd),0 0 0 9px var(--ik);border-radius:8px;padding:10px 4px 12px;margin:3px 9px;letter-spacing:.02em;text-shadow:2px 3px 0 #29231f40}
+.stage{flex:1 1 0;min-height:176px;border:4px solid var(--ik);border-radius:12px;box-shadow:0 0 0 5px var(--gd),0 0 0 9px var(--ik);margin:9px;position:relative;overflow:hidden;background:#243348;display:grid;grid-template-columns:1fr 1fr;align-items:end}
+.sun{position:absolute;left:50%;top:46%;width:900px;height:900px;margin:-450px;background:repeating-conic-gradient(#2d4260 0 10deg,#243348 10deg 20deg);animation:sp 40s linear infinite}@keyframes sp{to{transform:rotate(1turn)}}
+.stage::after{display:none;content:"";position:absolute;left:0;right:0;bottom:0;height:52px;background:var(--gd);border-top:4px solid var(--ik)}
+.fig{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;padding:10px 4px 9px}
+.stage .fig{justify-content:center;padding:32px 4px 12px}.fig img,.fig .q{height:calc((100% - 40px)*.84);max-height:150px;max-width:70%;object-fit:contain;transform-origin:50% 100%;animation:hop 1.1s cubic-bezier(.3,0,.4,1) infinite}
+.fig .q{height:calc((100% - 40px)*.8);max-height:142px;aspect-ratio:.8;background:#141b27;border:4px dashed var(--gd);border-radius:12px;color:var(--gd);font:900 48px/1 MG,sans-serif;display:grid;place-items:center;animation-delay:.35s}
+@keyframes hop{0%,100%{transform:scale(1.05,.94) rotate(-3deg)}45%{transform:translateY(-10px) scale(.97,1.04) rotate(3deg)}}
+.tag{position:relative;height:32px;max-width:100%;background:var(--nv);color:var(--cr);border:3px solid var(--ik);box-shadow:inset 0 0 0 2px var(--gd);border-radius:8px;padding:0 10px;font:900 15px/26px MG,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chg{position:absolute;z-index:2;left:6px;top:6px;background:var(--cr);border:3px solid var(--ik);border-radius:99px;font:900 14px/1 MG,sans-serif;padding:6px 10px 7px}
+.vs{position:absolute;z-index:2;left:50%;top:calc(50% - 10px);transform:translate(-50%,-50%) rotate(-8deg);font:900 38px/1 MG,sans-serif;color:var(--gd);-webkit-text-stroke:9px var(--ik);paint-order:stroke fill}
+.acts{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;flex:none}
+.acts button{height:68px;border:4px solid var(--ik);border-radius:14px;box-shadow:inset 0 0 0 3px #ffffff50,0 5px 0 var(--ik);font-size:32px;line-height:1;color:var(--ik);background:var(--gd)}.acts button small{display:block;font:600 13px/1.3 "PingFang TC","Noto Sans TC",sans-serif;margin-top:2px}
+.acts #raid{background:var(--rd);color:var(--cr);font-size:26px}.acts button:active,.go:active,.alt:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px #ffffff50,0 1px 0 var(--ik)}.acts button:disabled{filter:grayscale(.8) brightness(.8)}
+.warb{flex:none;background:var(--ik);color:var(--cr);border-radius:14px;box-shadow:inset 0 0 0 2px var(--br);padding:7px 12px 11px;text-align:left;font-size:15px}
+.strip{display:flex;height:28px;border-radius:7px;overflow:hidden;margin-top:5px;border:2px solid var(--ik);box-shadow:0 0 0 2px var(--br)}.strip span{display:flex;align-items:center;justify-content:center;color:#14231f;font:900 13px/1 MG,sans-serif;white-space:nowrap;overflow:hidden;min-width:4px;transition:width .6s}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;flex:none}.tabs button{height:66px;border:3px solid var(--ik);border-radius:10px;background:var(--gn);box-shadow:inset 0 0 0 2px #5b7566;color:var(--cr);font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;line-height:1.1}#mute,#quit{justify-content:center!important;padding:0!important}.tabs img{width:46px;height:46px;margin-top:-8px}
+/* 內頁：藍底標題、米色紙卡 */
+.pg{background:#efe4cc}.top{flex:none;display:flex;justify-content:space-between;align-items:center;background:#2f5a78;color:var(--cr);border-bottom:4px solid var(--ik);padding:12px 14px;font-size:24px;line-height:1.1;position:sticky;top:0;z-index:2}.top button{width:46px;height:46px;border-radius:50%;background:#fff6e2;color:var(--ik);box-shadow:0 4px 0 #1d3d54;font-size:24px;line-height:1}
+.chips{display:flex;gap:7px;flex:none;padding:12px 12px 4px;flex-wrap:wrap}.chips button{height:42px;padding:0 14px;border-radius:99px;background:#fdf5e6;border:3px solid var(--ik);font-size:15px}.chips .on{background:var(--rd);color:var(--cr)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:9px;padding:10px 12px 24px}
+.grid button{background:#fdf5e6;border:3px solid var(--ik);border-radius:10px;box-shadow:0 4px 0 #d8c9a3;padding:8px 2px;font-size:14px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:5px}.grid button.on{background:var(--gd)}.grid button:active{transform:translateY(3px);box-shadow:none}
+.th{width:72px;height:78px;background:url(img/thumbs.webp);background-size:936px auto;flex:none;display:block}
+.wbody{display:grid;gap:10px;padding:8px 14px 26px;align-content:start}.wbody p{margin:0;text-align:center}
+.card,.how,ol,.camp{background:#fdf5e6;border:3px solid var(--ik);border-radius:10px;box-shadow:0 4px 0 #d8c9a3}
+.camp{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:7px 14px 7px 10px}.camp:first-of-type{background:#ffe9ae}.camp img{width:52px;height:58px;object-fit:contain}.camp b{font-size:20px;display:block;line-height:1.3}.camp em{font:900 30px/1 MG,sans-serif;font-variant-numeric:tabular-nums}
+.tp{border:3px solid var(--ik);border-radius:10px;background:var(--k);overflow:hidden;box-shadow:0 4px 0 #d8c9a3}.tp>b{display:block;padding:5px 14px 7px;font-size:19px;border-bottom:3px solid var(--ik)}.tp ol,.tp p{border:0;border-radius:0;box-shadow:none;background:#fdf5e6;opacity:1}.tp p{padding:9px 14px}
+#map{width:100%;display:block;border:4px solid var(--ik);border-radius:10px;box-shadow:0 0 0 4px var(--gd),0 0 0 8px var(--ik);margin:8px 8px 6px;width:calc(100% - 16px)}
+.grid small,.lvt{font:900 13px/1 MG,sans-serif;border:2px solid var(--ik);border-radius:99px;padding:3px 9px 4px}.lv1{background:#cfe3c4}.lv2{background:#f7dc8c}.lv3{background:var(--rd);color:#fff6e2}
+.wbody h2{font-size:21px;margin:10px 0 0;text-align:center;color:var(--rd)}
+ol{margin:0;padding:3px 14px;list-style:none}ol li{display:flex;justify-content:space-between;padding:7px 0;font-variant-numeric:tabular-nums;border-bottom:2px dashed #d8c9a3}ol li:last-child{border:0}ol li.me{color:var(--rd);font-weight:900}ol li span:last-child{font-weight:800}
+.how{margin:0;padding:12px 14px;display:grid;gap:9px;list-style:none}.how li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.how li>i{width:44px;height:44px;border-radius:50%;background:var(--ik);color:var(--cr);display:grid;place-items:center;font:900 22px/1 MG,sans-serif}.how b{display:block;font-size:19px;line-height:1.25}.how span{font-size:15px;opacity:.85;line-height:1.4;display:block}
+.go,.alt{height:60px;border:4px solid var(--ik);border-radius:14px;box-shadow:inset 0 0 0 3px #ffffff50,0 5px 0 var(--ik);font-size:24px;background:var(--gd);flex:none}.alt{background:var(--cr);height:52px;font-size:18px}
+/* 對戰開場 */
+#vsp{background:#243348 url(ui/bvs.webp) 50% 50%/cover;overflow:hidden}
+#vsp .f{position:absolute;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;left:0;height:50%;justify-content:center}#vsp .e{top:0;padding-bottom:58px;animation:inr .32s cubic-bezier(.2,1.5,.5,1) both}#vsp .m{bottom:0;padding-top:58px;animation:inl .32s cubic-bezier(.2,1.5,.5,1) both}@keyframes inr{from{transform:translateX(120%)}}@keyframes inl{from{transform:translateX(-120%)}}
+#vsp img{height:19vh;max-width:100%;object-fit:contain;transform:rotate(-7deg)}#vsp .e img{transform:rotate(7deg)}#vsp .reel{height:19vh;display:grid;place-items:center}#vsp .reel .th{transform:scale(1.5)}#vsp .land{animation:land .3s cubic-bezier(.2,1.8,.5,1) both}@keyframes land{from{transform:scale(1.6) rotate(-20deg)}}
+#vS{width:max-content;max-width:80vw;z-index:2}#vsp .tag{font-size:21px;height:42px;line-height:36px;padding:0 16px}#vsp .x{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);font:900 60px/1 MG,sans-serif;color:var(--rd)}
+.say{position:relative;background:#fff6e2;border:3px solid var(--ik);border-radius:12px;font:900 16px/1.25 MG,sans-serif;padding:6px 12px 8px;max-width:100%}
+/* 結算 */
+#end{padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));gap:10px;justify-content:safe center;background:#34483c url(ui/bwin.webp) 50% 0/cover}#end.lose{background-image:url(ui/blose.webp)}
+#end p{margin:0;text-align:center;color:var(--cr)}#eP{height:min(170px,22vh);object-fit:contain;align-self:center;transform-origin:50% 100%;animation:hop .6s infinite}#end.lose #eP{animation:none;transform:rotate(78deg) scale(.8);filter:saturate(.5)}
+#eT{font:900 27px/1.2 MG,sans-serif!important;background:var(--rd);border:4px solid var(--ik);box-shadow:inset 0 0 0 2px var(--gd);align-self:center;padding:5px 20px 8px;border-radius:8px;transform:rotate(-3deg)}
+.big{font-size:80px;line-height:.95;font-variant-numeric:tabular-nums;color:var(--gd)!important;-webkit-text-stroke:10px var(--ik);paint-order:stroke fill}
+#eW{gap:3px;text-align:center}#eW b{font-size:22px;color:var(--rd)}
+.name{display:grid;grid-template-columns:1fr 100px;gap:8px;flex:none}.name input{height:60px;border-radius:14px;border:4px solid var(--ik);padding:0 14px;font-size:17px;font-family:inherit;background:#fff6e2;color:var(--ik);-webkit-user-select:text;user-select:text}
+.two{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;flex:none;margin-bottom:5px}.two .go,.two .alt{height:60px}
+.cf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.cf i{position:absolute;top:-24px;width:11px;height:17px;animation:cf 2.6s linear infinite}@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-height:640px){.tabs button{height:54px}.tabs img{width:36px;height:36px}.stage{min-height:140px}.stage .fig{padding:10px 4px 6px;gap:5px}.fig img{height:calc((100% - 40px)*.8)}.fig .q{height:calc((100% - 40px)*.74);font-size:36px}.acts button{height:58px}.big{font-size:60px}}
+</style></head><body>
+<main id="app">
+  <div id="hud"><div><b id="nL">你</b><div class="lv" id="lL"></div></div><div id="clock">0.00</div><div class="r"><b id="nR">對手</b><div class="lv" id="lR"></div></div></div>
+  <canvas id="cv" aria-label="貨架對戰畫面"></canvas>
+  <section class="panel" id="home">
+    <div class="mach"><div class="bl" id="bl"></div><h1><small>華元</small>繼承之戰</h1>
+      <button class="stage" id="pickO"><span class="sun"></span><span class="fig"><img id="iO" alt=""><span class="tag" id="tO"></span></span><span class="fig"><span class="q">?</span><span class="tag">隨機對手</span></span><span class="vs">VS</span><span class="chg">換選手</span></button>
+      <div class="acts"><button id="go">開打<small>隨機對手</small></button><button id="raid"></button></div>
+    </div>
+    <button class="warb" id="warb"><span id="wH"></span><div class="strip" id="wS"></div></button>
+    <div class="tabs"><button id="tP"><img src="ui/i_dex.webp" alt="">選手</button><button id="tW"><img src="ui/i_ach.webp" alt="">地盤戰</button><button id="tH"><img src="ui/i_task.webp" alt="">玩法</button><button id="mute">聲音開</button><button id="quit">離開</button></div>
+  </section>
+  <section class="panel pg" id="list" hidden><div class="top"><b id="lT"></b><button id="back" aria-label="關閉">×</button></div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
+  <section class="panel pg" id="war" hidden><div class="top"><b>地盤爭奪戰</b><button id="warX" aria-label="關閉">×</button></div><div class="chips" id="wT"></div><div class="wbody" id="wB"></div></section>
+  <section class="panel pg" id="help" hidden><div class="top"><b>玩法</b><button id="helpX" aria-label="關閉">×</button></div><div class="wbody" style="padding-top:16px"><ul class="how">
+    <li><i>拉</i><div><b>往後拉，放開</b><span>像彈珠一樣衝出去，把對手撞下貨架</span></div></li>
+    <li><i>角</i><div><b>抓準角擊</b><span>拉著時包裝會轉，箭頭變金色的瞬間放開，力道最大</span></div></li>
+    <li><i>反</i><div><b>抓準反擊</b><span>對手的箭頭變白時放開，他飛得更遠，你退得更少，還會補力氣。強的對手會假裝要衝</span></div></li>
+    <li><i>力</i><div><b>省著用力氣</b><span>拉越滿越花力氣，紅色就是快沒力，撞不遠。對手沒力的時候最好打</span></div></li>
+    <li><i>關</i><div><b>貨架越來越難</b><span>撞下第一包後有罐頭擋路，最後一包貨架會變窄。罐頭也可以拿來躲</span></div></li>
+    <li><i>贏</i><div><b>先撞下架 3 次就贏</b><span>比誰最快。自己掉下去加 2 秒</span></div></li>
+    <li><i>搶</i><div><b>替陣營搶地盤</b><span>地圖一共 400 格，贏了搶、輸了掉。每天 3 次討伐可以自己挑對手</span></div></li></ul></div></section>
+  <section class="panel" id="vsp" hidden><div class="f e"><div class="reel" id="vR"></div><span class="tag" id="vE">？？？</span><span class="lvt" id="vL" hidden></span></div><div class="x">VS</div><div class="f m"><span class="say" id="vS"></span><img id="vM" alt=""><span class="tag" id="vN"></span></div></section>
+  <section class="panel" id="end" hidden><div class="cf" id="cf"></div><img id="eP" alt=""><p id="eT"></p><p class="big" id="eS"></p><p id="eD"></p>
+    <div class="how" id="eW" hidden></div>
+    <div class="name" id="eN" hidden><input id="nm" maxlength="12" placeholder="留個名字（2 到 12 字）" autocomplete="off"><button class="go" id="reg">登記</button></div>
+    <div class="two"><button class="go" id="again">再打一場</button><button class="alt" id="swap">回大廳</button></div><ol id="eL"></ol>
+  </section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+// ---------- 地盤戰規則（跟後端 netlify/lib/duelwar.mjs 同一份，由 build 貼進來） ----------
+// 2026-12-27 帳號B：《華元：繼承之戰》地盤戰規則。後端和試玩版共用同一份，改這裡就好（試玩版由 build 腳本貼進 duel/index.html）。
+// 博源 12/27 12:37：三國鼎立加一個其他。對手平常隨機，每人每天 3 次討伐可以自己挑。
+const CAMPS = [
+  { id: "oy", n: "蚵仔煎", flag: "001", c: "#b9d532", has: ["001", "002"] },
+  { id: "egg", n: "荷包蛋", flag: "031", c: "#46c2b3", has: ["031", "054", "051", "052", "053"] /* 12/27 13:04 博源：蛋系列都算荷包蛋 */ },
+  { id: "sq", n: "真魷味", flag: "065", c: "#e2447a", has: ["065", "069", "072"] /* 12/27 13:49 博源：玉黍叔、鹹蔬餅移回其他聯盟 */ },
+  { id: "etc", n: "其他聯盟", flag: "047", c: "#5b6fd8", has: [] },   // 沒列在上面的全部算這裡，焗烤起司當代表
+];
+const campOf = (id) => (CAMPS.find((c) => c.has.includes(id)) || CAMPS[3]).id;
+// 對手實力（12/27 13:58 博源：有的強、有的弱）：1 弱、2 普通、3 強。只影響當對手的時候，自己選誰都一樣
+const LEVEL = { "002": 3, "054": 3, "072": 3, "085": 3, "103": 3, "051": 1, "052": 1, "019": 1, "080": 1, "074": 1, "087": 1, "096": 1 };
+const levelOf = (id) => LEVEL[id] || 2;
+const WAR = {
+  // 地盤（12/27 13:56 博源）：一共 400 格，每個陣營 100 格開始。每場贏最多搶 3 格、輸最多掉 3 格，搶多少對方就少多少
+  LAND: 100, MAX: 3,
+  KEEP: 10,             // 大本營 10 格搶不走，不會有陣營整個消失
+  NIGHT: 5,             // 每天半夜，不到 100 格的陣營拿回最多 5 格，從最大的陣營拿（蚵仔煎沒有）
+  RAIDS: 3,             // 每人每天討伐幾次；討伐贏了直接算 3 格
+  FULL: 10,             // 每人每天前 10 勝、前 10 敗會動到地盤
+  // 貢獻分（只影響貢獻榜，不影響地盤）。LV：打贏普通 +2、強 +5
+  LV: [0, 0, 2, 5], BASE: 10, FAST: [[16, 5], [24, 3], [34, 1]], CLEAN: 2, AFTER: 1,   // 贏一場、越快越多、一次都沒掉下去；超過 10 勝之後每勝 1 分
+  MAXM: .5,             // 士氣：昨天勝場占比低於四分之一的陣營，今天貢獻分最多多 50%（蚵仔煎沒有）
+};
+const fresh = () => Object.fromEntries(CAMPS.map((c) => [c.id, WAR.LAND]));
+// 這場搶幾格：贏的人剩幾包就是幾格。打比自己小的陣營只能搶 1 格，免得大的一直吃小的
+function cells(land, a, b, left, raid) {
+  let n = raid ? WAR.MAX : Math.max(1, Math.min(WAR.MAX, left));
+  if (land[a] > land[b]) n = Math.min(n, 1);   // 模擬過：這樣就算一半的人都選同一家，別家也還有機會
+  return Math.max(0, Math.min(n, land[b] - WAR.KEEP));
+}
+function night(l) {
+  const land = { ...l };
+  for (const k of ["egg", "sq", "etc"].sort((a, b) => land[a] - land[b])) for (let i = 0; i < WAR.NIGHT && land[k] < WAR.LAND; i++) {
+    const top = Object.keys(land).filter((x) => x !== k).sort((a, b) => land[b] - land[a])[0]; if (land[top] <= WAR.LAND) break; land[top]--; land[k]++;
+  }
+  return land;
+}
+const TZ = 8 * 36e5, DAY = 864e5;
+const dayOf = (t) => new Date(t + TZ).toISOString().slice(0, 10);
+const ms = (d) => Date.parse(d + "T00:00:00Z");
+const addDay = (d, n) => new Date(ms(d) + n * DAY).toISOString().slice(0, 10);
+const weekStart = (d) => addDay(d, -((new Date(ms(d)).getUTCDay() + 6) % 7));   // 週一開始
+const monthStart = (d) => d.slice(0, 8) + "01";
+const nextMonth = (d) => addDay(monthStart(d), 32).slice(0, 8) + "01";
+const span = (a, b) => { const o = []; for (let d = a; d <= b; d = addDay(d, 1)) o.push(d); return o; };
+// 隨機對手：先隨機抽一個敵對陣營，再從裡面抽一包，三國才不會被「其他」的數量淹沒
+function randomFoe(me, ids, rnd = Math.random) {
+  const mine = campOf(me), cs = CAMPS.filter((c) => c.id !== mine), c = cs[(rnd() * cs.length) | 0], pool = ids.filter((i) => campOf(i) === c.id);
+  const bag = pool.flatMap((i) => Array([0, 1, 2, 3][levelOf(i)]).fill(i));   // 12/27 14:51 博源：隨機對手要更強。越強越常出現
+  return bag[(rnd() * bag.length) | 0];
+}
+// 贏一場的貢獻分
+function points(m, morale, already) {
+  if (already >= WAR.FULL) return WAR.AFTER;
+  const s = m.ms / 1000, f = WAR.FAST.find((x) => s < x[0]);
+  return Math.round((WAR.BASE + WAR.LV[levelOf(m.foe)] + (f ? f[1] : 0) + (m.falls ? 0 : WAR.CLEAN)) * (1 + morale));
+}
+// 照時間順序把一天的比賽跑一遍。e.win 1／0，e.left 贏的人剩幾包（0＝不動地盤）
+// f[陣營]=[貢獻分, 勝場, 敗場]，p[玩家]=[名字, 分, 勝, 最快毫秒, {陣營:分}, 敗]，w／m：這天結束時的本週／本月地盤
+function sumDay(evs, w0, m0) {
+  const f = {}, p = {}, w = { ...w0 }, m = { ...m0 }; CAMPS.forEach((c) => (f[c.id] = [0, 0, 0]));
+  for (const e of evs) {
+    const me = campOf(e.me), foe = campOf(e.foe), a = e.win ? me : foe, b = e.win ? foe : me;
+    if (e.left) for (const l of [w, m]) { const n = cells(l, a, b, e.left, e.raid && e.win); l[a] += n; l[b] -= n; }
+    const q = p[e.pid] || (p[e.pid] = ["", 0, 0, 1e9, {}, 0]); if (e.name) q[0] = e.name;
+    if (!e.win) { f[me][2]++; q[5]++; continue; }
+    f[me][0] += e.pts; f[me][1]++; q[1] += e.pts; q[2]++; if (levelOf(e.foe) === 3) q[3] = Math.min(q[3], e.ms); q[4][me] = (q[4][me] || 0) + e.pts;
+  }
+  return { f, p, w, m };
+}
+// 一段期間（週或月）的戰況
+function tally(days, land) {
+  const f = {}, p = {}; CAMPS.forEach((c) => (f[c.id] = [0, 0]));
+  days.forEach((d) => {
+    for (const k in f) { f[k][0] += d.f[k][1]; f[k][1] += d.f[k][2]; }
+    for (const k in d.p) { const s = d.p[k]; if (!s[2]) continue; const q = p[k] || (p[k] = [s[0], 0, 0, 1e9, {}]); if (s[0]) q[0] = s[0]; q[1] += s[1]; q[2] += s[2]; q[3] = Math.min(q[3], s[3]); for (const j in s[4]) q[4][j] = (q[4][j] || 0) + s[4][j]; }
+  });
+  const camps = CAMPS.map((c) => ({ id: c.id, land: land[c.id], wins: f[c.id][0], loss: f[c.id][1] })).sort((a, b) => b.land - a.land || b.wins - a.wins);
+  const people = Object.values(p).map((q) => ({ name: q[0] || "無名夜班", pts: q[1], wins: q[2], ms: q[3], fav: Object.entries(q[4]).sort((a, b) => b[1] - a[1])[0][0] }));
+  // 12/27 13:51 博源：每個陣營貢獻前五名（只算替那個陣營拿的分）
+  const tops = {}; CAMPS.forEach((c) => { tops[c.id] = Object.values(p).filter((q) => q[4][c.id]).map((q) => ({ name: q[0] || "無名夜班", pts: q[4][c.id] })).sort((a, b) => b.pts - a.pts).slice(0, 5); });
+  return { camps, tops, givers: [...people].sort((a, b) => b.pts - a.pts || a.ms - b.ms), fast: people.filter((q) => q.ms < 1e9).sort((a, b) => a.ms - b.ms) };
+}
+function moraleOf(camp, yesterday) {
+  const all = CAMPS.reduce((s, c) => s + yesterday.f[c.id][1], 0);
+  if (camp === "oy" || !all) return 0;
+  return Math.round(Math.max(0, Math.min(WAR.MAXM, (.25 - yesterday.f[camp][1] / all) * 2)) * 20) / 20;
+}
+// ---------- 可以調的數字 ----------
+const C={w:62,h:76,dt:1/120,shelf:[17,55,383,557],home:[[200,412],[200,200]],
+  pull:115,v0:260,v1:640,fric:880,drag:.35,rest:.5,corner:1.2,flat:0.5,spin:2.5,win:.24,cd:.35,lives:3,pen:2,respawn:.85,safe:.8,
+  ctr:.17,ctrF:1.25,   // 反擊：對手出手前幾秒內放開才算、多飛幾倍
+  can:{r:24,y:306,x:200,go:112,sp:1.25,rest:.75},small:[62,100,338,512],
+  st:{base:.12,full:.46,back:.3,min:.22,gain:.3},   // 力氣：每次出手扣多少（輕推少、拉滿多）、每秒回多少、沒力時最小力道、反擊成功回多少
+    // 第 2 包的罐頭、最後一包變窄的貨架
+  
+  lv:[0,{ai:[1.05,.88,.75],aim:.58,err:.11,cor:2,care:2,hunt:1.3},{ai:[.72,.6,.48],aim:.47,err:.06,cor:2,care:3,hunt:1.8},{ai:[.46,.37,.3],aim:.4,err:.03,cor:1,fake:1,care:3,hunt:2.4}]};
+// 選手：編號、品名、寬高比、代表色。圖在 img/編號.webp，選到才下載；選單用一張小圖 img/thumbs.webp
+const ROS=[["001","蚵仔煎",0.855,"#b9c833"],
+  ["002","辣味蚵仔煎",0.859,"#f0a03c"],
+  ["031","香煎荷包蛋",0.758,"#5ac8c1"],
+  ["054","皮蛋豆腐",0.695,"#cbab6b"],
+  ["051","茶葉蛋",0.695,"#94c850"],
+  ["052","蔥花蛋",0.699,"#d5b049"],
+  ["053","番茄炒蛋",0.695,"#c8443b"],
+  ["065","真魷味紅燒",0.844,"#c8bb47"],
+  ["069","真魷味濃醬燒",0.863,"#c83e55"],
+  ["072","真魷味非常香辣",0.855,"#c8365d"],
+  ["047","焗烤起司",0.75,"#e2d95e"],
+  ["019","鹽之花",0.965,"#c8925c"],
+  ["080","玉黍叔漢堡",0.812,"#c88449"],
+  ["083","玉黍叔濃經典",0.867,"#c88c4f"],
+  ["085","玉黍叔甜辣",0.863,"#c88a43"],
+  ["074","鹹蔬餅",0.734,"#c8a868"],
+  ["078","鹹蔬餅濃椒鹽",0.855,"#c8ad6f"],
+  ["087","三色野菜園",0.867,"#c88e55"],
+  ["096","蝦肉蝦餅",0.719,"#4e72c8"],
+  ["101","真的蝦胡椒蝦",0.863,"#d3675b"],
+  ["103","真的蝦韓式甜辣",0.859,"#c85144"]];
+const IDS=ROS.map(r=>r[0]),CAMP=Object.fromEntries(CAMPS.map(c=>[c.id,c]));
+const TEAM={};ROS.forEach(([id,n,r,c],i)=>{TEAM[id]={n,c,i,r,img:"img/"+id+".webp"}});
+const CATS=[["全部",()=>1],...CAMPS.map(c=>[c.n,id=>campOf(id)===c.id])];
+const load=k=>{const T=TEAM[k];if(T.im)return;const i=new Image();T.im=i;i.onload=()=>{T.ok=true;kick()};i.onerror=()=>{T.im=null};i.src=T.img};
+let save={r:[],n:0,pick:"001"};
+try{const s=JSON.parse(localStorage.getItem("duel4"));if(s&&Array.isArray(s.r)&&IDS.includes(s.pick))save=s}catch(_){}
+const store=()=>{try{localStorage.setItem("duel4",JSON.stringify(save))}catch(_){}};
+// ---------- 聲音（程式合成，不用音檔） ----------
+let AC=null,mute=false,nb=null;
+const snd=(f0,f1,d,v,type="triangle")=>{if(!AC||mute)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)};
+const crunch=(d,v,f)=>{if(!AC||mute)return;if(!nb){nb=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const t=AC.currentTime,s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;b.type="bandpass";b.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(AC.destination);s.start(t);s.stop(t+d)};
+let bT=0,bN=0,bI=0;
+const MEL=[72,0,76,79,0,76,72,0,74,0,77,81,0,77,74,0,76,0,79,84,0,79,76,74,72,76,79,76,74,71,67,0],BAS=[48,55,48,55,50,57,50,57,52,59,52,59,43,50,43,47];
+const bgm=()=>{const go=AC&&!mute&&!document.hidden&&G;if(!go){clearInterval(bI);bI=0;return}if(bI)return;bT=AC.currentTime+.05;
+  const note=(m,t,d,v,ty)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)};
+  bI=setInterval(()=>{if(AC.currentTime>bT+1)bT=AC.currentTime+.05;while(bT<AC.currentTime+.25){const m=MEL[bN%32];if(m)note(m,bT,.13,.028,"square");if(!(bN%2))note(BAS[(bN/2)%16],bT,.2,.07,"triangle");bN++;bT+=.135}},90)};
+document.addEventListener("visibilitychange",()=>bgm());
+// ---------- 規則 ----------
+let G=null;
+const LV=()=>C.lv[levelOf(G.foe)];   // 這場對手的實力
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const offCorner=(b,dir)=>{const q=Math.atan2(b.h,b.w);let m=9;for(const c of[q,Math.PI-q,Math.PI+q,-q]){const d=wrap(dir-b.a-c);if(Math.abs(d)<Math.abs(m))m=d}return m};   // 離最近的角差幾度（弧度）
+const mk=(k,i)=>({k,i,w:C.w,h:C.h,x:C.home[i][0],y:C.home[i][1],a:0,vx:0,vy:0,va:0,cd:0,safe:0,fall:0,st:1,lives:C.lives,shot:0,hurt:0});
+let seed=1;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const newGame=(me,foe)=>{seed=+dayOf(Date.now()).replace(/-/g,"");acc=0;G={me,foe,mode:"count",t:0,cheer:0,crowd:[me,foe].map(x=>IDS.filter(i=>campOf(i)===campOf(x))),say:null,clock:0,pen:0,falls:0,corners:0,shots:0,b:[mk(me,0),mk(foe,1)],aim:null,ai:{t:.7,aim:null,n:0},fl:[],pt:[],bang:[],shake:0,stop:0,tip:save.n<1,stage:1,canT:0,canH:0,ctrs:0,sh:[...C.shelf],low:0,can:0,fr:0,t0:performance.now()};ev("start",levelOf(foe))};
+// 匿名數據：只傳數字給主遊戲，跟著那一局的統計一起送（不含名字、玩家編號）。試玩版不送
+const ev=(k,v)=>{if(INGAME)try{parent.postMessage({duel:"ev",k,v},"*")}catch(_){}};
+// 一場：自己、對手、實力、結果（1 贏 0 輸 2 中途離開）、秒數、自己掉幾次、對手掉幾次、出手、角擊、反擊、沒力出手、撞罐頭、討伐、幀數、有沒有連線
+const evGame=res=>{if(!G||G.ev||G.mode==="count")return;G.ev=1;const s=G.clock,d=G.b.map(b=>C.lives-b.lives);ev("game",[+G.me,+G.foe,levelOf(G.foe),res,Math.round((s+G.pen)*10)/10,d[0],d[1],G.shots,G.corners,G.ctrs,G.low,G.can,run&&run.raid?1:0,s>2?Math.round(G.fr/s):0,run&&run.token?1:0])};
+const say=(s,x,y,c,z=30)=>G.fl.push({s,x:Math.max(90,Math.min(310,x)),y,c,z,a:1});
+const crumbs=(x,y,n)=>{for(let i=0;i<n&&G.pt.length<60;i++){const q=Math.random()*6.283,v=60+Math.random()*260;G.pt.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,r:q,w:4+Math.random()*6,a:1})}};
+// 每撞下對手一包，貨架就變難一級：1 空的、2 有罐頭滑來滑去、3 貨架變窄。只看比賽時間，不看運氣，大家都一樣
+const canAt=(t=G.clock)=>{const c=C.can,go=G.stage>2?c.go*.55:c.go,q=(t-G.canT)*c.sp;return{x:c.x+Math.sin(q)*go,y:c.y,vx:Math.cos(q)*go*c.sp}};
+const hitCan=b=>{const c=canAt(),r=C.can.r,cs=Math.cos(b.a),sn=Math.sin(b.a),dx=c.x-b.x,dy=c.y-b.y,lx=dx*cs+dy*sn,ly=-dx*sn+dy*cs,qx=Math.max(-b.w/2,Math.min(b.w/2,lx)),qy=Math.max(-b.h/2,Math.min(b.h/2,ly));
+  let ex=lx-qx,ey=ly-qy,d=Math.hypot(ex,ey);if(d>=r)return;if(d<.01){const m=Math.hypot(dx,dy)||1;ex=(dx*cs+dy*sn)/m;ey=(-dx*sn+dy*cs)/m;d=1e-3}else{ex/=d;ey/=d}
+  const nx=ex*cs-ey*sn,ny=ex*sn+ey*cs,rx=qx*cs-qy*sn,ry=qx*sn+qy*cs;b.x-=nx*(r-d);b.y-=ny*(r-d);
+  const rv=(b.vx-b.va*ry-c.vx)*nx+(b.vy+b.va*rx)*ny;if(rv<=0)return;const xa=rx*ny-ry*nx,j=(1+C.can.rest)*rv/(1+xa*xa/iner(b));b.vx-=nx*j;b.vy-=ny*j;b.va-=xa*j/iner(b)*.7;
+  if(rv>90){if(!b.i)G.can++;G.shake=Math.max(G.shake,3);G.canH=.2;snd(900,420,.18,.16,"square");crumbs(c.x-nx*r,c.y-ny*r,4)}};
+// 對手出手前先在心裡跑一次：衝出去會不會先撞到罐頭、碰不碰得到你、停在哪裡、會不會自己掉下去
+const tryShot=(E,P,dir,p,wait)=>{const v=C.v0+C.v1*p,D=1/60,sh=G.stage>2?C.small:C.shelf,R=C.can.r+C.h/2;let x=E.x,y=E.y,vx=Math.cos(dir)*v,vy=Math.sin(dir)*v,t=G.clock+wait,hit=0,can=0;
+  for(let i=0;i<150;i++){x+=vx*D;y+=vy*D;t+=D;const s=Math.hypot(vx,vy),n=Math.max(0,s*(1-C.drag*D)-C.fric*D);if(n<=0)break;vx*=n/s;vy*=n/s;
+    if(G.stage>1&&!hit){const c=canAt(t);if(Math.hypot(c.x-x,c.y-y)<R){can=1;break}}
+    if(P&&!hit&&Math.hypot(P.x-x,P.y-y)<C.h*.9){hit=n;break}
+    if(x<sh[0]||x>sh[2]||y<sh[1]||y>sh[3])return{fall:1,can,hit,x,y}}
+  return{fall:0,can,hit,x,y,edge:Math.min(x-sh[0],sh[2]-x,y-sh[1],sh[3]-y)}};
+const think=(E,P,d,wait)=>{const L=LV(),D=Math.hypot(P.x-E.x,P.y-E.y),base=Math.atan2(P.y-E.y,P.x-E.x);let p=power(E,Math.max(.35,Math.min(1,D/330)));
+  const a=tryShot(E,P,base+d.e,p,wait);
+  if(!a.can&&!a.fall){let f=0;if(G.ai.n%3<L.care)while((f=tryShot(E,null,base+d.e,p,wait).fall)&&p>.3)p-=.08;if(!f)return{dir:base+d.e,p,go:1}}   // 你要是躲開，他會不會衝過頭：越強越會收力
+  let best=null,bs=-1e9;for(let i=0;i<16;i++)for(const q of[.12,.3,.5]){const dir=base+i*Math.PI/8,r=tryShot(E,P,dir,q,wait);if(r.can||r.fall||r.hit||r.edge<50)continue;   // 路被罐頭擋住：先挪到打得到你的位置
+    const c=canAt(G.clock+wait+1.1),lx=P.x-r.x,ly=P.y-r.y,m=Math.hypot(lx,ly)||1,u=Math.max(0,Math.min(1,((c.x-r.x)*lx+(c.y-r.y)*ly)/m/m)),gap=Math.hypot(r.x+lx*u-c.x,r.y+ly*u-c.y),z=Math.min(gap,90)+Math.min(r.edge,90)*.5-q*20;if(z>bs){bs=z;best={dir,p:q,go:0}}}
+  return best};
+const stageUp=()=>{G.stage=C.lives+1-G.b[1].lives;if(G.stage===2)G.canT=G.clock;say(G.stage===2?"小心罐頭！":"貨架變窄了！",200,G.stage===2?250:240,"#ffc233",40);snd(420,840,.3,.12,"square")};
+// 力氣：兩邊規則一樣。力氣不夠，拉再滿也只有剩下的力道
+const power=(b,p)=>Math.min(p,Math.max(C.st.min,(b.st-C.st.base)/C.st.full));
+const launch=(b,dir,p,corner)=>{b.ctr=0;p=power(b,p);b.st=Math.max(0,b.st-C.st.base-C.st.full*p);const v=C.v0+C.v1*p;b.vx=Math.cos(dir)*v;b.vy=Math.sin(dir)*v;b.va=corner?0:(b.i?-1:1)*(1+p*2);b.shot=corner?2:1;b.cd=C.cd;snd(corner?520:300,corner?1100:520,.12,.12);crunch(.12,.25,2400)};
+const verts=b=>{const c=Math.cos(b.a),s=Math.sin(b.a),w=b.w/2,h=b.h/2;return[[w,h],[-w,h],[-w,-h],[w,-h]].map(([x,y])=>[b.x+x*c-y*s,b.y+x*s+y*c])};
+const inside=(p,b)=>{const c=Math.cos(b.a),s=Math.sin(b.a),x=p[0]-b.x,y=p[1]-b.y;return Math.abs(x*c+y*s)<=b.w/2+.5&&Math.abs(-x*s+y*c)<=b.h/2+.5};
+const iner=b=>(b.w*b.w+b.h*b.h)/12;
+const collide=(A,B)=>{   // 兩個會旋轉的長方形相撞（分離軸）
+  const va=verts(A),vb=verts(B);let best=1e9,n=null;
+  for(const b of[A,B])for(const q of[b.a,b.a+Math.PI/2]){const x=Math.cos(q),y=Math.sin(q);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const p of va){const d=p[0]*x+p[1]*y;a0=Math.min(a0,d);a1=Math.max(a1,d)}for(const p of vb){const d=p[0]*x+p[1]*y;b0=Math.min(b0,d);b1=Math.max(b1,d)}
+    const o=Math.min(a1,b1)-Math.max(a0,b0);if(o<=0)return;if(o<best){best=o;const s=(B.x-A.x)*x+(B.y-A.y)*y<0?-1:1;n=[x*s,y*s]}}
+  const ps=[...va.filter(p=>inside(p,B)),...vb.filter(p=>inside(p,A))];const c=ps.length?[ps.reduce((s,p)=>s+p[0],0)/ps.length,ps.reduce((s,p)=>s+p[1],0)/ps.length]:[(A.x+B.x)/2,(A.y+B.y)/2];
+  A.x-=n[0]*best/2;A.y-=n[1]*best/2;B.x+=n[0]*best/2;B.y+=n[1]*best/2;
+  const ra=[c[0]-A.x,c[1]-A.y],rb=[c[0]-B.x,c[1]-B.y],rv=(B.vx-B.va*rb[1]-A.vx+A.va*ra[1])*n[0]+(B.vy+B.va*rb[0]-A.vy-A.va*ra[0])*n[1];
+  if(rv>=0)return;
+  const xa=ra[0]*n[1]-ra[1]*n[0],xb=rb[0]*n[1]-rb[1]*n[0];
+  const j=-(1+C.rest)*rv/(2+xa*xa/iner(A)+xb*xb/iner(B));
+  // 角擊：被撞的人飛更遠，出手的人少退一點
+  const ct=A.ctr&&A.shot,ka=(B.shot===2&&B.shot>=A.shot?C.corner:A.shot===2?.45:C.flat)*(ct?.5:1),kb=ct?Math.min(2.3,(A.shot===2?C.corner:C.flat)*C.ctrF):A.shot===2&&A.shot>=B.shot?C.corner:B.shot===2?.45:C.flat;
+  A.vx-=n[0]*j*ka;A.vy-=n[1]*j*ka;B.vx+=n[0]*j*kb;B.vy+=n[1]*j*kb;A.va-=xa*j/iner(A)*.7;B.va+=xb*j/iner(B)*.7;
+  if(-rv>90){const big=A.shot===2||B.shot===2||ct;if(ct){G.ctrs++;A.ctr=0;A.st=Math.min(1,A.st+C.st.gain);G.ai.aim=null;G.ai.t=Math.max(G.ai.t,.5);G.b[1].hurt=.25;say(A.shot===2?"反擊角擊！":"反擊！",c[0],c[1]-34,"#8ff0dc",48)}G.bang.push({x:c[0],y:c[1],a:1,big,q:Math.random()*6});crumbs(c[0],c[1],big?16:7);G.shake=big?12:5;G.stop=big?.07:.025;crunch(big?.25:.12,big?.9:.5,big?700:1300);snd(big?180:260,50,.16,.2);
+    if(A.shot===2||B.shot===2){const s=A.shot===2?A:B;if(!ct)say("角擊！",c[0],c[1]-34,"#ffc233",44);if(!s.i)G.corners++}
+    const h=A.shot?B:A;h.hurt=.18;A.shot=B.shot=0}};
+const drop=b=>{b.fall=.001;b.shot=0;b.lives--;const mine=!b.i;G.cheer=1.4;{const w=G.b[1-b.i];G.say={b:w,s:talk(w.k,b.k,true),t:2}}if(mine){G.pen+=C.pen;G.falls++;G.aim=null}else G.ai.aim=null;
+  say(mine?"掉下去了 +"+C.pen+" 秒":"下架！",b.x,Math.max(120,Math.min(500,b.y)),mine?"#ffd0c0":"#fff8e6",mine?30:50);snd(600,80,.5,.16);
+  if(b.lives<=0){G.mode="over";G.t=0;G.won=!mine}};
+const move=(b,dt)=>{
+  if(b.fall){b.fall+=dt;b.x+=b.vx*dt*.6;b.y+=b.vy*dt*.6;b.a+=b.va*dt+dt*3;if(b.fall>C.respawn&&b.lives>0){const l=b.lives;Object.assign(b,mk(b.k,b.i),{lives:l,safe:C.safe});if(b.i)stageUp()}return}
+  b.cd=Math.max(0,b.cd-dt);b.st=Math.min(1,b.st+C.st.back*dt);b.safe=Math.max(0,b.safe-dt);b.hurt=Math.max(0,b.hurt-dt);
+  b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;
+  const v=Math.hypot(b.vx,b.vy);if(v>0){const n=Math.max(0,v*(1-C.drag*dt)-C.fric*dt);b.vx*=n/v;b.vy*=n/v;if(n<70)b.shot=0}
+  b.va*=Math.exp(-3.2*dt);
+  const[x0,y0,x1,y1]=G.sh;if(G.slide){b.x=Math.max(x0+2,Math.min(x1-2,b.x));b.y=Math.max(y0+2,Math.min(y1-2,b.y))}if(b.x<x0||b.x>x1||b.y<y0||b.y>y1){if(b.safe&&v<5){b.x=C.home[b.i][0];b.y=C.home[b.i][1]}else drop(b)}};
+const ready=b=>!b.fall&&b.cd<=0;
+const fire=()=>{const a=G.aim,b=G.b[0];G.aim=null;if(!a||a.p<.08||!ready(b)||G.mode!=="play")return;G.shots++;if(b.st<.4)G.low++;const d=G.ai.aim,c=d&&!d.fake&&d.t>=LV().aim-C.ctr;launch(b,a.dir,a.p,Math.abs(offCorner(b,a.dir))<C.win);if(c){b.ctr=1;snd(700,1400,.1,.14,"square")}};
+const step=dt=>{
+  G.fl=G.fl.filter(f=>(f.a-=dt*1.15)>0);G.bang=G.bang.filter(f=>(f.a-=dt*4)>0);G.pt=G.pt.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-3*dt;p.vy*=1-3*dt;return(p.a-=dt*1.4)>0});G.shake=Math.max(0,G.shake-dt*45);G.cheer=Math.max(0,G.cheer-dt);if(G.say&&(G.say.t-=dt)<=0)G.say=null;
+  if(G.stop>0){G.stop-=dt;if(G.mode==="play")G.clock+=dt;return}
+  G.t+=dt;
+  if(G.mode==="count"){if(G.t>=1.8){G.mode="play";say("開打！",200,300,"#fff8e6",64);snd(500,1000,.25,.12)}return}
+  if(G.mode==="over"){G.b.forEach(b=>b.lives>0||b.fall<2?move(b,dt):0);if(G.t>1.5&&!G.shown){G.shown=true;finish()}return}
+  G.clock+=dt;const[P,E]=G.b,n=1;G.canH=Math.max(0,G.canH-dt);G.slide=false;if(G.stage>2)for(let i=0;i<4;i++){const d=C.small[i]-G.sh[i];if(d){G.slide=true;G.sh[i]+=Math.sign(d)*Math.min(Math.abs(d),45*dt)}}
+  if(G.aim&&G.aim.p>=.08&&!P.fall)P.a+=C.spin*dt;   // 拉著的時候包裝慢慢轉，要抓角對準的瞬間
+  for(let i=0;i<n;i++){move(P,dt/n);move(E,dt/n);if(G.mode!=="play")return;if(G.stage>1){if(!P.fall)hitCan(P);if(!E.fall)hitCan(E)}if(!P.fall&&!E.fall&&!P.safe&&!E.safe)collide(P,E)}
+  // 對手：每次出手前紅色箭頭會先亮 0.6 秒，每三次有一次是角擊（固定的，不看運氣）
+  const A=G.ai;if(E.fall||P.fall){A.aim=null;A.t=Math.max(A.t,.35);return}
+  if(A.aim){A.aim.t+=dt;const d=A.aim;if(d.t<LV().aim*.55||!d.set){const w=LV().aim-d.t;if(d.t>=LV().aim*.55)d.set=1;if(d.set||(d.k=(d.k||0)-1)<0){d.k=11;const m=think(E,P,d,w);if(!m){A.aim=null;A.t=.2;return}d.dir=m.dir;d.p=m.p;d.go=m.go}else if(d.go)d.dir=Math.atan2(P.y-E.y,P.x-E.x)+d.e}if(d.corner&&d.go){const o=offCorner(E,d.dir);E.a+=o*Math.min(1,dt*9)}
+    if(d.fake&&d.t>=LV().aim*.72){d.fake=false;d.set=0;d.t=LV().aim*.2;d.e=-d.e;snd(260,160,.12,.1)}
+    if(d.t>=LV().aim){A.aim=null;A.n++;launch(E,d.dir,d.p,d.corner&&d.go);A.t=LV().ai[C.lives-E.lives]||.8}}
+  else if((A.t-=dt*(LV().hunt&&(P.st<.35||Math.min(P.x-G.sh[0],G.sh[2]-P.x,P.y-G.sh[1],G.sh[3]-P.y)<70)?LV().hunt:1))<=0&&ready(E)&&Math.hypot(E.vx,E.vy)<60)A.aim={t:0,e:(rnd()*2-1)*LV().err,dir:0,corner:A.n%LV().cor===LV().cor-1,fake:!!LV().fake&&A.n%4===2}};
+const TITLE=[[15,"貨架之王"],[21,"神彈手"],[29,"脆片高手"],[42,"還算酥脆"],[1e9,"有點受潮"]];
+// 連線：放進《洋芋片的凝視》後用 /api/duel。連不到（試玩版）就用同一套規則記在這支手機
+const API=new URL("../api/duel",location.href).href,INGAME=/in|war/.test(location.hash)&&parent!==window;
+let W=null,online=false,run=null;
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(_){}return null};
+const pid=()=>{let p=ls("pgDev");if(!p){p=Math.random().toString(36).slice(2)+Date.now().toString(36);ls("pgDev",p)}return p};   // 跟主遊戲同一個編號、同一個名字
+const myName=()=>ls("nightshift_name")||"";
+const call=async(q,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);try{const r=await fetch(API+q,body?{method:"POST",body:JSON.stringify(body),signal:c.signal}:{cache:"no-store",signal:c.signal});const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||""),{api:r.status<500});return j}finally{clearTimeout(t)}};
+const loc=()=>{let a=[];try{a=JSON.parse(ls("duelwar2"))||[]}catch(_){}return a};
+// 地盤：把這支手機的比賽從這個月第一天照順序跑一遍，跟後端同一套算法
+const localWar=()=>{const a=loc(),t=dayOf(Date.now()),w=weekStart(t),m=monthStart(t),D={};let y=null;for(const d of span(w<m?w:m,t)){y=D[d]=sumDay(a.filter(e=>e.day===d),d===w||!y?fresh():night(y.w),d===m||!y?fresh():night(y.m))}
+  const ye=D[addDay(t,-1)]||sumDay([],fresh(),fresh()),mk=(x,e,k)=>{const r=tally(span(x,t).map(d=>D[d]),y[k]);r.camps.forEach(c=>c.up=Math.round(moraleOf(c.id,ye)*100));return{from:x,end:e,...r}};
+  return{week:mk(w,addDay(w,7),"w"),month:mk(m,nextMonth(t),"m"),champ:{week:{id:null},month:{id:null}},raids:WAR.RAIDS-(+(ls("duelraid"+t)||0)),day:y,ye}};
+const refresh=async()=>{try{W=await call("?pid="+pid());online=true}catch(_){W=localWar();online=false;if(INGAME)parent.postMessage({duel:"war",war:{week:W.week,month:W.month,champ:W.champ}},"*")}show();if(!$("war").hidden)warUI()};
+// 嗆聲：開場和撞下架的時候講
+// 蚵仔煎的句子 12/27 13:44 博源審過：open 開場、king 業績王（開場和撞下架都會講）、hit 撞下架、egg／sq／etc 專門嗆那個陣營
+const TALK={oy:{open:["我煎厲害！","好久不煎！","煎在弦上，準備發射！","看我煎招拆招！","不煎不散！","煎持到底，絕不下架！","今天讓你煎識一下！","冤家路窄，又煎面了！","我的煎法，快到看不清！","覺得煎熬？還沒開始呢！"],
+  king:["業績第一，顯而易煎！","業績最好，就這麼煎單！","業績冠軍，煎不可摧！","業績王駕到，還不煎禮？","店長推煎，就是我！","業績又第一，煎笑了！","我是公司的中煎分子！","業績報表，煎證一切！"],
+  hit:["再煎！","一煎命中！","立竿煎影！","活煎鬼了吧！","煎好就收！","高下立煎！","眼不煎為淨！"],
+  egg:["沒人愛你！","誰偷放屁？","煎你一面，就夠了！","蛋，我煎多了！"],
+  sq:["沒魷用的！","魷點厲害！","真魷？煎真章！","海鮮？我煎多識廣！"],
+  etc:["根本沒人知道你們！","我一煎扛起業績！","你們是誰？你們跟我同公司嗎？"]},
+ egg:{   // 荷包蛋 12/27 13:46 博源審過
+  open:["蛋定，我會贏！","別蛋心，輕輕撞而已！","你好大的蛋子！","我渾身是蛋！","蛋刀直入，開打！","我蛋無虛發！","蛋挑就蛋挑！","我很搗蛋，小心點！","蛋弓拉滿，準備發射！","蛋蛋的殺氣，聞到沒？"],
+  king:["我紅到韓國去了，你呢？","早餐店的主角，就是我！","加我，要加十塊！","誰蛋敢擋我？","重責大任，我來蛋！"],
+  hit:["滾蛋！","完蛋了吧！","雞飛蛋打，你輸了！","蛋出去囉！","太平蛋了，下一個！","一蛋出手，回不去了！","慘蛋收場！","生蛋快樂，慢走！"],
+  oy:["沒有蛋，你煎得起來嗎？","沒人愛？大家都說要加蛋！","放屁的是你，我是香的！"],
+  sq:["腳再多，也是軟腳！","別魷豫了，快下去！"],
+  etc:["沒蛋的，站旁邊！","你們加起來，零蛋！"]},sq:{   // 真魷味 12/27 13:48 博源審過
+  open:["真魷兩下子！","魷我在，你別想贏！","魷備而來！","魷種就過來！","魷本事，就別躲！","冤魷頭，債有主！","魷勇無謀？我兩個都有！","我很魷默，但不手軟！","魷戲開始！","加魷！我幫自己喊的！"],
+  king:["魷口皆碑，就是我！","魷目共睹，我最強！","名氣？我魷的是！","不用懷疑，就是魷底氣！","魷圖魷真相！"],
+  hit:["魷去無回！","炒魷魚！你被開除了！","魷始有終，送你下架！","下去魷一圈吧！","你也魷今天！","魷夠慘！","後會魷期！","沒魷下次了！"],
+  oy:["業績好？我魷意見！","沒魷用？你才沒魷朋友！"],
+  egg:["軟腳？我十隻腳，你沒半隻！","我沒魷豫，我在瞄準！","蛋再圓，也魷破的時候！"],
+  etc:["人多，魷什麼用！","魷眼不識泰山！"]},etc:{own:{   // 其他聯盟：每種餅乾講自己的梗
+  "047":["焗勢已定！","起司回生！","起司洶洶，殺過來了！","顧全大焗，你先下去！","我牽絲，你牽拖！"],
+  "019":["廢話少鹽！","鹽出必行！","鹽之有理，你該下架！","一鹽難盡，你輸了！","事態鹽重了！"],
+  "080":["你準備黍了沒？","叔可忍，我不可忍！","願賭服黍！","冠軍就是黍於我！","叫叔叔，就放過你！"],
+  "074":["鹹話少說！","鹹人免進！","別鹹我小包！","你蔬了！"],
+  "087":["你菜我會怎麼打？","菜不怕你！","恭喜發菜，慢走！","人外有人，菜外有菜！"],
+  "101":["蝦毀？這樣就倒了！","蝦死你！","大蝦駕到！","蝦次再來！","你蝦了嗎？我在這！"]},
+  oy:["同公司啦！我坐你隔壁！"],sq:["人多就是有用！"]}};
+const bags={},pull=(k,a)=>{if(!bags[k]||!bags[k].length)bags[k]=shuf([...a]);return bags[k].pop()},shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};   // 同一組講完才會重複
+const talk=(id,foe,hit)=>{const c=campOf(id),T=TALK[c],f=foe&&campOf(foe);if(T.own){const o={"083":"080","085":"080","078":"074","096":"101","103":"101"}[id]||id;return T[f]&&Math.random()<.3?pull(c+f,T[f]):pull(c+o,T.own[o])}if(f&&T[f]&&(!hit||Math.random()<.5)){const legs=TEAM[id].n.startsWith("真魷味");return pull(c+f+legs,T[f].filter(x=>legs||!x.includes("十隻腳")))}return hit?pull(c+"h",[...T.hit,...T.king]):pull(c+"o",[...T.open,...T.king])},wait=ms=>new Promise(r=>setTimeout(r,ms));
+const cell=(id,z)=>{const i=TEAM[id].i;return`<i class="th" style="background-position:${-(i%13)*72}px ${-Math.floor(i/13)*78}px"></i>`};
+const intro=raid=>{const me=save.pick,pool=IDS.filter(i=>campOf(i)!==campOf(me));$("home").hidden=$("end").hidden=$("list").hidden=true;$("vsp").hidden=false;$("vM").src=TEAM[me].img;$("vN").textContent=TEAM[me].n;$("vS").textContent=talk(me,raid);$("vE").textContent=raid?TEAM[raid].n:"？？？";$("vL").hidden=true;load(me);
+  let n=0;const spin=raid?0:setInterval(()=>{$("vR").innerHTML=cell(pool[n++%pool.length]);snd(520+n%4*60,480,.04,.03,"square")},75);if(raid)$("vR").innerHTML=cell(raid);const t0=performance.now();
+  return async foe=>{load(foe);await wait(Math.max(0,(raid?500:950)-(performance.now()-t0)));clearInterval(spin);$("vR").innerHTML=`<img class="land" src="${TEAM[foe].img}" alt="">`;$("vE").textContent=TEAM[foe].n;{const l=levelOf(foe),e=$("vL");e.className="lvt lv"+l;e.textContent="實力 "+LVN[l];e.hidden=false}if(!raid)$("vS").textContent=talk(me,foe);snd(300,900,.2,.12);crunch(.15,.4,1200);await wait(1350)}};
+const begin=async raid=>{try{AC=AC||new(window.AudioContext||webkitAudioContext)();AC.resume()}catch(_){}
+  $("go").disabled=$("raid").disabled=true;run=null;let foe=raid;const vs=intro(raid);
+  try{const j=await call("",{start:1,me:save.pick,pid:pid(),raid});foe=j.foe;run={token:j.token,raid:!!raid};online=true;if(raid&&W)W.raids=j.raids}
+  catch(e){if(e.api&&raid){$("go").disabled=false;$("vsp").hidden=true;$("home").hidden=false;$("raid").innerHTML="討伐<small></small>";$("raid").lastChild.textContent=e.message;setTimeout(show,2200);return}
+    foe=raid||randomFoe(save.pick,IDS);run={local:1,raid:!!raid};if(raid){const k="duelraid"+dayOf(Date.now());ls(k,+(ls(k)||0)+1);if(W)W.raids--}}
+  await vs(foe);if($("vsp").hidden)return;$("vsp").hidden=true;start(save.pick,foe)};
+const report=async bye=>{const r=run;if(!r||r.sent||!G||(!G.shown&&!bye))return;r.sent=true;const win=G.won?1:0,t=Math.round((G.clock+G.pen)*1000),name=myName()||"無名夜班",falls=C.lives-G.b[0].lives,downs=C.lives-G.b[1].lives,left=win?3-falls:3-downs,box=$("eW"),me=campOf(G.me),fo=campOf(G.foe);
+  const body={token:r.token,win,ms:t,falls,downs,shots:G.shots,name,pid:pid()};
+  if(bye){if(r.token)try{navigator.sendBeacon(API,JSON.stringify(body))}catch(_){}else keep();return}   // 打到一半跑掉算輸
+  function keep(){const w=localWar(),d=dayOf(Date.now()),o=w.day.p[pid()]||["",0,0,0,{},0],full=(win?o[2]:o[5])>=WAR.FULL,m=moraleOf(me,w.ye),e={day:d,pid:pid(),name,me:G.me,foe:G.foe,win,left:full?0:left,raid:r.raid,ms:t,pts:win?points({ms:t,falls,foe:G.foe},m,o[2]):0},n=e.left?cells(w.day.w,win?me:fo,win?fo:me,e.left,r.raid&&win):0,a=loc();a.push(e);ls("duelwar2",JSON.stringify(a.slice(-600)));const z=localWar().week,i=z.camps.findIndex(c=>c.id===me);return{win,pts:e.pts,cells:n,full,morale:Math.round(m*100),rank:i+1,land:z.camps[i].land}}
+  box.hidden=false;box.textContent="登記戰功中…";let j;
+  if(r.token){try{j=await call("",body);if(j.renamed&&myName())ls("nightshift_name",j.name)}catch(e){box.textContent=e.message||"連不上，這場沒有登記到";return}}else j=keep();
+  const c=CAMP[me],f=CAMP[fo];box.textContent="";
+  [win?`替${c.n}陣營拿下 ${j.pts} 分${j.morale?`（士氣 +${j.morale}%）`:""}`:`${f.n}陣營搶走 ${j.cells} 格`,win?(j.cells?`從${f.n}搶到 ${j.cells} 格地盤`:j.full?"今天已經搶滿 10 場，明天再衝":`${f.n}只剩大本營，搶不動了`):j.cells?"贏回來就好，再打一場！":"這場沒有掉地盤",`${c.n}本週第 ${j.rank} 名，${j.land} 格`].forEach((x,i)=>{const p=document.createElement(i?"span":"b");p.textContent=x;box.append(p)});
+  if(!r.token){const p=document.createElement("span");p.className="small";p.textContent=INGAME?"連不上，這場只記在這支手機":"試玩版：還沒連線，只算這支手機";box.append(p)}};
+const finish=()=>{evGame(G.won?1:0);const s=G.clock+G.pen;save.n++;$("end").classList.toggle("lose",!G.won);$("cf").hidden=!G.won;$("eP").src=TEAM[G.me].img;$("end").scrollTop=0;$("eL").innerHTML="";$("eW").hidden=$("eN").hidden=true;
+  if(G.won){const id=Date.now();save.r.push({s,k:G.me,f:G.foe,id});save.r.sort((a,b)=>a.s-b.s);const best=save.r[0].id===id;save.r=save.r.slice(0,3);
+    $("eT").textContent=(best?"新紀錄！":"")+TITLE.find(t=>s<t[0])[1];$("eS").textContent=s.toFixed(2);$("eD").textContent=`角擊 ${G.corners} 次，反擊 ${G.ctrs} 次，掉下去 ${G.falls} 次`;
+    if(myName())report();else $("eN").hidden=false}
+  else{$("eT").textContent="被擠下架了";$("eS").textContent="再來！";$("eD").textContent=["看到紅色箭頭就先彈開，讓他自己衝下去","箭頭變白的瞬間出手，就是反擊","別每次都拉滿，力氣條變紅就撞不遠","罐頭可以拿來擋，躲在後面他就撞不到你"][save.n%4];report()}
+  save.r.forEach((r,i)=>{const l=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");if(G.won&&r.s===s)l.className="me";a.textContent=`${i+1}　${TEAM[r.k]?.n||""}`;b.textContent=(+r.s).toFixed(2)+" 秒";l.append(a,b);$("eL").append(l)});$("eL").hidden=!save.r.length;
+  store();$("end").hidden=false};
+const strip=t=>{const sum=400;return CAMPS.map(c=>{const v=t.camps.find(x=>x.id===c.id).land,p=sum?v/sum*100:25;return`<span style="width:${p}%;background:${c.c}">${p>13?c.n+" "+v:v}</span>`}).join("")};
+const show=()=>{const T=TEAM[save.pick],c=CAMP[campOf(save.pick)];load(save.pick);$("iO").src=T.img;$("tO").textContent=T.n;
+  $("go").disabled=false;const n=W?W.raids:WAR.RAIDS;$("raid").disabled=n<=0;$("raid").innerHTML=`討伐<small>${n>0?`自己挑，剩 ${n} 次`:"明天再來"}</small>`;
+  if(W){const d=Math.ceil((Date.parse(W.week.end+"T00:00:00+08:00")-Date.now())/864e5);$("wH").textContent=`本週地盤，${d<=1?"今晚":d+" 天後"}結算`;$("wS").innerHTML=strip(W.week)}};
+let wt="week";
+const warUI=()=>{$("wT").innerHTML=[["week","本週"],["month","本月"]].map(([k,n])=>`<button data-w="${k}" class="${k===wt?"on":""}">${n}</button>`).join("");const t=W[wt],B=$("wB"),ch=W.champ[wt],esc=x=>String(x).replace(/[<>&"']/g,"");
+  B.innerHTML=`<canvas id="map" width="800" height="512"></canvas><p class="small">一共 400 格，每個陣營從 100 格開始<br>地盤和排行榜不是即時更新，會慢一點，偶爾可能少算幾場，請多包涵。</p>`+(ch&&ch.id?`<p>${wt==="week"?"上週":"上個月"}冠軍：<b>${CAMP[ch.id].n}</b></p>`:"")+t.camps.map((c,i)=>{const k=CAMP[c.id];return`<div class="camp"><img src="img/${k.flag}.webp" alt=""><div><b>${i+1}　${k.n}</b><span class="small">${c.wins} 勝 ${c.loss} 敗${c.up?`，士氣 +${c.up}%`:""}</span></div><em>${c.land}</em></div>`}).join("")+
+  `<h2>各陣營貢獻前五名</h2>`+t.camps.map(c=>{const k=CAMP[c.id],L=t.tops[c.id];return`<div class="tp" style="--k:${k.c}"><b>${k.n}</b>${L.length?`<ol>${L.map((g,i)=>`<li><span>${i+1}　${esc(g.name)}</span><span>${g.pts} 分</span></li>`).join("")}</ol>`:`<p class="small">還沒有人立下戰功，第一名等你</p>`}</div>`}).join("")+
+  `<ul class="how"><li><i>搶</i><div><b>贏最多搶 3 格，輸最多掉 3 格</b><span>贏的人剩幾包就搶幾格。打比自己大的陣營才搶得滿，打比較小的只搶 1 格</span></div></li><li><i>守</i><div><b>大本營搶不走</b><span>每個陣營最少留 10 格。不到 100 格的，每天半夜拿回最多 5 格，蚵仔煎沒有</span></div></li><li><i>分</i><div><b>貢獻分看技術</b><span>打贏越強的對手、越快，分數越高</span></div></li><li><i>公</i><div><b>大家條件一樣</b><span>選誰都一樣大、一樣重。每天前 10 勝、前 10 敗會動到地盤</span></div></li></ul>`+(online?"":`<p class="small">${INGAME?"現在連不上，先顯示這支手機的紀錄":"試玩版：還沒連線，只算這支手機"}</p>`);drawMap(t)};
+// 400 格地圖：四個陣營各佔一個角，格子從角落往外長
+const drawMap=t=>{const c=$("map");if(!c)return;const g=c.getContext("2d"),W=25,H=16,z=32,own=Array(400).fill(null),seat={oy:[0,0],egg:[W-1,0],sq:[0,H-1],etc:[W-1,H-1]},q={};t.camps.forEach(x=>q[x.id]=x.land);
+  const dist=Object.fromEntries(CAMPS.map(k=>[k.id,Array.from({length:400},(_,i)=>i).sort((a,b)=>{const d=i=>Math.hypot((i%W-seat[k.id][0])*.66,(i/W|0)-seat[k.id][1])+((i*7919)%13)/40;return d(a)-d(b)})]));
+  const got={oy:0,egg:0,sq:0,etc:0};for(let n=0;n<400;n++){const k=CAMPS.map(c=>c.id).filter(k=>got[k]<q[k]).sort((a,b)=>got[a]/q[a]-got[b]/q[b])[0];if(!k)break;const i=dist[k].find(i=>!own[i]);own[i]=k;got[k]++}
+  for(let i=0;i<400;i++){const x=i%W*z,y=(i/W|0)*z;g.fillStyle=own[i]?CAMP[own[i]].c:"#ddd";g.fillRect(x,y,z,z);g.fillStyle=(i%W+(i/W|0))%2?"#ffffff1c":"#0000000f";g.fillRect(x,y,z,z);g.strokeStyle="#29231f40";g.lineWidth=1;g.strokeRect(x,y,z,z)}
+  g.strokeStyle="#29231f";g.lineWidth=6;g.lineCap="round";g.beginPath();for(let i=0;i<400;i++){const x=i%W,y=i/W|0;if(x<W-1&&own[i]!==own[i+1]){g.moveTo((x+1)*z,y*z);g.lineTo((x+1)*z,y*z+z)}if(y<H-1&&own[i]!==own[i+W]){g.moveTo(x*z,(y+1)*z);g.lineTo(x*z+z,(y+1)*z)}}g.stroke();
+  g.textAlign="center";g.lineJoin="round";CAMPS.forEach(k=>{const l=q[k.id],x=k.id==="oy"||k.id==="sq"?128:W*z-128,y=k.id==="oy"||k.id==="egg"?70:H*z-62;for(const[s,Y,Z]of[[k.n,y,40],[l+" 格",y+40,34]]){g.font=F(Z);g.lineWidth=9;g.strokeStyle="#29231f";g.strokeText(s,x,Y);g.fillStyle="#fff6e2";g.fillText(s,x,Y)}})};
+const LVN=["","弱","普通","強"];
+let cat=0;
+const list=()=>{const mine=campOf(save.pick),ok=r=>!raiding||campOf(r[0])!==mine;$("lT").textContent=raiding?"要討伐誰？":"選你的餅乾";const cs=CATS.map((c,i)=>[c[0],i]).filter(([n,i])=>ROS.some(r=>ok(r)&&CATS[i][1](r[0])));$("chips").innerHTML=cs.map(([n,i])=>`<button data-c="${i}" class="${i===cat?"on":""}">${n}</button>`).join("");
+  $("grid").innerHTML=ROS.filter(r=>ok(r)&&CATS[cat][1](r[0])).map(r=>{const i=TEAM[r[0]].i;return`<button data-k="${r[0]}" class="${r[0]===save.pick?"on":""}"><i class="th" style="background-position:${-(i%13)*72}px ${-Math.floor(i/13)*78}px"></i>${r[1]}${raiding?`<small class="lv${levelOf(r[0])}">${LVN[levelOf(r[0])]}</small>`:""}</button>`}).join("");$("grid").scrollTop=0;$("list").hidden=false};
+let raiding=false;
+// ---------- 畫圖 ----------
+const cv=$("cv"),g=cv.getContext("2d");let S=1,ox=0,oy=0,bgC=null;
+const TH=new Image();TH.onload=()=>{TH.ok=1};
+const F=z=>`900 ${z}px MG,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,2);if(!w||!h)return;cv.width=w*d;cv.height=h*d;S=Math.min(w/400,h/606)*d;ox=(cv.width/S-400)/2;oy=(cv.height/S-606)/2;bgC=null};
+const paintBg=()=>{   // 背景只畫一次存起來，每格直接貼，手機不吃力
+  bgC=document.createElement("canvas");bgC.width=cv.width;bgC.height=cv.height;const b=bgC.getContext("2d"),W=cv.width/S,H=cv.height/S;b.setTransform(S,0,0,S,0,0);
+  b.fillStyle="#34483c";b.fillRect(0,0,W,H);for(let y=0,r=0;y<H;y+=24,r++)for(let x=(r%2)*-29;x<W;x+=58){b.fillStyle=["#3f6252","#466b5a","#3a5a4c"][(r*7+(x/29|0)*3)%3];b.fillRect(x+1.5,y+1.5,55,21)}
+  b.setTransform(S,0,0,S,ox*S,oy*S);const[x0,y0,x1,y1]=C.shelf,w=x1-x0,h=y1-y0;
+  b.fillStyle="#29231f";b.beginPath();b.roundRect?b.roundRect(x0-13,y0-13,w+26,h+58,16):b.rect(x0-13,y0-13,w+26,h+58);b.fill();b.fillStyle="#ac3828";b.beginPath();b.roundRect?b.roundRect(x0-9,y0-9,w+18,h+50,12):b.rect(x0-9,y0-9,w+18,h+50);b.fill();b.fillStyle="#29231f";b.fillRect(x0-3,y0-3,w+6,h+38);
+  const gr=b.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,"#fdf5e6");gr.addColorStop(1,"#efdfb9");b.fillStyle=gr;b.fillRect(x0,y0,w,h);
+  b.fillStyle="#d6cab2";for(let y=y0+26;y<y1-10;y+=36)for(let x=x0+24;x<x1-10;x+=36){b.beginPath();b.arc(x,y,3,0,7);b.fill()}
+  b.strokeStyle="#c9bb9e";b.lineWidth=2;b.setLineDash([8,7]);b.beginPath();b.moveTo(x0+12,300);b.lineTo(x1-12,300);b.stroke();b.setLineDash([]);
+  b.strokeStyle="#e5ae42";b.lineWidth=5;b.strokeRect(x0+2.5,y0+2.5,w-5,h-5);
+  b.fillStyle="#29231f";b.fillRect(x0,y1,w,4);b.fillStyle="#b68b50";b.fillRect(x0,y1+4,w,28);
+  b.font=F(14);b.textAlign="center";[[TEAM[G?G.me:"001"].n,CAMP[campOf(G?G.me:"001")].c,92],["限留一種","#ffc233",200],[TEAM[G?G.foe:"031"].n,CAMP[campOf(G?G.foe:"031")].c,308]].forEach(([s,c,x])=>{b.fillStyle="#fff6e2";b.fillRect(x-48,y1+3,96,24);b.fillStyle=c;b.fillRect(x-48,y1+3,96,4);b.fillStyle="#29231f";b.fillText(s,x,y1+22,90)})};
+const pack=b=>{const T=TEAM[b.k];if(b.fall>1.2)return;const f=b.fall?Math.max(0,1-b.fall/.8):1,k=b.fall?.25+.75*f:1,side=T.r>1.12,r=side?1/T.r:T.r,h=Math.min(b.h*1.08,b.w*1.14/r),w=h*r,v=Math.hypot(b.vx,b.vy);
+  g.save();g.globalAlpha=b.fall?f:b.safe?.55+.35*Math.sin(b.safe*30):1;
+  if(!b.fall){g.fillStyle="#3a221555";g.save();g.translate(b.x+6,b.y+9);g.rotate(b.a);g.beginPath();g.rect(-w/2+3,-h/2+3,w-6,h-6);g.fill();g.restore()}
+  if(b.shot===2&&!b.fall){g.fillStyle="#ffc23366";for(let i=1;i<4;i++){g.save();g.translate(b.x-b.vx*.018*i,b.y-b.vy*.018*i);g.rotate(b.a);g.globalAlpha=.5-i*.12;g.fillRect(-w/2,-h/2,w,h);g.restore()}g.globalAlpha=1}
+  g.translate(b.x,b.y);g.rotate(b.a);const q=b.hurt?1+b.hurt*.8:1;g.scale(k*q,k/q);
+  if(T.ok){if(side){g.rotate(-Math.PI/2);g.drawImage(T.im,-h/2,-w/2,h,w)}else g.drawImage(T.im,-w/2,-h/2,w,h)}else{g.fillStyle=T.c;g.fillRect(-w/2,-h/2,w,h);g.fillStyle="#14231f";g.font=F(20);g.textAlign="center";g.fillText(T.n,0,8)}
+  g.restore()};
+const arrow=(b,dir,p,c,wd)=>{const L=48+p*96;g.save();g.translate(b.x,b.y);g.rotate(dir);g.fillStyle=c;g.strokeStyle="#29231f";g.lineWidth=3;g.lineJoin="round";g.beginPath();g.moveTo(36,-wd*.35);g.lineTo(L,-wd*.6);g.lineTo(L,-wd*1.3);g.lineTo(L+wd*1.9,0);g.lineTo(L,wd*1.3);g.lineTo(L,wd*.6);g.lineTo(36,wd*.35);g.closePath();g.fill();g.stroke();g.restore()};
+const txt=(s,x,y,z,c)=>{g.font=F(z);g.lineWidth=z*.22;g.lineJoin="round";g.strokeStyle="#29231f";g.strokeText(s,x,y);g.fillStyle=c;g.fillText(s,x,y)};
+const draw=()=>{if(!bgC)paintBg();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(bgC,0,0);if(!G)return;
+  const sh=RM?0:G.shake;g.setTransform(S,0,0,S,(ox+(Math.random()-.5)*sh)*S,(oy+(Math.random()-.5)*sh)*S);g.textAlign="center";
+  // 觀眾：兩邊陣營的小包裝在上面跳，有人掉下去跳更高
+  if(TH.ok){const n=RM?0:performance.now()/1000,ho=G.cheer>0?16:5;for(let i=0;i<8;i++){const c=i<4?G.crowd[0]:G.crowd[1],t=TEAM[c[i%c.length]].i,y=Math.abs(Math.sin(n*(ho>9?9:4)+i*1.3))*ho;g.drawImage(TH,t%13*108,Math.floor(t/13)*117,108,117,14+i*47+(i>3?4:0),4-y,38,41)}}
+  const[P,E]=G.b,A=G.aim;
+  if(G.stage>2){const[a,b,c,d]=C.shelf,[x0,y0,x1,y1]=G.sh;g.fillStyle="#29231f";g.fillRect(a,b,c-a,y0-b);g.fillRect(a,y1,c-a,d-y1);g.fillRect(a,y0,x0-a,y1-y0);g.fillRect(x1,y0,c-x1,y1-y0);g.strokeStyle="#e5ae42";g.lineWidth=6;g.strokeRect(x0,y0,x1-x0,y1-y0);g.strokeStyle="#ac3828";g.setLineDash([14,14]);g.strokeRect(x0,y0,x1-x0,y1-y0);g.setLineDash([])}
+  if(G.stage>1){const c=canAt(),r=C.can.r*(1+G.canH*.5);g.fillStyle="#3a221555";g.beginPath();g.arc(c.x+5,c.y+8,r,0,7);g.fill();for(const[q,k]of[[r,"#29231f"],[r-3,"#c9ced1"],[r-8,"#8d979c"],[r-10,"#dfe3e4"]]){g.fillStyle=k;g.beginPath();g.arc(c.x,c.y,q,0,7);g.fill()}g.fillStyle="#29231f";g.beginPath();g.ellipse(c.x,c.y+5,5,8,0,0,7);g.fill();g.fillStyle="#c9ced1";g.beginPath();g.ellipse(c.x,c.y+6,2.4,4.6,0,0,7);g.fill();g.fillStyle="#8d979c";g.beginPath();g.arc(c.x,c.y-3,3.4,0,7);g.fill()}
+  if(G.mode==="play")for(const b of G.b)if(!b.fall&&(b.i||G.shots||!G.tip)){const w=54,x=b.x-w/2,y=b.y+(b.i?-60:51),lo=b.st<.4;g.fillStyle="#29231f";g.fillRect(x-3,y-3,w+6,14);g.fillStyle="#fdf5e6";g.fillRect(x,y,w,8);g.fillStyle=lo?"#e0281c":"#3f9a5f";g.fillRect(x,y,w*b.st,8)}
+  [...G.b].sort((a,b)=>(b.fall>0)-(a.fall>0)).forEach(pack);
+  if(G.ai.aim&&G.mode==="play"){const d=G.ai.aim,u=d.t/LV().aim;g.globalAlpha=.45+.55*u;const w=!d.fake&&d.t>=LV().aim-C.ctr;if(w)g.globalAlpha=1;arrow(E,d.dir,.25+.6*u,w?"#ffffff":d.corner?"#ff8a00":"#e0281c",w?16:11);g.globalAlpha=1}
+  if(A&&A.p>=.08&&!P.fall&&G.mode==="play"){const o=offCorner(P,A.dir),hot=Math.abs(o)<C.win,rd=ready(P);
+    arrow(P,A.dir,power(P,A.p),!rd?"#a99":hot?"#ffc233":"#fff6e2",hot?16:12);
+    if(hot&&rd){const q=A.dir,r=Math.hypot(P.w,P.h)/2;g.fillStyle="#ffc233";g.strokeStyle="#29231f";g.lineWidth=3;g.beginPath();g.arc(P.x+Math.cos(q)*r,P.y+Math.sin(q)*r,9,0,7);g.fill();g.stroke()}
+    if(G.tip)txt(hot?"放！":"等金色",P.x<200?P.x+110:P.x-110,P.y+8,26,hot?"#ffc233":"#fff6e2")}
+  for(const b of G.bang){const n=b.big?14:9,R=(b.big?78:44)*(1.25-b.a*.45);for(const[k,c]of[[1,"#e0281c"],[.68,"#ffc233"],[.38,"#fff6e2"]]){g.globalAlpha=Math.min(1,b.a*2);g.fillStyle=c;g.beginPath();for(let i=0;i<n*2;i++){const r=(i%2?.55:1)*R*k,q=b.q+i*Math.PI/n;g.lineTo(b.x+Math.cos(q)*r,b.y+Math.sin(q)*r)}g.fill()}}g.globalAlpha=1;
+  g.strokeStyle="#c48a2c";g.fillStyle="#f3cf6b";g.lineWidth=1.5;for(const p of G.pt){g.save();g.globalAlpha=Math.min(1,p.a*2);g.translate(p.x,p.y);g.rotate(p.r+p.a*5);g.beginPath();g.ellipse(0,0,p.w,p.w*.6,0,0,7);g.fill();g.stroke();g.restore()}g.globalAlpha=1;
+  if(G.say&&!G.say.b.fall){const b=G.say.b;g.font=F(17);const w=g.measureText(G.say.s).width+22,x=Math.max(40+w/2,Math.min(360-w/2,b.x)),up=b.y>300,y=b.y+(up?-70:74),k=up?1:-1;g.fillStyle="#fff6e2";g.strokeStyle="#29231f";g.lineWidth=3;g.beginPath();g.moveTo(x-w/2,y-16*k);g.lineTo(x+w/2,y-16*k);g.lineTo(x+w/2,y+16*k);g.lineTo(x+9,y+16*k);g.lineTo(x,y+27*k);g.lineTo(x-9,y+16*k);g.lineTo(x-w/2,y+16*k);g.closePath();g.fill();g.stroke();g.fillStyle="#29231f";g.fillText(G.say.s,x,y+6)}
+  if(G.mode==="count"){txt(String(3-Math.floor(G.t/.6)),200,362,110,"#fff6e2");txt((run&&run.raid?"討伐 ":"對手 ")+TEAM[G.foe].n,200,238,28,"#ffc233")};
+  if(G.mode==="play"&&!G.shots&&!A&&G.clock>.6){const u=RM?.6:(performance.now()/1100)%1;g.fillStyle="#29231fcc";g.beginPath();g.arc(P.x,P.y+8+u*46,15,0,7);g.fill();txt("往後拉，放開",200,P.y+88>530?530:P.y+88,26,"#fff6e2")}
+  for(const f of G.fl){g.globalAlpha=Math.min(1,f.a*2.5);txt(f.s,f.x,f.y-(1-f.a)*30,f.z,f.c)}g.globalAlpha=1};
+let hudK="";
+const hud=()=>{$("clock").textContent=(G.clock+G.pen).toFixed(2);const k=G.b.map(b=>b.lives).join();if(k===hudK)return;hudK=k;[["lL",0],["lR",1]].forEach(([id,i])=>[...$(id).children].forEach((m,j)=>m.classList.toggle("off",j>=G.b[i].lives)))};
+let last=0,on=false,acc=0;
+const loop=n=>{if(document.hidden||!G||!$("home").hidden||!$("end").hidden){on=false;return}requestAnimationFrame(loop);acc+=Math.min(.25,(n-last)/1000||0);last=n;while(acc>=C.dt){step(C.dt);acc-=C.dt}if(G.mode==="play")G.fr++;draw();hud()};   // 選單、結算、切到別的 App 時整個停掉，省電
+const kick=()=>{if(!on&&G&&$("home").hidden&&$("end").hidden&&!document.hidden){on=true;last=performance.now();requestAnimationFrame(loop)}};
+document.addEventListener("visibilitychange",kick);
+const start=(me,foe)=>{if(!TH.src)TH.src="img/thumbs.webp";load(me);load(foe);
+  newGame(me,foe);hudK="";$("nL").textContent=TEAM[me].n;$("nR").textContent=TEAM[G.foe].n;[["lL",me],["lR",G.foe]].forEach(([id,k])=>$(id).innerHTML=`<img src="${TEAM[k].img}" alt="">`.repeat(C.lives));
+  $("home").hidden=$("end").hidden=true;fit();kick();bgm()};
+// 手指：在畫面任何地方往後拉都可以，不用按在包裝上，手才不會擋到
+let pt=null;
+const drag=e=>{const r=cv.getBoundingClientRect(),k=cv.width/r.width/S,dx=(pt.x-e.clientX)*k,dy=(pt.y-e.clientY)*k,l=Math.hypot(dx,dy);G.aim={dir:l>4?Math.atan2(dy,dx):-Math.PI/2,p:Math.min(1,l/C.pull)}};
+cv.addEventListener("pointerdown",e=>{if(pt||!G||G.mode==="over")return;pt={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}drag(e)});
+cv.addEventListener("pointermove",e=>{if(pt&&e.pointerId===pt.id&&G)drag(e)});
+cv.addEventListener("pointerup",e=>{if(pt&&e.pointerId===pt.id){if(G)fire();pt=null}});
+cv.addEventListener("pointercancel",()=>{pt=null;if(G)G.aim=null});
+const leave=()=>{if($("end").hidden)evGame(G&&G.mode==="over"?(G.won?1:0):2);if(!$("end").hidden)report();else if(G&&G.mode!=="ready"&&G.mode!=="count")report(true);G=null;bgm();if(INGAME)parent.postMessage({duel:"close"},"*")};addEventListener("pagehide",()=>{if($("end").hidden)evGame(G&&G.mode==="over"?(G.won?1:0):2);if(G&&$("end").hidden&&G.mode!=="ready"&&G.mode!=="count")report(true)});
+const homeUI=()=>{report();G=null;bgm();$("end").hidden=$("war").hidden=true;$("home").hidden=false;refresh()};
+$("pickO").onclick=()=>{raiding=false;cat=0;list()};$("back").onclick=()=>{$("list").hidden=true};$("raid").onclick=()=>{raiding=true;cat=0;list()};
+$("chips").onclick=e=>{const c=e.target.dataset.c;if(c!=null){cat=+c;list()}};
+$("grid").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;$("list").hidden=true;if(raiding)begin(k);else{save.pick=k;store();show()}};
+$("go").onclick=()=>begin();$("again").onclick=()=>{ev("again");report();begin()};$("swap").onclick=()=>{ev("swap");homeUI()};
+$("tP").onclick=()=>$("pickO").click();$("tH").onclick=()=>{ev("help");$("help").hidden=false};$("helpX").onclick=()=>{$("help").hidden=true};$("tW").onclick=$("warb").onclick=()=>{if(W){ev("war");$("war").hidden=false;warUI()}};$("warX").onclick=()=>{$("war").hidden=true};$("wT").onclick=e=>{const k=e.target.dataset.w;if(k){wt=k;warUI()}};
+$("reg").onclick=()=>{const n=$("nm").value.replace(/[<>&"'`\\]/g,"").trim();if([...n].length<2){$("nm").focus();return}ev("reg");ls("nightshift_name",n);$("eN").hidden=true;report()};
+$("quit").hidden=!INGAME;$("bl").innerHTML="<i></i>".repeat(11);$("cf").innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${i*6.4+1}%;background:${["#e5ae42","#ac3828","#f3e5c2","#46c2b3"][i%4]};animation-delay:-${(i*.71)%2.6}s"></i>`).join("");$("quit").onclick=leave;addEventListener("message",e=>{if(e.source===parent&&e.data==="duel-bye")leave()});
+$("mute").onclick=()=>{mute=!mute;if(mute)ev("mute");$("mute").textContent=mute?"聲音關":"聲音開";bgm()};
+const ro=new ResizeObserver(()=>{fit();draw()});ro.observe(cv);show();refresh().then(()=>{if(location.hash==="#war"){$("war").hidden=false;warUI()}});
+document.fonts?.load?.('900 24px MG',"蚵仔煎荷包蛋").then(()=>{bgC=null}).catch(()=>{});
+window.DUEL={ROS,talk,get G(){return G},step,start,draw,hud,fire,newGame,offCorner,C};
+}
+</script></body></html>

@@ -24,8 +24,10 @@ async function compute(st, date) {
     gachaPerRun: 0, gachaRuns: 0, shares: {}, appClear: {},
     // 12/27 03:30 新東西
     scoop: { openRuns: 0, playRuns: 0, clearRuns: 0, regRuns: 0, againRuns: 0, bagRuns: 0, squidRuns: 0, plays: 0, clears: 0, drops: 0, wrongs: 0, bestMed: 0, best: 0, tiers: {} },
-    rtab: {}, radio: {}, load: { menuMusic: 0, gossipMed: 0, preMenuMusic: 0 } };
+    duel: { runs: 0, opens: 0, poster: 0, btn: {}, starts: 0, games: 0, playRuns: 0, multi: 0, secMed: 0, lv: { 1: [0, 0, 0, 0], 2: [0, 0, 0, 0], 3: [0, 0, 0, 0] }, pick: {}, raid: 0, offline: 0, shots: 0, corner: 0, ctr: 0, low: 0, can: 0, falls: 0, ctrGames: 0, fps: 0, loseAt: [0, 0, 0] },
+    anom: {}, shine: 0, roomF: {}, tex: { lostRuns: 0, k: 0, o: 0, slim: 0, lostBy: {} }, ball: { throwRuns: 0, throws: 0, swatRuns: 0, swats: 0 }, rtab: {}, radio: {}, load: { menuMusic: 0, gossipMed: 0, preMenuMusic: 0 } };
   const play = [], loads = [], fpsA = [], osF = {}, safePlay = [], normPlay = [];
+  const duSec = [], duFps = [], lvSec = { 1: [], 2: [], 3: [] }, rF = {};
   const leftL = [], titleT = [], firstA = [], scB = [], gosA = []; let gachaN = 0;
   for (const r of recs) {
     A.funnel.visits++;
@@ -55,6 +57,19 @@ async function compute(st, date) {
       K.drops += c.drop || 0; K.wrongs += c.wrong || 0;
       if (r.scBest) { scB.push(r.scBest); if (!K.best || r.scBest < K.best) K.best = r.scBest; }
       if (r.scQ >= 0) inc(K.tiers, r.scQ); }
+    if (r.duel) { if (r.duel.open) { A.duel.runs++; A.duel.opens += r.duel.open; } if (r.duel.poster) A.duel.poster += r.duel.poster; for (const [k, v] of Object.entries(r.duel)) { if (/^start/.test(k)) A.duel.starts += v; else if (k !== "open" && k !== "poster") inc(A.duel.btn, k, v); } }
+    if (r.duS) duSec.push(r.duS);
+    if (r.duG && r.duG.length) { const D = A.duel; D.playRuns++; if (r.duG.length > 1) D.multi++;
+      for (const [me, foe, lv, res, sec, falls, downs, shots, cor, ctr, low, can, raid, fps, net] of r.duG) {
+        const L = D.lv[lv]; if (!L) continue; D.games++; L[res === 1 ? 0 : res === 0 ? 1 : 2]++; if (res === 1) lvSec[lv].push(sec);
+        const p = D.pick[me] ||= [0, 0]; p[0]++; if (res === 1) p[1]++;
+        if (raid) D.raid++; if (!net) D.offline++; if (fps) duFps.push(fps); if (ctr) D.ctrGames++; if (res === 0) D.loseAt[Math.min(2, downs)]++;
+        D.shots += shots; D.corner += cor; D.ctr += ctr; D.low += low; D.can += can; D.falls += falls; } }
+    for (const [k, v] of Object.entries(r.anom || {})) inc(A.anom, k, v);
+    A.shine += r.shine || 0;
+    for (const [k, v] of Object.entries(r.roomF || {})) if (v) (rF[k] ||= []).push(v);
+    if (r.lost) { A.tex.lostRuns++; inc(A.tex.lostBy, `${r.os}・${r.app}`); } if (r.texk) A.tex.k++; if (r.texo) A.tex.o++; if (r.slim) A.tex.slim++;   // 12/27 華元：繼承之戰
+    if (r.ball) { if (r.ball.throw) { A.ball.throwRuns++; A.ball.throws += r.ball.throw; } if (r.ball.swat) { A.ball.swatRuns++; A.ball.swats += r.ball.swat; } }   // 12/27 彈力球
     for (const [k, v] of Object.entries(r.rtab || {})) inc(A.rtab, k, v);
     for (const [k, v] of Object.entries(r.radio || {})) inc(A.radio, k, v);
     for (const [k, v] of Object.entries(r.clicks || {})) if (/^(share|save)_/.test(k)) inc(A.shares, k, v);
@@ -81,6 +96,8 @@ async function compute(st, date) {
     if (r.runS > 0) A.useRun++;
     if (r.fps) { fpsA.push(r.fps); inc(A.fps, r.fps < 20 ? "<20" : r.fps < 30 ? "20-30" : r.fps < 45 ? "30-45" : "45+"); (osF[r.os] ||= []).push(r.fps); }
   }
+  A.duel.secMed = median(duSec); A.duel.fps = median(duFps); for (const k in lvSec) A.duel.lv[k][3] = median(lvSec[k]);
+  for (const [k, a] of Object.entries(rF)) A.roomF[k] = [median(a), a.length, a.filter((v) => v < 30).length];
   A.scoop.bestMed = median(scB); A.load.gossipMed = median(gosA);
   A.funnel.leftLoadingMed = Math.round(median(leftL)); A.funnel.titleMed = Math.round(median(titleT)); A.firstActMed = median(firstA);
   A.gachaPerRun = A.gachaRuns ? Math.round(gachaN / A.gachaRuns * 10) / 10 : 0;
