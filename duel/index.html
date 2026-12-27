@@ -37,6 +37,8 @@ h1{margin:0;text-align:center;font-size:clamp(38px,12.4vw,58px);line-height:1;co
 .fig .q{height:calc((100% - 40px)*.8);max-height:142px;aspect-ratio:.8;background:#141b27;border:4px dashed var(--gd);border-radius:12px;color:var(--gd);font:900 48px/1 MG,sans-serif;display:grid;place-items:center;animation-delay:.35s}
 @keyframes hop{0%,100%{transform:scale(1.05,.94) rotate(-3deg)}45%{transform:translateY(-10px) scale(.97,1.04) rotate(3deg)}}
 .tag{position:relative;height:32px;max-width:100%;background:var(--nv);color:var(--cr);border:3px solid var(--ik);box-shadow:inset 0 0 0 2px var(--gd);border-radius:8px;padding:0 10px;font:900 15px/26px MG,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idw{padding:18px 14px}.idw input{width:100%;height:56px;font-size:22px;padding:0 14px;border:3px solid var(--ik);border-radius:12px;background:#fdf5e6;color:var(--ik);user-select:text;-webkit-user-select:text}.idw h2{margin:22px 0 8px;font-size:20px}.idw h2:first-child{margin-top:0}.idw .rw{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:16px}.idw .rw b,.idw .rw span{flex:1}.idw .rw b{text-align:center;font-size:17px;line-height:1.3}.idw .rw span{flex:none}.idw .rw span:first-child:nth-last-child(2){flex:1}.idw .rw button{flex:none;min-width:56px;height:46px;border:3px solid var(--ik);border-radius:12px;background:var(--gd);color:var(--ik);font-size:18px}.idw .rw button.off{background:#cfc4a8}.idw input[type=range]{flex:1;width:auto;height:46px;padding:0;border:0;background:none;accent-color:#ac3828}
+.idw .two{margin:14px 0}.idw p{margin:0;font-size:15px}
 .chg{position:absolute;z-index:2;left:6px;top:6px;background:var(--cr);border:3px solid var(--ik);border-radius:99px;font:900 14px/1 MG,sans-serif;padding:6px 10px 7px}
 .vs{position:absolute;z-index:2;left:50%;top:calc(50% - 10px);transform:translate(-50%,-50%) rotate(-8deg);font:900 38px/1 MG,sans-serif;color:var(--gd);-webkit-text-stroke:9px var(--ik);paint-order:stroke fill}
 .acts{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;flex:none}
@@ -44,7 +46,7 @@ h1{margin:0;text-align:center;font-size:clamp(38px,12.4vw,58px);line-height:1;co
 .acts #raid{background:var(--rd);color:var(--cr);font-size:26px}.acts button:active,.go:active,.alt:active{transform:translateY(4px);box-shadow:inset 0 0 0 3px #ffffff50,0 1px 0 var(--ik)}.acts button:disabled{filter:grayscale(.8) brightness(.8)}
 .warb{flex:none;background:var(--ik);color:var(--cr);border-radius:14px;box-shadow:inset 0 0 0 2px var(--br);padding:7px 12px 11px;text-align:left;font-size:15px}
 .strip{display:flex;height:28px;border-radius:7px;overflow:hidden;margin-top:5px;border:2px solid var(--ik);box-shadow:0 0 0 2px var(--br)}.strip span{display:flex;align-items:center;justify-content:center;color:#14231f;font:900 13px/1 MG,sans-serif;white-space:nowrap;overflow:hidden;min-width:4px;transition:width .6s}
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;flex:none}.tabs button{height:66px;border:3px solid var(--ik);border-radius:10px;background:var(--gn);box-shadow:inset 0 0 0 2px #5b7566;color:var(--cr);font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;line-height:1.1}#mute,#quit{justify-content:center!important;padding:0!important}.tabs img{width:46px;height:46px;margin-top:-8px}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px;flex:none}.tabs button{height:66px;border:3px solid var(--ik);border-radius:10px;background:var(--gn);box-shadow:inset 0 0 0 2px #5b7566;color:var(--cr);font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;line-height:1.1}#tS,#quit{justify-content:center!important;padding:0!important}.tabs img{width:46px;height:46px;margin-top:-8px}
 /* 內頁：藍底標題、米色紙卡 */
 .pg{background:#efe4cc}.top{flex:none;display:flex;justify-content:space-between;align-items:center;background:#2f5a78;color:var(--cr);border-bottom:4px solid var(--ik);padding:12px 14px;font-size:24px;line-height:1.1;position:sticky;top:0;z-index:2}.top button{width:46px;height:46px;border-radius:50%;background:#fff6e2;color:var(--ik);box-shadow:0 4px 0 #1d3d54;font-size:24px;line-height:1}
 .chips{display:flex;gap:7px;flex:none;padding:12px 12px 4px;flex-wrap:wrap}.chips button{height:42px;padding:0 14px;border-radius:99px;background:#fdf5e6;border:3px solid var(--ik);font-size:15px}.chips .on{background:var(--rd);color:var(--cr)}
@@ -87,8 +89,11 @@ ol{margin:0;padding:3px 14px;list-style:none}ol li{display:flex;justify-content:
       <div class="acts"><button id="go">開打<small>隨機對手</small></button><button id="raid"></button></div>
     </div>
     <button class="warb" id="warb"><span id="wH"></span><div class="strip" id="wS"></div></button>
-    <div class="tabs"><button id="tP"><img src="ui/i_dex.webp" alt="">選手</button><button id="tW"><img src="ui/i_ach.webp" alt="">地盤戰</button><button id="tH"><img src="ui/i_task.webp" alt="">玩法</button><button id="mute">聲音開</button><button id="quit">離開</button></div>
+    <div class="tabs"><button id="tP"><img src="ui/i_dex.webp" alt="">選手</button><button id="tW"><img src="ui/i_ach.webp" alt="">地盤戰</button><button id="tH"><img src="ui/i_task.webp" alt="">玩法</button><button id="tS">設定</button><button id="quit">離開</button></div>
   </section>
+  <section class="panel pg" id="idp" hidden><div class="top"><b>設定</b><button id="idX" aria-label="關閉">×</button></div><div class="wbody idw"><h2>你的 ID</h2><input id="idI" maxlength="12" placeholder="2 到 12 個字" autocomplete="off"><div class="two"><button class="alt" id="idR">隨機取一個</button><button class="go" id="idS">存好</button></div><p id="idM">排行榜會顯示這個名字。改完打一場，榜上就會換成新的。</p>
+    <div id="rdo" hidden><h2>警衛室收音機</h2><div class="rw"><button id="rP" aria-label="上一台">◀</button><b id="rN"></b><button id="rX" aria-label="下一台">▶</button></div><div class="rw"><span>音量</span><input type="range" id="rV" min="0" max="2" step="0.1" value="1" aria-label="收音機音量"><button id="rO"></button></div></div>
+    <h2>特效聲音</h2><div class="rw"><span>撞擊、反擊的聲音</span><button id="mute">開</button></div></div></section>
   <section class="panel pg" id="list" hidden><div class="top"><b id="lT"></b><button id="back" aria-label="關閉">×</button></div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
   <section class="panel pg" id="war" hidden><div class="top"><b>地盤爭奪戰</b><button id="warX" aria-label="關閉">×</button></div><div class="chips" id="wT"></div><div class="wbody" id="wB"></div></section>
   <section class="panel pg" id="help" hidden><div class="top"><b>玩法</b><button id="helpX" aria-label="關閉">×</button></div><div class="wbody" style="padding-top:16px"><ul class="how">
@@ -400,10 +405,11 @@ const report=async bye=>{const r=run;if(!r||r.sent||!G||(!G.shown&&!bye))return;
   const c=CAMP[me],f=CAMP[fo];box.textContent="";
   [win?`替${c.n}陣營拿下 ${j.pts} 分${j.morale?`（士氣 +${j.morale}%）`:""}`:j.cells?`${f.n}陣營拿回 ${j.cells} 格`:"這場沒搶到地盤",win?(j.cells?`從${f.n}搶到 ${j.cells} 格地盤`:j.full?"今天已經搶滿 10 場，明天再衝":`${f.n}只剩大本營，搶不動了`):j.cells?"贏回來就好，再打一場！":"這場沒有掉地盤",`${c.n}本週第 ${j.rank} 名，${j.land} 格`].forEach((x,i)=>{const p=document.createElement(i?"span":"b");p.textContent=x;box.append(p)});
   if(!r.token){const p=document.createElement("span");p.className="small";p.textContent=INGAME?"連不上，這場只記在這支手機":"試玩版：還沒連線，只算這支手機";box.append(p)}};
+let autoT=0;   // 打贏後 3 秒自動登記；點名字欄就停下來讓你改
 const finish=()=>{evGame(G.won?1:0);const s=G.clock+G.pen;save.n++;$("end").classList.toggle("lose",!G.won);$("cf").hidden=!G.won;$("eP").src=TEAM[G.me].img;$("end").scrollTop=0;$("eL").innerHTML="";$("eW").hidden=$("eN").hidden=true;
   if(G.won){const id=Date.now();save.r.push({s,k:G.me,f:G.foe,id});save.r.sort((a,b)=>a.s-b.s);const best=save.r[0].id===id;save.r=save.r.slice(0,3);
     $("eT").textContent=(best?"新紀錄！":"")+TITLE.find(t=>s<t[0])[1];$("eS").textContent=s.toFixed(2);$("eD").textContent=`角擊 ${G.corners} 次，反擊 ${G.ctrs} 次，掉下去 ${G.falls} 次`;
-    if(myName())report();else $("eN").hidden=false}
+    $("eN").hidden=false;$("nm").value=myName();clearInterval(autoT);if(myName()){let n=3;const b=$("reg");b.textContent=`登記 ${n}`;autoT=setInterval(()=>{if($("end").hidden||$("eN").hidden){clearInterval(autoT);b.textContent="登記";return}if(--n>0){b.textContent=`登記 ${n}`;return}clearInterval(autoT);b.textContent="登記";$("reg").click()},1000)}else $("reg").textContent="登記"}
   else{$("eT").textContent="被擠下架了";$("eS").textContent="再來！";$("eD").textContent=["看到紅色箭頭就先彈開，讓他自己衝下去","箭頭變白的瞬間出手，就是反擊","別每次都蓄到滿，力氣條變紅就撞不遠","罐頭可以拿來擋，躲在後面他就撞不到你"][save.n%4];report()}
   save.r.forEach((r,i)=>{const l=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");if(G.won&&r.s===s)l.className="me";a.textContent=`${i+1}　${TEAM[r.k]?.n||""}`;b.textContent=(+r.s).toFixed(2)+" 秒";l.append(a,b);$("eL").append(l)});$("eL").hidden=!save.r.length;
   store();$("end").hidden=false};
@@ -496,16 +502,26 @@ document.addEventListener("touchmove",e=>{if(!e.cancelable)return;const d=e.touc
   for(;n&&n!==document.body;n=n.parentElement){if(n.type==="range")return;const o=getComputedStyle(n);if(n.scrollWidth>n.clientWidth+1&&/auto|scroll/.test(o.overflowX))return;if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(o.overflowY)&&(d>0?n.scrollTop>0:n.scrollTop+n.clientHeight<n.scrollHeight-1))return}
   e.preventDefault()},{passive:false,capture:true});
 ["gesturestart","gesturechange"].forEach(k=>document.addEventListener(k,e=>e.preventDefault(),{passive:false}));
-const leave=()=>{if($("end").hidden)evGame(G&&G.mode==="over"?(G.won?1:0):2);if(!$("end").hidden)report();else if(G&&G.mode!=="ready"&&G.mode!=="count")report(true);G=null;bgm();if(INGAME)parent.postMessage({duel:"close"},"*")};addEventListener("pagehide",()=>{if($("end").hidden)evGame(G&&G.mode==="over"?(G.won?1:0):2);if(G&&$("end").hidden&&G.mode!=="ready"&&G.mode!=="count")report(true)});
+const leave=()=>{if($("end").hidden)evGame(G&&G.mode==="over"?(G.won?1:0):2);if(!$("end").hidden)report(true);else if(G&&G.mode!=="ready"&&G.mode!=="count")report(true);G=null;bgm();if(INGAME)parent.postMessage({duel:"close"},"*")};addEventListener("pagehide",()=>{if(!$("end").hidden)report(true);if($("end").hidden)evGame(G&&G.mode==="over"?(G.won?1:0):2);if(G&&$("end").hidden&&G.mode!=="ready"&&G.mode!=="count")report(true)});
 const homeUI=()=>{report();G=null;bgm();$("end").hidden=$("war").hidden=true;$("home").hidden=false;refresh()};
 $("pickO").onclick=()=>{raiding=false;cat=0;list()};$("back").onclick=()=>{$("list").hidden=true};$("raid").onclick=()=>{raiding=true;cat=0;list()};
 $("chips").onclick=e=>{const c=e.target.dataset.c;if(c!=null){cat=+c;list()}};
 $("grid").onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;$("list").hidden=true;if(raiding)begin(k);else{save.pick=k;store();show()}};
 $("go").onclick=()=>begin();$("again").onclick=()=>{ev("again");report();begin()};$("swap").onclick=()=>{ev("swap");homeUI()};
+// 你的 ID：跟主遊戲、貓砂遊戲共用同一個名字（12/27 19:02 博源）
+const rnName=()=>{const A=["發抖的","不敢回頭的","跑很快的","躲櫃子的","拿手電筒的","迷路的","冷靜的","餓肚子的","膽小的","半夜的","沒下班的","踮腳走的"],B=["夜班","店員","警衛","新人","值班員","理貨員"],r=a=>a[Math.random()*a.length|0];return r(A)+r(B)+(1+Math.random()*98|0)+"號"};
+const idMsg="排行榜會顯示這個名字。改完打一場，榜上就會換成新的。";
+$("tS").onclick=()=>{$("idI").value=myName();$("idM").textContent=idMsg;$("idp").hidden=false;rad("get")};$("idX").onclick=()=>{$("idp").hidden=true};$("idR").onclick=()=>{$("idI").value=rnName()};
+$("idS").onclick=()=>{const n=$("idI").value.replace(/[<>&"'`\\]/g,"").replace(/\s+/g," ").trim();if([...n].length<2){$("idM").textContent="至少要 2 個字";$("idI").focus();return}ls("nightshift_name",n);ev("reg");$("idI").blur();$("idp").hidden=true;show()};
 $("tP").onclick=()=>$("pickO").click();$("tH").onclick=()=>{ev("help");$("help").hidden=false};$("helpX").onclick=()=>{$("help").hidden=true};$("tW").onclick=$("warb").onclick=()=>{if(W){ev("war");$("war").hidden=false;warUI()}};$("warX").onclick=()=>{$("war").hidden=true;if(location.hash==="#war")leave()};$("wT").onclick=e=>{const k=e.target.dataset.w;if(k){wt=k;warUI()}};
-$("reg").onclick=()=>{const n=$("nm").value.replace(/[<>&"'`\\]/g,"").trim();if([...n].length<2){$("nm").focus();return}ev("reg");ls("nightshift_name",n);$("eN").hidden=true;report()};
+$("nm").onfocus=()=>{clearInterval(autoT);$("reg").textContent="登記"};
+$("reg").onclick=()=>{clearInterval(autoT);$("reg").textContent="登記";const n=$("nm").value.replace(/[<>&"'`\\]/g,"").trim();if([...n].length<2){$("nm").focus();return}if(n!==myName())ev("reg");ls("nightshift_name",n);$("eN").hidden=true;report()};
 $("quit").hidden=!INGAME;$("bl").innerHTML="<i></i>".repeat(11);$("cf").innerHTML=Array.from({length:16},(_,i)=>`<i style="left:${i*6.4+1}%;background:${["#e5ae42","#ac3828","#f3e5c2","#46c2b3"][i%4]};animation-delay:-${(i*.71)%2.6}s"></i>`).join("");$("quit").onclick=leave;addEventListener("message",e=>{if(e.source===parent&&e.data==="duel-bye")leave()});
-$("mute").onclick=()=>{mute=!mute;if(mute)ev("mute");$("mute").textContent=mute?"聲音關":"聲音開";bgm()};
+$("mute").onclick=()=>{mute=!mute;if(mute)ev("mute");$("mute").textContent=mute?"關":"開";$("mute").classList.toggle("off",mute);bgm()};
+// 收音機：真的那台在主遊戲，這裡只送指令過去（12/27 19:03 博源：不用走到收音機前面）
+const rad=(k,v)=>{if(INGAME)parent.postMessage({duel:"radio",k,v},"*")};
+$("rP").onclick=()=>rad("prev");$("rX").onclick=()=>rad("next");$("rO").onclick=()=>rad("toggle");$("rV").oninput=()=>rad("vol",+$("rV").value);
+addEventListener("message",e=>{const m=e.data;if(e.source!==parent||!m||m.duel!=="radio")return;$("rdo").hidden=false;$("rN").textContent=m.on?m.name:"關掉了";$("rO").textContent=m.on?"開":"關";$("rO").classList.toggle("off",!m.on);$("rV").value=m.vol});
 const ro=new ResizeObserver(()=>{fit();draw()});ro.observe(cv);show();if(location.hash==="#war"){$("war").hidden=false;$("wB").textContent="讀取中…"}refresh().then(()=>{if(location.hash==="#war"){$("war").hidden=false;warUI()}});
 document.fonts?.load?.('900 24px MG',"蚵仔煎荷包蛋").then(()=>{bgC=null}).catch(()=>{});
 window.DUEL={ROS,talk,get G(){return G},step,start,draw,hud,fire,newGame,offCorner,C};

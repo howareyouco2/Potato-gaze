@@ -86,6 +86,7 @@ canvas{display:block}
 #goSafe:disabled::after{display:none}
 @keyframes gsGlow{0%,100%{box-shadow:0 4px 0 #13281f,0 0 10px #9fe3c433}50%{box-shadow:0 4px 0 #13281f,0 0 22px #9fe3c488}}   /* 12/26 Matt：我怕怕模式要更明顯，有人不知道可以點 */
 #safeNote{font-size:12px;color:#9a9484;margin:8px 0 0}
+#idLine{display:flex;align-items:center;gap:10px;margin:10px 0 0;max-width:420px;font-size:14px;color:#d8d2c4;white-space:nowrap}#idLine input{flex:1;min-width:0;font:inherit;font-size:16px;height:40px;padding:0 12px;border-radius:10px;border:1px solid #fff3;background:#0009;color:#f3ecdc;user-select:text;-webkit-user-select:text;touch-action:manipulation}#idOk{color:#f5c04a;font-size:13px}
 /* 12/26 開始畫面排版：兩顆按鈕一樣高、並排平分；姊妹作連結移到最下面 */
 #start .btns{flex-wrap:nowrap;max-width:440px}#start .btns #go,#start .btns #goSafe{flex:1 1 0;min-width:0;min-height:54px;padding-left:10px;padding-right:10px;white-space:nowrap}
 #gachaGameLink{display:flex;align-items:center;gap:10px;max-width:440px;margin:22px 0 4px;padding:11px 14px;border-radius:12px;border:1px solid #f2c14e55;background:#f2c14e12;color:#f2c14e;text-decoration:none;font-size:14px}
@@ -185,6 +186,12 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button></div></div>
     <div class="btns"><button id="go" disabled>載入中…</button><button id="goSafe" disabled title="馬鈴薯人走很慢、不會抓人，只會到處唱歌（不列入排行榜）"><span class="gsT">🫣 我怕怕模式</span><span class="gsS">不會被抓・怕的人點這</span></button></div>
     <p id="safeNote">我怕怕模式：馬鈴薯人走很慢、不抓人（不列入排行榜）</p>
+    <label id="idLine">你的 ID<input id="idName" maxlength="12" placeholder="排行榜上的名字，2 到 12 字" autocomplete="off"><span id="idOk"></span></label>
+    <script>/* 12/27 19:02 博源：進遊戲前可以填、可以改自己的 ID。跟排行榜、貓砂遊戲、繼承之戰共用 */
+  (function () { const i = document.getElementById("idName"), o = document.getElementById("idOk"), K = "nightshift_name"; try { i.value = localStorage.getItem(K) || ""; } catch (_) {}
+    const save = () => { const n = i.value.replace(/[<>&"'`\\]/g, "").replace(/\s+/g, " ").trim(); if (!n) { o.textContent = ""; return; } if ([...n].length < 2) { o.textContent = "至少 2 字"; return; } try { localStorage.setItem(K, n); o.textContent = "存好了"; } catch (_) {} };
+    i.addEventListener("input", save); i.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") i.blur(); }); i.addEventListener("keyup", (e) => e.stopPropagation()); })();
+</script>
 
     <script>/* 不等 3D 引擎載好，頁面一出來就開始換八卦 */
   // 22:49 博源：載入時不要那麼無聊 → 進度條＋每 3.5 秒換一句店裡的八卦／小知識（載好就收起來）
@@ -1059,7 +1066,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }, { once: true });
     if (radioOn) radioEl.play().catch(() => {
     });
-    if (byHand) stat("radio", radioIdx);   // 12/27 統計：哪一台被聽最多（2＝我的小顏巴）
+    if (byHand) stat("radio", RADIO[radioIdx].id);   // 統計用原本的編號：0 馬鈴薯紳士、1 我的小顏巴…、10 貨架上的王
     if (byHand && radioOn) {
       try {
         sfx.noise(0.35, 600, 3500, 0.25, 2);
@@ -6921,8 +6928,20 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     FX.dust = dust;
   }
   let humG = null;
-  const RADIO = [   /* 12/27 01:25 博源：加新歌《我的小顏巴》（單聲道 22kHz 32kbps，跟馬鈴薯紳士一樣壓） */ { f: "assets/radio_8.mp3", n: "FM 98.9　馬鈴薯紳士", v: 0.45 }, { f: "assets/radio_9.mp3", n: "FM 99.3　我的小顏巴", v: 0.45 }, { f: "assets/radio_6.mp3", n: "FM 86.5　聖誕洋芋片派對", v: 0.55 }, { f: "assets/radio.mp3", n: "FM 88.1　深夜電台" }, { f: "assets/radio_1.mp3", n: "FM 91.7　蚵仔煎洋芋片的午夜凝視" }, { f: "assets/radio_2.mp3", n: "FM 95.3　氮氣靈魂" }, { f: "assets/radio_3.mp3", n: "FM 101.9　Porch Light Low" }, { f: "assets/radio_4.mp3", n: "FM 104.5　北漂荷包蛋" }, { f: "assets/radio_5.mp3", n: "FM 107.1　介紹你們有什麼品項" }, { f: "assets/radio_7.mp3", n: "FM 107.9　回家過年啦", v: 0.55 }];   // 12/26 Matt：加《馬鈴薯紳士》（前奏 15 秒剪掉、單聲道 22kHz 32kbps 收音機音質），排第一首＝開場預設播這首   // 2026-12-23 16:56 加兩首：聖誕洋芋片派對（開場播）、回家過年啦
+  const RADIO = [   /* 12/27 19:40 博源：回家過年啦當第一首（開場就播），貨架上的王第三首。id 是統計用的固定編號，換順序不用改統計頁；加新歌請給新的 id */
+    { f: "assets/radio_7.mp3", n: "FM 107.9　回家過年啦", v: 0.55, id: 9 },
+    { f: "assets/radio_8.mp3", n: "FM 98.9　馬鈴薯紳士", v: 0.45, id: 0 },
+    { f: "assets/radio_10.mp3", n: "FM 96.3　貨架上的王", v: 0.45, id: 10 },
+    { f: "assets/radio_9.mp3", n: "FM 99.3　我的小顏巴", v: 0.45, id: 1 },
+    { f: "assets/radio_6.mp3", n: "FM 86.5　聖誕洋芋片派對", v: 0.55, id: 2 },
+    { f: "assets/radio.mp3", n: "FM 88.1　深夜電台", id: 3 },
+    { f: "assets/radio_1.mp3", n: "FM 91.7　蚵仔煎洋芋片的午夜凝視", id: 4 },
+    { f: "assets/radio_2.mp3", n: "FM 95.3　氮氣靈魂", id: 5 },
+    { f: "assets/radio_3.mp3", n: "FM 101.9　Porch Light Low", id: 6 },
+    { f: "assets/radio_4.mp3", n: "FM 104.5　北漂荷包蛋", id: 7 },
+    { f: "assets/radio_5.mp3", n: "FM 107.1　介紹你們有什麼品項", id: 8 }];   // 12/26 Matt：加《馬鈴薯紳士》（前奏 15 秒剪掉、單聲道 22kHz 32kbps 收音機音質），排第一首＝開場預設播這首   // 2026-12-23 16:56 加兩首：聖誕洋芋片派對（開場播）、回家過年啦
   let radioIdx = 0;
+  let RVOL = 1; try { const v = parseFloat(localStorage.getItem("pgRadioVol")); if (v >= 0 && v <= 2) RVOL = v; } catch (_) {}   // 收音機音量倍數，在繼承之戰的「設定」調
   let ambG = null, AC, master, radioGain, radioEl, radioOn = true, tvIsOn = true, lampOn = true;
   const sfx = {
     init() {
@@ -9624,7 +9643,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     scCard(`<b style="font-size:21px">顏巴又沒埋。幫牠收拾一下。</b>
       <div style="display:flex;gap:10px;justify-content:center;margin:14px 0 8px">
         <div style="flex:1;background:#fff8;border-radius:10px;padding:8px"><div style="font-size:30px">💩 ↔︎</div><b>撥三下＝埋</b><div style="font-size:12px;color:#6a5a40">在咖啡色那坨上面來回撥</div></div>
-        <div style="flex:1;background:#fff8;border-radius:10px;padding:8px"><div style="font-size:30px">🪨 → 🗑</div><b>拖到袋子＝鏟</b><div style="font-size:12px;color:#6a5a40">灰色的結塊拖進下面的袋子</div></div></div>
+        <div style="flex:1;background:#fff8;border-radius:10px;padding:8px"><div style="font-size:30px">🪨 → 🗑</div><b>拖到袋子＝鏟</b><div style="font-size:12px;color:#6a5a40">灰色的結塊拖進上面的袋子</div></div></div>
       <div style="font-size:13px;color:#6a5a40">埋好要等一下才會結塊。沒埋就鏟 +2 秒，拖太快會掉。<br>外面的時間還在走。　貓砂還能用 ${LIT.uses} 次</div>
       <button id="scGo" style="margin-top:12px;font:inherit;font-size:19px;font-weight:800;border:0;border-radius:12px;padding:12px 34px;background:#2FD6C0;color:#0f3a35">開始</button>`);
     $("scGo").onclick = (e) => { e.stopPropagation(); scCount(); };
@@ -10020,6 +10039,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     setTimeout(load, 5000);
     // 小遊戲放在 iframe 裡：打開才載入，關掉就整個丟掉，記憶體還給主遊戲
     let box = null, lastW = null, t0 = 0;
+    // 在小遊戲的「設定」裡調收音機：換台、開關、音量
+    addEventListener("message", (e) => { const m = e.data; if (!m || m.duel !== "radio" || !box || e.source !== lastW) return;
+      try {
+        if (m.k === "next" || m.k === "prev") { if (m.k === "prev") radioIdx = (Math.max(0, radioIdx) + RADIO.length - 2) % RADIO.length; radioOn = true; radioNext(true); }
+        else if (m.k === "toggle") { radioOn = !radioOn; if (radioOn) { if (radioIdx < 0) radioIdx = 0; radioEl.play().catch(() => {}); } else radioEl.pause(); }
+        else if (m.k === "vol") { RVOL = Math.max(0, Math.min(2, +m.v || 0)); try { localStorage.setItem("pgRadioVol", String(RVOL)); } catch (_) {} }
+        lastW.postMessage({ duel: "radio", on: radioOn, name: RADIO[Math.max(0, radioIdx)].n.replace(/\u3000/g, " "), vol: RVOL }, "*");
+      } catch (err) { console.warn("radio", err); } });
     const close = () => { if (!box) return; stat("duels", Math.min(3600, (performance.now() - t0) / 1e3)); try { box.firstChild.contentWindow.postMessage("duel-bye", "*"); } catch (_) {} const b = box; box = null; b.style.display = "none"; setTimeout(() => b.remove(), 600); setTimeout(load, 1500); openRoster._d = null; };
     addEventListener("message", (e) => { const m = e.data; if (!m || m.duel !== "ev" || !lastW || e.source !== lastW) return;   // 關掉的瞬間 box 已經清空，所以認最後開的那個視窗
       if (m.k === "game") stat("duelgame", m.v); else if (m.k === "start") stat("duel", "start" + (+m.v || 0)); else if (["again", "swap", "help", "war", "reg", "mute"].includes(m.k)) stat("duel", m.k); });
@@ -10388,7 +10415,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     tvTick(dt);
     if (radioGain) {
       const d = camera.position.distanceTo(radioPos);
-      radioGain.gain.setTargetAtTime(radioOn && inSafe(pos.x, pos.z) ? 0.5 * ((RADIO[Math.max(0, radioIdx)] || {}).v || 1)  / (1 + (d / 1.8) ** 2) : 0, AC.currentTime, 0.25);   // 20:43 新歌聽起來比較大聲 → 這兩台再乘 0.55   // 20:39 Matt：收音機小聲一點（0.85 → 0.5）
+      radioGain.gain.setTargetAtTime(radioOn && inSafe(pos.x, pos.z) ? 0.5 * RVOL * ((RADIO[Math.max(0, radioIdx)] || {}).v || 1)  / (1 + (d / 1.8) ** 2) : 0, AC.currentTime, 0.25);   // 20:43 新歌聽起來比較大聲 → 這兩台再乘 0.55   // 20:39 Matt：收音機小聲一點（0.85 → 0.5）
     }
     CCTV.forEach((m, i) => {
       m.color.setScalar(0.85 + Math.random() * 0.08 + (Math.random() < 4e-3 ? -0.5 : 0));
