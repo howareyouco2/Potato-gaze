@@ -98,7 +98,8 @@ body.tc #modePick{display:block}
 @keyframes mpGlow{from{box-shadow:0 0 0 #f5c04a00}to{box-shadow:0 0 18px #f5c04a66}}
 #modePick .mpT{margin:0 0 8px;font-size:15px;font-weight:800;color:#f5c04a}
 #modePick .mpRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#modePick .mpEasy{grid-column:1 / -1;border-color:#f5c04a!important;background:#f5c04a22!important}
+#modePick .mpEasy{grid-column:1 / -1;border-color:#f5c04a!important;background:#f5c04a22;color:#fff}#modePick .mpEasy small{color:#e8dcc0}
+#modePick .mpEasy.on{background:#f5c04a;color:#1a1208}#modePick .mpEasy.on small{color:#3a2a0a}#modePick .mpEasy.on .mpRec{background:#1a1208;color:#f5c04a}   /* 12/28 選中時金底黑字，字不會不見 */
 #modePick .mpRec{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#f5c04a;color:#3a2600;font-size:12px;font-weight:800;vertical-align:2px}
 /* 12/28 Matt：簡單操作（參考《草繩》）：畫面只留搖桿、轉頭、互動鍵；蹲、回頭、手電筒、上下視角鍵都藏起來，強光需要時才跳出來 */
 body.tc.easy #bCrouch,body.tc.easy #bBack,body.tc.easy #bLight,body.tc.easy #pitchBtns,body.tc.easy #pitchRail{display:none!important}
