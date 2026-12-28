@@ -10615,11 +10615,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     if (best && (end || best.hi - best.lo > 0.93)) { S.sw = null; chCut(best.k, best.d); return; }
     if (!end) return; let run = 0; for (let i = 1; i < L.length; i++) run += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
-    if (run > 110) { S.miss++; S.log += "m"; S.st = 0; S.t += 2; S.shake = 0.3; const w = chWorld(L[L.length - 1], chPose()); chFloat("卡到砧板　−2 秒", Math.max(150, Math.min(CHOP.W - 150, w[0])), w[1] - 20, "#ffb0a0", 28); fiNoise(0.12, 260, 0.9, 1.2); }
+    if (run > 110) { S.miss++; S.log += "m"; S.st = 0; S.t += 2; S.shake = 0.3; const w = chWorld(L[L.length - 1], chPose()); chFloat("卡到砧板　−2 秒", Math.max(150, Math.min(CHOP.W - 150, w[0])), w[1] - 20, "#ffb0a0", 28); fiNoise(0.12, 260, 0.45, 1.2); }
   }
   function chCut(k, d) {
     const S = CHOP.S, p = C_PART[k], f = p.f, P = chPose(), w = chWorld([p.face[0], p.face[1]], P), g3 = d <= 20 ? 3 : d <= 42 ? 2 : 1; S.cut[k] = 1; chBody(); S.shake = 0.18;
-    fiNoise(0.08, 2600, 0.5, 0.7); fiNoise(0.14, 420, 0.7, 1); if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+    fiNoise(0.08, 2600, 0.25, 0.7); fiNoise(0.14, 420, 0.35, 1);   // 12/28 21:50 Matt：切的聲音調小 50%
+    if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
     for (let i = 0; i < 16; i++) S.bits.push({ x: w[0], y: w[1], vx: fiR(-190, 190), vy: fiR(-260, 40), r: fiR(3, 8), a: 1, fe: i % 3 === 0, q: fiR(0, 6) });
     const want = (S.need[f] || 0) > 0; S.fly.push({ k, f, x: w[0], y: w[1], vx: p.fly[0] * P.f * 240, vy: p.fly[1] * 200 - 180, t: 0, want });
     if (!want) { S.wrong++; S.log += "x"; S.st = 0; S.p = Math.max(0, S.p - 2); chFloat("客人沒點這個　−2", CHOP.cx, 300, "#ffb0a0", 30); chTalk("那塊沒人點啊！"); return; }
