@@ -44,6 +44,9 @@ export default async (req, context) => {
     // 12/28 釣魷魚。fiG 每局＝[模式 0一般 1怕怕, 結果 0時間到 1收竿 2被撲 3中途離開, 秒, 入袋分, 賠掉分, 支數, 斷線, 最長連釣, 倒影後撐幾秒, 幀數]
     fi: MAP(b.fi, 14, 999), fiS: NUM(b.fiS, 36000),
     fiG: (Array.isArray(b.fiG) ? b.fiG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 10 }, (_, i) => Math.max(0, Math.min(999, Math.round((Number(g[i]) || 0) * 10) / 10)))),
+    // 12/28 鹹蔬雞加工室。chG 每局＝[模式 0一般 1怕怕, 結果 0提早收工或時間到 1看到最後一單 2中途離開, 秒, 分數, 出單, 切準, 卡刀, 切錯, 最長連續漂亮, 幀數]
+    ch: MAP(b.ch, 14, 999), chS: NUM(b.chS, 36000),
+    chG: (Array.isArray(b.chG) ? b.chG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 10 }, (_, i) => Math.max(0, Math.min(999, Math.round((Number(g[i]) || 0) * 10) / 10)))),
     menuMusic: b.menuMusic ? 1 : 0, gossip: NUM(b.gossip, 999),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }
