@@ -2939,7 +2939,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       // 3 監視器小螢幕（辦公桌上）：畫面裡馬鈴薯人在跳舞
       const cv = document.createElement("canvas"); cv.width = 160; cv.height = 120;
       const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace;
-      const mon = new THREE.Group(); mon.position.copy(V(7.55, 1.22, 0.79)); mon.rotation.y = -Math.PI / 2 + 0.2; scene.add(mon);
+      const mon = new THREE.Group(); mon.position.copy(V(7.6, 2.02, 0.79));   /* 12/28 18:41 Matt：穿模，原本跟盤點電腦擺在同一個位置（7.55, 1.22）→ 移到筆筒和電鑽中間 */ mon.rotation.y = -Math.PI / 2 + 0.2; scene.add(mon);
       const caseM = std(0x2a2a2a, 0.6);
       const cs = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.27, 0.22), caseM); cs.position.y = 0.17; mon.add(cs);
       const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.21), new THREE.MeshBasicMaterial({ map: ct, toneMapped: false })); scr.position.set(0, 0.175, 0.111); mon.add(scr);
