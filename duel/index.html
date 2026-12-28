@@ -24,6 +24,11 @@ b,h1,h2,.mg,.big,button{font-family:MG,"PingFang TC","Noto Sans TC","Microsoft J
 #cv{flex:1;min-height:0;width:100%;display:block;touch-action:none;cursor:grab}
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;z-index:3;overflow:auto}
 .small{font-size:14px;opacity:.8}
+/* 12/28 帳號A：首頁最上面的跑馬燈（戰況、冠軍），不擋操作 */
+#tick{flex:none;overflow:hidden;white-space:nowrap;background:#1b231ecc;border:2px solid var(--ik);border-radius:999px;padding:5px 0;font-size:14px;color:#ffe9a8;box-shadow:0 3px 0 var(--ik)}
+#tickT{display:inline-block;padding-left:100%;animation:tickR 26s linear infinite}
+@keyframes tickR{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#tickT{animation:none;padding-left:12px}}
 /* 首頁 */
 #home{background:#2c3c33 url(ui/w1.webp) 50% 0/196px;gap:10px;padding:12px 12px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-between}
 .mach{background:var(--rd);border:4px solid var(--ik);border-radius:44px 44px 12px 12px/30px 30px 12px 12px;padding:30px 12px 12px;position:relative;box-shadow:inset 0 0 0 4px #c9503c,0 6px 0 var(--ik);display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-height:0}
@@ -84,6 +89,7 @@ ol{margin:0;padding:3px 14px;list-style:none}ol li{display:flex;justify-content:
   <div id="hud"><div><b id="nL">你</b><div class="lv" id="lL"></div></div><div id="clock">0.00</div><div class="r"><b id="nR">對手</b><div class="lv" id="lR"></div></div></div>
   <canvas id="cv" aria-label="貨架對戰畫面"></canvas>
   <section class="panel" id="home">
+    <div id="tick" aria-live="off"><span id="tickT">地盤爭奪戰開打中，替你的陣營搶地盤吧！</span></div>
     <div class="mach"><div class="bl" id="bl"></div><h1><small>華元</small>繼承之戰</h1>
       <button class="stage" id="pickO"><span class="sun"></span><span class="fig"><img id="iO" alt=""><span class="tag" id="tO"></span></span><span class="fig"><span class="q">?</span><span class="tag">隨機對手</span></span><span class="vs">VS</span><span class="chg">換選手</span></button>
       <div class="acts"><button id="go">開打<small>隨機對手</small></button><button id="raid"></button></div>
@@ -355,7 +361,9 @@ const loc=()=>{let a=[];try{a=JSON.parse(ls("duelwar2"))||[]}catch(_){}return a}
 const localWar=()=>{const a=loc(),t=dayOf(Date.now()),w=weekStart(t),m=monthStart(t),D={};let y=null;for(const d of span(w<m?w:m,t)){y=D[d]=sumDay(a.filter(e=>e.day===d),d===w||!y?fresh():night(y.w),d===m||!y?fresh():night(y.m))}
   const ye=D[addDay(t,-1)]||sumDay([],fresh(),fresh()),mk=(x,e,k)=>{const r=tally(span(x,t).map(d=>D[d]),y[k]);r.camps.forEach(c=>c.up=Math.round(moraleOf(c.id,ye)*100));return{from:x,end:e,...r}};
   return{week:mk(w,addDay(w,7),"w"),month:mk(m,nextMonth(t),"m"),champ:{week:{id:null},month:{id:null}},raids:WAR.RAIDS-(+(ls("duelraid"+t)||0)),day:y,ye}};
-const refresh=async()=>{try{W=await call("?pid="+pid());online=true}catch(_){W=localWar();online=false;if(INGAME)parent.postMessage({duel:"war",war:{week:W.week,month:W.month,champ:W.champ}},"*")}show();if(!$("war").hidden)warUI()};
+const refresh=async()=>{try{W=await call("?pid="+pid());online=true}catch(_){W=localWar();online=false;if(INGAME)parent.postMessage({duel:"war",war:{week:W.week,month:W.month,champ:W.champ}},"*")}show();if(!$("war").hidden)warUI();tickUI()};
+// 12/28 帳號A：跑馬燈內容＝本週領先、貢獻王、上週／上月冠軍、今天最新幾場
+const tickUI=()=>{try{const el=$("tickT");if(!el||!W)return;const cn=id=>(CAMPS.find(c=>c.id===id)||{}).n||"";const L=[],wk=W.week||{};const c0=(wk.camps||[])[0];if(c0&&c0.land)L.push(`本週地盤領先：${cn(c0.id)}（${c0.land} 格）`);const g=(wk.givers||[])[0];if(g&&g.pts)L.push(`本週貢獻王：${g.name}（${g.pts} 分）`);const cw=W.champ&&W.champ.week;if(cw&&cw.id)L.push(`上週冠軍：${cn(cw.id)}${cw.mvp?"，MVP "+cw.mvp.name:""}`);const cm=W.champ&&W.champ.month;if(cm&&cm.id)L.push(`上個月冠軍：${cn(cm.id)}`);(W.news||[]).slice(0,6).forEach(n=>L.push(n.win?`${n.name} 替${cn(n.camp)}打贏了${cn(n.foe)}`:`${n.name} 挑戰${cn(n.foe)}，可惜輸了`));if(!L.length)L.push("地盤爭奪戰開打中，替你的陣營搶地盤吧！");const t=L.join("　　★　　");if(el.textContent!==t){el.textContent=t;el.style.animationDuration=Math.max(18,Math.round(t.length*.3))+"s"}}catch(_){}};
 // 嗆聲：開場和撞下架的時候講
 // 蚵仔煎的句子 12/27 13:44 博源審過：open 開場、king 業績王（開場和撞下架都會講）、hit 撞下架、egg／sq／etc 專門嗆那個陣營
 const TALK={oy:{open:["我煎厲害！","好久不煎！","煎在弦上，準備發射！","看我煎招拆招！","不煎不散！","煎持到底，絕不下架！","今天讓你煎識一下！","冤家路窄，又煎面了！","我的煎法，快到看不清！","覺得煎熬？還沒開始呢！"],
