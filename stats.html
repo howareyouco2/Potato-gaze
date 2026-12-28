@@ -44,6 +44,13 @@ async function load(){
     h+=`<h2>釣魷魚：怎麼結束的（一般模式）</h2>`+table([["收竿入袋",F.res[1],F.res[1]+"（"+p(F.res[1],g)+"）"],["被撲上來賠掉",F.res[2],F.res[2]+"（"+p(F.res[2],g)+"，賠掉中位數 "+F.lostMed+" 分、最多 "+F.lostMax+" 分）"],["中途離開",F.res[3],F.res[3]+"（"+p(F.res[3],g)+"）"]]);
     h+=`<h2>釣魷魚：分數分布</h2>`+table(["0-4","5-11","12-19","20-27","28+"].map(k=>[k+" 分",F.tiers[k]||0]));
     if(F.safeGames)h+=`<div class="row">${card(F.safeGames,"我怕怕模式釣了幾次")}${card(F.safeMed,"我怕怕模式分數（中位數）")}</div>`}
+  if(A.chop&&(A.chop.opens||A.chop.boardRuns)){const F=A.chop,g=F.games||0,p=(n,d)=>d?Math.round(n/d*100)+"%":"–",all=F.good+F.miss+F.wrong;   // 12/28 鹹蔬雞加工室
+    h+=`<h2>鹹蔬雞加工室（冰櫃小遊戲）</h2><div class="row">${card(F.openRuns,"有打開的局（開始值班的 "+p(F.openRuns,A.started)+"）")}${card(F.playRuns,"真的有切的局")}${card(F.againRuns,"再來一班的局（"+p(F.againRuns,F.playRuns)+"）")}${card(F.regRuns,"登記榜單的局")}${card(F.boardRuns,"看過榜單的局")}${card(F.bragRuns,"做戰績圖的局（"+p(F.bragRuns,F.playRuns)+"）")}</div>`;
+    h+=`<div class="row">${card(g,"一般模式切了幾次")}${card(F.scoreMed,"分數（中位數）")}${card(F.best,"當天最高分")}${card(F.orders,"出單數（中位數）")}${card(F.orderBest,"最多出幾單")}${card(F.streakMed,"最長連續漂亮（中位數）")}</div>`;
+    h+=`<div class="row">${card(p(F.miss,all),"卡到砧板的比例（太高＝線太難劃）")}${card(p(F.wrong,all),"切到沒點的比例")}${card(F.secMed+" 秒","每局待在加工室（中位數）")}${card(F.fps||"–","小遊戲幀數（中位數）")}</div>`;
+    h+=`<h2>鹹蔬雞加工室：怎麼結束的（一般模式）</h2>`+table([["看到最後一單「你」",F.res[1],F.res[1]+"（"+p(F.res[1],g)+"）"],["提早收工",F.res[0],F.res[0]+"（"+p(F.res[0],g)+"）"],["中途離開",F.res[2],F.res[2]+"（"+p(F.res[2],g)+"）"]]);
+    h+=`<h2>鹹蔬雞加工室：分數分布</h2>`+table(["0-11","12-34","35-59","60-99","100+"].map(k=>[k+" 分",F.tiers[k]||0]));
+    if(F.safeGames)h+=`<div class="row">${card(F.safeGames,"我怕怕模式切了幾次")}${card(F.safeMed,"我怕怕模式分數（中位數）")}</div>`}
   if(A.scoop){const K=A.scoop,s2=(ms)=>ms?(ms/1000).toFixed(2)+" 秒":"–",TIER=["20 秒內","20–30 秒","30–45 秒","45–70 秒","70 秒以上"];   // 12/27 今晚的新東西
     h+=`<h2>顏巴的貓砂小遊戲</h2><div class="row">${card(K.openRuns+"（"+pct(K.openRuns,S)+"）","有打開小遊戲的局")}${card(K.plays,"總共玩了幾場")}${card(pct(K.clearRuns,K.playRuns),"玩到鏟完的比例")}${card(pct(K.regRuns,K.clearRuns),"鏟完有登記榜單")}</div>`;
     h+=`<div class="row">${card(s2(K.best),"今天最快")}${card(s2(K.bestMed),"每局最好成績（中位數）")}${card(pct(K.againRuns,K.clearRuns),"按了再來一局")}${card(K.clears?Math.round(K.drops/K.clears*10)/10:0,"每場掉幾坨（太快）")}</div>`;

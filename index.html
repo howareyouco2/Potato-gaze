@@ -1178,6 +1178,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     try { window.SCOOP && SCOOP.close(true); } catch (_) {}
     try { window.DUELG && DUELG.close(); } catch (_) {}
     try { window.FISHG && FISHG.close(true); } catch (_) {}
+    try { window.CHOPG && CHOPG.close(true); } catch (_) {}
     $("book").style.display = "none";
     $("tasks").style.display = "none";
     if ($("novel").style.display !== "none" && $("novel").style.display && $("novBody").dataset.ok === "1") {
@@ -1301,7 +1302,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (k === "wcfan") { toast("排風扇轉得很慢，像在呼吸。"); return; }
     if (k === "squid") { if (window.FISHG && FISH_ON) FISHG.open(); else toast("真魷你的！"); return; }
     if (k === "squidgift") { toast("顏巴給你的禮物。\n（被店長發現的話，帳還是會算你的）"); return; }
-    if (k === "nugget") { toast("哈哈，鹹蔬雞！"); return; }
+    if (k === "nugget") { if (window.CHOPG && CHOP_ON) CHOPG.open(); else toast("哈哈，鹹蔬雞！"); return; }
     if (k === "mop") { toast("拖把水是黑的，難怪到處都是小心地滑。"); return; }
     if (k === "wetsign") {
       const L = ["都說小心地滑了，誰拖完地沒收？", "地板是濕的，但沒看到拖把。", "這灘水不知道從哪裡來的。"];
@@ -1342,6 +1343,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (k === "duel") { window.DUELG && DUELG.open(""); return; }   // 12/27 博源：華元：繼承之戰
     if (k === "duelposter") { window.DUELG && DUELG.open("war"); return; }
     if (k === "litter") { window.SCOOP && SCOOP.open(); return; }
+    if (k === "chopboard") { window.CHOPG && CHOPG.board(); return; }
     if (k === "fishboard") { window.FISHG && FISHG.board(); return; }
     if (k === "litterbag") { window.SCOOP && SCOOP.bag(); return; }
     if (k === "ball") { window.BALL && BALL.toss(); return; }   // 12/27 丟球給顏巴追
@@ -3543,10 +3545,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       clear: ["我撐到下班了", `${tm(d.sec)} 交班完成，你敢值班嗎？`, `我在夜班撐到下班了，${tm(d.sec)} 就交班。你敢來值夜班嗎？`],
       record: [`新紀錄 ${tm(d.sec)}`, "有人比我快嗎？", `新紀錄！${tm(d.sec)} 就交班下班，誰來挑戰我？`],
       lose: ["我被馬鈴薯人抓走了", "誰來幫我報仇？", "我在夜班被馬鈴薯人抓走了……誰來幫我報仇？"],
+      chop: [`鹹蔬雞加工室 ${d.p} 分`, `我是「${d.title}」，誰敢來比？`, `我在鹹蔬雞加工室切了 ${d.p} 分，稱號「${d.title}」。你能贏我嗎？`],
       achv: [`收集 ${dex.length} / ${GACHA.length} 張`, "你收了幾張？", `我收集了 ${dex.length} 張馬鈴薯紳士卡，收藏家就是我，你呢？`],
     }[kind];
     const shareText = T[2] + "\n" + URLG;
-    $("bragX").onclick = (e) => { e.stopPropagation(); B.style.display = "none"; viewing = d.back || null; if (d.back === "gacha") $("gacha").style.display = "flex"; if (d.back === "over") $("over").style.display = "grid"; };
+    $("bragX").onclick = (e) => { e.stopPropagation(); B.style.display = "none"; viewing = d.back === "chop" && !(window.CHOPG && CHOPG.on()) ? null : d.back || null; if (d.back === "gacha") $("gacha").style.display = "flex"; if (d.back === "over") $("over").style.display = "grid"; };
     B.onclick = (e) => e.stopPropagation();
     if (!B._t) { B._t = 1; ["touchstart", "touchmove", "touchend"].forEach((ev) => B.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); }
     B.style.display = "flex"; viewing = "brag"; img.style.display = "none"; $("bragBusy").style.display = ""; $("bragHint").style.visibility = "hidden";
@@ -3582,6 +3585,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       g.fillStyle = "#f6f0e2"; g.fillRect(x, y, w, h); g.textAlign = "center"; g.fillStyle = "#c62828"; g.font = "900 120px GameSerif, serif"; g.fillText("協　尋", 0, y + 200);
       g.fillStyle = "#2b2620"; g.font = "700 44px GameSans, sans-serif"; g.fillText("夜班店員在值班時失蹤", 0, y + 320); g.font = "500 34px GameSans, sans-serif"; g.fillStyle = "#6a5f4c"; g.fillText("最後出現在零食區附近", 0, y + 390);
     }, cx, cy, 720, 560, 0.04);
+    else if (kind === "chop") drawTilted((x, y, w, h) => {   // 2026-12-28 鹹蔬雞加工室戰績圖
+      g.fillStyle = "#1f7f3a"; g.fillRect(x, y, w, h); g.fillStyle = "#1a6e32"; for (let j = 0; j * 60 < h; j++) for (let i = j % 2; i * 60 < w; i += 2) g.fillRect(x + i * 60, y + j * 60, Math.min(60, w - i * 60), Math.min(60, h - j * 60));
+      if (d.body) g.drawImage(d.body, x + 70, y + 8, 580, 580 * 998 / 1190);
+      g.fillStyle = "#fbf7ea"; g.fillRect(x, y + h - 142, w, 142); g.textAlign = "center"; g.fillStyle = "#b5121b"; g.font = "900 76px GameSerif, serif"; g.fillText(`${d.p} 分`, x + w * 0.27, y + h - 46); g.fillStyle = "#2b2620"; g.font = "700 38px GameSans, sans-serif"; g.fillText(`出單 ${d.done} 張`, x + w * 0.72, y + h - 84); g.fillText(`連續漂亮 ${d.mx} 刀`, x + w * 0.72, y + h - 32);
+    }, cx, cy, 720, 640, -0.03);
     else drawTilted((x, y, w, h) => {   // 破關／新紀錄：一張打卡單
       g.fillStyle = "#f6f0e2"; g.fillRect(x, y, w, h); g.fillStyle = "#2b2620"; g.textAlign = "center";
       g.font = "900 58px GameSerif, serif"; g.fillText(kind === "record" ? "最快交班紀錄" : "夜班交班單", 0, y + 110);
@@ -5140,7 +5148,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (PZ.on) { PZ.on = false; POT.g.visible = false; }
       PZ.spawnT = Math.max(PZ.spawnT, 20);
     }
-    if (window.FISHG && FISHG.on()) { singTick(dt, false); fear(0, dt, now); return; }   // 2026-12-28 釣魷魚時馬鈴薯人的真身停住（倒影是小遊戲自己演的）
+    if (window.FISHG && FISHG.on() || window.CHOPG && CHOPG.on()) { singTick(dt, false); fear(0, dt, now); return; }   // 2026-12-28 釣魷魚時馬鈴薯人的真身停住（倒影是小遊戲自己演的）
     if (!PZ.on) {   // 2026-12-23 我怕怕模式也會出現馬鈴薯人（只會唱歌）
       PZ.spawnT -= dt;
       if (PZ.spawnT <= 0) spawnPotato();
@@ -7740,6 +7748,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }));
       sg.position.set(cx, Y, z); sg.rotation.y = ry; scene.add(sg); act(sg, "nugget", "雞腿"); ACTMESH.push(sg);
     }
+    if (CHOP_ON) { const hb = new THREE.Mesh(new THREE.BoxGeometry(5.86, 0.72, 1.16), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false })); hb.position.set(cx, 0.72, -8.35); scene.add(hb); act(hb, "nugget", "雞腿"); ACTMESH.push(hb); }   // 2026-12-28 整個冰櫃都可以點
     for (const x of [cx - 0.75, cx + 0.75]) { const h = Y - 0.225 - 1.05; const r = new THREE.Mesh(new THREE.BoxGeometry(0.02, h, 0.02), metal); r.position.set(x, 1.05 + h / 2, -8.35); scene.add(r); }
   }
   // ===== 2026-12-23 23:20 Matt：貨架太一致 → 每局把現有商品打亂（缺貨、前後不齊、歪倒、換位置）；不加檔案、不加繪圖次數。要關掉把 SHELF_VARY 改 false =====
@@ -9211,7 +9220,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       caught: [], stun: 0, chase: 0, escape: 0, hide: {}, zones: {}, last: "", clicks: {},
       fortune: null, zodiac: null, gacha: [], btn: { crouch: 0, back: 0 }, runS: 0, fps: 0, fpsLow: 0,
       stage: "loading", titleMs: 0, set: {}, firstActS: -1, novel: 0, cat: { pet: 0, feed: 0, hiss: 0 },   // 12/25 更多後台數據
-      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
+      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, ch: {}, chG: [], chS: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
     };
     return _ST;
   }
@@ -9240,6 +9249,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       else if (ev === "duelgame") { if (Array.isArray(a) && S.duG.length < 40) S.duG.push(a.slice(0, 15).map((x) => +x || 0)); }   // 繼承之戰每一場的結果
       else if (ev === "fish") S.fi[a] = (S.fi[a] || 0) + 1;   // 12/28 釣魷魚：open/start/again/time/reel/hit/left/reg/board
       else if (ev === "fishgame") { if (S.fiG.length < 40) S.fiG.push(a.map((x) => Math.round(x * 10) / 10)); }
+      else if (ev === "chop") S.ch[a] = (S.ch[a] || 0) + 1;   // 12/28 鹹蔬雞加工室
+      else if (ev === "chopgame") { if (S.chG.length < 40) S.chG.push(a.map((x) => Math.round(x * 10) / 10)); }
+      else if (ev === "chops") S.chS += Math.round(a);
       else if (ev === "fishs") S.fiS += Math.round(a);
       else if (ev === "duels") S.duS += Math.round(a);   // 待在遊戲機幾秒
       else if (ev === "anom") S.anom[a] = (S.anom[a] || 0) + 1;   // 12/27 異常事件觸發（以前有呼叫但沒存到）
@@ -9626,10 +9638,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (c.isMesh) ACTMESH.push(c);
   }));
   const radioPos = V(0.33, 35.7, 1.1), tmp = new THREE.Vector3();
-  const HINTS = { duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", nugget: () => "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
+  const HINTS = { duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", chopboard: () => "看榜單", nugget: () => CHOP_ON ? "進加工室" : "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
   // ===== 2026-12-26 Matt：貓砂小遊戲（鏟屎官）。顏巴上完從來不埋，玩家幫牠「埋」和「鏟」，比速度上排行榜。=====
   // 要整個關掉：把 SCOOP_ON 改 false（貓砂盆、貓砂包、排行榜都不會出現，盆栽回原位要另外把 PX/PY 改回 0.3/37.25）
   const SCOOP_ON = true;
+  const CHOP_ON = true;   // 2026-12-28 鹹蔬雞加工室
   const FISH_ON = true;   // 2026-12-28 釣魷魚小遊戲
   const LIT_FULL = 10;   // 12/26 會議：一包 3 次太少 → 一包 10 次
   const LIT = { uses: LIT_FULL, carry: false, poop: 0, reward: false, best: 0, lastBoard: -1, top: [], topT: 0 };
@@ -10442,7 +10455,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     try {
       const j = await netPost("fish", { token: FISH.token, log: S.log.join(""), lost: S.how === "hit" ? S.lost || 0 : 0, sec: Math.round(S.t * 10) / 10, name: name || "無名小釣手", pid: scPid() });
       if (j.list) { FB.top = j.list; FB.total = j.total || 0; FB.t = Date.now(); fiBoardDraw(); }
-      stat("fish", "reg"); done("✓ 已登記", (j.improved === false ? `沒有贏過你這個月最好的 ${j.best} 分，` : "") + `本月第 ${j.rank} 名` + (j.renamed ? `（名字換成 ${j.name}）` : ""));
+      stat("fish", "reg"); done("✓ 已登記", (j.improved === false ? `沒有贏過你這個月最好的 ${j.best} 分，` : "") + `本月第 ${j.rank} 名` + (j.renamed ? `（名字換成 ${j.name}）` : "") + (j.rank > 1 && j.list ? "。" + chGap(j.list, j.best, true) : ""));
     } catch (err) { const m = String(err.message || "現在登記不了"); if (/登記過|過期/.test(m)) done("登記不了", m); else { FISH.sent = false; if (here()) { b.textContent = "再試一次"; rk.textContent = m; } } }
   }
   // ---------- 天才小釣手榜單：掛在魚缸旁邊的牆上（蓋住那張徵人海報，大門口還有一張一樣的）----------
@@ -10504,6 +10517,238 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     POT.g.visible = true; POT.g.position.copy(V(PZ.x, PZ.y, 0));
   }
   window.FISHG = { open: fiOpen, board: fiBoardOpen, FB, draw: fiBoardDraw, close: fiClose, on: () => FISH.on, F: FISH };
+  // ===== 2026-12-28 21:14 Matt：鹹蔬餅小遊戲「鹹蔬雞加工室」。點鹹蔬雞冰櫃打開，沿虛線把吉祥物切成訂單上的雞腿、雞翅、雞塊。不流血：斷面是鹹蔬餅。要關掉把 CHOP_ON 改 false =====
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(+r || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };   // 舊手機沒有圓角
+  const CHOP = { on: false, mode: "", el: null, cv: null, g: null, bg: null, raf: 0, last: 0, W: 600, k: 1, im: null, best: 0 };
+  const CK = 0.8, CT = 45;   // CK：圖檔是原圖的 0.8 倍；下面座標都用原圖 1190×998
+  const C_FOOD = { leg: "雞腿", wing: "雞翅", nug: "雞塊", tail: "雞屁股" };
+  const C_PART = {   // A、B 切線兩端；poly 切下來的範圍；face 斷面 [x, y, 寬, 高, 角度]
+    wl: { f: "wing", A: [432, 425], B: [424, 665], poly: [[-5, 240], [300, 240], [428, 435], [457, 500], [459, 560], [428, 625], [402, 655], [60, 655], [-5, 560]], face: [436, 545, 24, 84, 0], fly: [-1, -0.3] },
+    wr: { f: "wing", A: [815, 280], B: [888, 445], poly: [[830, 298], [866, 265], [878, 60], [1000, -10], [1195, -10], [1195, 300], [1000, 355], [895, 432], [872, 416], [851, 350]], face: [856, 364, 20, 56, -0.36], fly: [1, -0.6] },
+    ll: { f: "leg", A: [440, 872], B: [615, 872], poly: [[315, 845], [495, 871], [552, 868], [625, 880], [625, 1000], [315, 1000]], face: [524, 868, 27, 11, 0], fly: [-0.6, 0.8] },
+    lr: { f: "leg", A: [810, 868], B: [960, 808], poly: [[785, 852], [866, 850], [882, 832], [902, 816], [1065, 816], [1065, 965], [785, 965]], face: [884, 838, 24, 11, -0.35], fly: [0.7, 0.7] },
+    tail: { f: "tail", A: [535, 660], B: [462, 830], poly: [[345, 650], [524, 655], [513, 712], [484, 802], [400, 815], [345, 720]], face: [500, 745, 14, 50, 0.32], fly: [-1, 0.3] },
+    nug: { f: "nug", A: [560, 668], B: [800, 612], poly: null, face: [680, 640, 82, 58, -0.2], fly: [0.2, -1] }
+  };
+  const C_SAY = ["我是鸚鵡！不是雞！", "我是代言人耶！", "這件上衣很貴！", "輕一點，我怕癢。", "合約沒寫這條！", "左邊那隻比較好吃。", "你有洗手嗎？", "切齊一點好不好！", "招牌寫錯字了吧？", "我媽知道會生氣。", "再切我要請假了。", "放心，我會長回來。"];
+  const C_WHO = ["前一班的人", "玉黍叔", "顏巴", "店長", "冷凍區 CAM 04", "3 號收銀台", "住二樓的人", "不想留名字"];
+  const chKey = () => SAFE_MODE ? "chopBestSafe" : "chopBest", chBest = () => { try { return +localStorage.getItem(chKey()) || 0; } catch (_) { return 0; } };
+  const chPick = (a) => a[Math.random() * a.length | 0];
+  function chBuild() {
+    const el = document.createElement("div"); el.id = "chopG"; CHOP.el = el;
+    el.style.cssText = `position:fixed;inset:0;z-index:21;display:none;background:#10181a;color:#f3ecdc;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:${FI_F}`;
+    el.innerHTML = `<canvas id="chCv" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+      <div style="position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 12px 0;display:flex;align-items:center;gap:14px;font-size:19px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none"><span>⏱ <span id="chTime">45</span></span><span><span id="chP">0</span> 分</span><span>出單 <span id="chO">0</span></span><span style="flex:1"></span><button id="chX" style="pointer-events:auto;font:inherit;font-size:16px;min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:#f3ecdc;color:#22303a">離開</button></div>
+      <div id="chCard" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,380px);max-height:86%;overflow:auto;box-sizing:border-box;background:#f3ecdc;color:#22303a;border-radius:16px;padding:18px;box-shadow:0 10px 40px #000a;text-align:center;font-size:15px;line-height:1.55;touch-action:pan-y"></div>`;
+    document.body.appendChild(el); CHOP.cv = $("chCv"); CHOP.g = CHOP.cv.getContext("2d");
+    ["pointerdown", "pointermove", "pointerup", "click", "touchstart", "touchmove", "touchend", "wheel"].forEach((t) => el.addEventListener(t, (e) => e.stopPropagation()));
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    const cv = CHOP.cv; let pid = null; cv.addEventListener("touchmove", (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    const P = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * CHOP.W, (e.clientY - r.top) / r.height * 1000]; };
+    cv.addEventListener("pointerdown", (e) => { e.preventDefault(); fiAC(); if (pid !== null || CHOP.mode !== "play") return; pid = e.pointerId; try { cv.setPointerCapture(pid); } catch (_) {} CHOP.S.sw = []; chAdd(P(e)); });
+    cv.addEventListener("pointermove", (e) => { if (e.pointerId !== pid || !CHOP.S || !CHOP.S.sw) return; ((e.getCoalescedEvents && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e]).forEach((q) => chAdd(P(q))); if (CHOP.mode === "play") chTry(false); });
+    const up = (e) => { if (e.pointerId !== pid) return; pid = null; if (CHOP.mode === "play" && CHOP.S && CHOP.S.sw) { if (e.type === "pointerup") chAdd(P(e)); chTry(true); } if (CHOP.S) CHOP.S.sw = null; };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    $("chX").onclick = () => chClose();
+    addEventListener("keydown", (e) => { if (!CHOP.on || viewing === "brag") return; if (e.code === "Escape") chClose(); else if (e.target && e.target.id === "chName") { e.stopImmediatePropagation(); return; } else if (!/^(KeyE|Space|Key[WASDFCQ]|Arrow.*)$/.test(e.code)) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+    addEventListener("resize", () => { if (CHOP.on) chFit(); });
+  }
+  function chFit() {
+    const cv = CHOP.cv, r = CHOP.el.getBoundingClientRect(), d = Math.min(1.75, devicePixelRatio || 1); cv.width = Math.max(1, r.width * d | 0); cv.height = Math.max(1, r.height * d | 0);
+    CHOP.k = cv.height / 1000; CHOP.W = cv.width / CHOP.k; CHOP.cx = CHOP.W / 2; CHOP.s = Math.min(CHOP.W * 0.93, 700) / 1190;
+    const b = CHOP.bg || (CHOP.bg = document.createElement("canvas")); b.width = cv.width; b.height = cv.height; const g = b.getContext("2d"), W = CHOP.W, cx = CHOP.cx; g.setTransform(CHOP.k, 0, 0, CHOP.k, 0, 0);
+    g.fillStyle = "#24373a"; g.fillRect(0, 0, W, 1000); const T = 62; for (let y = 0; y * T < 900; y++) for (let x = 0; x * T < W; x++) { const v = 44 + ((x * 7 + y * 13) % 5) * 2; g.fillStyle = `rgb(${v},${v + 20},${v + 22})`; g.fillRect(x * T + 1.5, y * T + 1.5, T - 3, T - 3); }
+    // 砧板
+    const bw = Math.min(W - 14, 730), bx = cx - bw / 2; g.fillStyle = "#0006"; g.beginPath(); g.roundRect(bx + 4, 338, bw, 512, 26); g.fill(); g.fillStyle = "#b98a55"; g.beginPath(); g.roundRect(bx, 326, bw, 512, 26); g.fill();
+    g.save(); g.clip(); for (let i = 0; i < 34; i++) { g.strokeStyle = i % 3 ? "#a8794755" : "#8f643a66"; g.lineWidth = 1 + (i % 4); g.beginPath(); const y = 330 + i * 15.4; g.moveTo(bx, y); g.bezierCurveTo(bx + bw * 0.3, y + Math.sin(i) * 9, bx + bw * 0.7, y - Math.cos(i * 2) * 9, bx + bw, y); g.stroke(); }
+    g.strokeStyle = "#7d552f88"; g.lineWidth = 2; for (let i = 0; i < 26; i++) { const x = bx + 30 + (i * 83) % (bw - 60), y = 360 + (i * 131) % 440, a = i * 1.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 44, y + Math.sin(a) * 26); g.stroke(); } g.restore();
+    // 下面的冷凍櫃
+    g.fillStyle = "#d8e6ea"; g.fillRect(0, 872, W, 128); g.fillStyle = "#1f7f3a"; g.fillRect(0, 872, W, 34); g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `bold 21px ${FI_F}`; g.fillText("冷凍直送　鹹蔬雞", cx, 890); g.fillStyle = "#a9c6d0"; g.fillRect(0, 906, W, 94);
+    for (let i = 0; i < 120; i++) { g.fillStyle = i % 2 ? "#ffffffaa" : "#d3e8efcc"; const x = Math.random() * W; g.beginPath(); g.moveTo(x, 910 + Math.random() * 84); g.lineTo(x + 16, 916 + Math.random() * 80); g.lineTo(x + 6, 926 + Math.random() * 70); g.fill(); }
+  }
+  function chLoad() {
+    if (CHOP.im) return; CHOP.im = new Image(); CHOP.im.onload = () => {
+      const im = CHOP.im, P = CHOP.parts = {}; const c = document.createElement("canvas"); c.width = c.height = 104; c.getContext("2d").drawImage(im, 74 * CK, 316 * CK, 130 * CK, 130 * CK, 0, 0, 104, 104); CHOP.crk = c;   // 他手上那片鹹蔬餅的紋路
+      for (const k in C_PART) { const q = C_PART[k].poly; if (!q) continue; const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]), x = Math.max(0, Math.min(...xs)), y = Math.max(0, Math.min(...ys)), w = Math.min(1190, Math.max(...xs)) - x, h = Math.min(998, Math.max(...ys)) - y; const o = document.createElement("canvas"); o.width = w * CK; o.height = h * CK; const g = o.getContext("2d"); g.scale(CK, CK); g.translate(-x, -y); g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.clip(); g.drawImage(im, 0, 0, 1190, 998); P[k] = { c: o, x, y, w, h }; }
+      CHOP.body = document.createElement("canvas"); CHOP.body.width = 1190 * CK; CHOP.body.height = 998 * CK; CHOP.ok = true; chBody(); chBoardDraw();
+    }; CHOP.im.src = "assets/chop_bird.webp";
+  }
+  function chBody() {   // 剩下的身體：切掉的地方挖空，補上鹹蔬餅斷面
+    if (!CHOP.ok) return; const g = CHOP.body.getContext("2d"), cut = CHOP.S ? CHOP.S.cut : {}; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 2000, 2000); g.setTransform(CK, 0, 0, CK, 0, 0); g.drawImage(CHOP.im, 0, 0, 1190, 998);
+    for (const k in cut) { const p = C_PART[k]; if (p.poly) { g.globalCompositeOperation = "destination-out"; g.beginPath(); p.poly.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.fill(); g.globalCompositeOperation = "source-over"; } chFace(g, p.face); }
+    const n = CHOP.S ? Math.min(5, CHOP.S.done) : 0, B = [[470, 210, 0.5], [660, 88, -0.2], [745, 160, 0.7], [600, 270, 0.1], [500, 130, -0.6]];   // 每出一單多一塊 OK 繃
+    for (let i = 0; i < n; i++) { g.save(); g.translate(B[i][0], B[i][1]); g.rotate(B[i][2]); g.fillStyle = "#e9b98c"; g.strokeStyle = "#7a4a26"; g.lineWidth = 4; g.beginPath(); g.roundRect(-46, -15, 92, 30, 15); g.fill(); g.stroke(); g.fillStyle = "#f7dcc0"; g.fillRect(-16, -13, 32, 26); g.restore(); }
+  }
+  function chFace(g, f) { g.save(); g.translate(f[0], f[1]); g.rotate(f[4]); g.beginPath(); g.ellipse(0, 0, f[2], f[3], 0, 0, 7); g.save(); g.clip(); const m = Math.max(f[2], f[3]); g.drawImage(CHOP.crk, -m, -m, m * 2, m * 2); g.restore(); g.strokeStyle = "#1a120a"; g.lineWidth = 8; g.stroke(); g.restore(); }
+  function chFood(g, f, x, y, s, a = 0) {   // 冷凍櫃裡的樣子
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.lineWidth = 3; g.strokeStyle = "#5a3417"; g.lineJoin = "round"; g.fillStyle = "#e9b277";
+    if (f === "leg") { g.fillStyle = "#fff6e6"; g.beginPath(); g.roundRect(8, -5, 28, 10, 5); g.fill(); g.stroke(); g.beginPath(); g.arc(36, -5, 6, 0, 7); g.arc(36, 5, 6, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#e9b277"; g.beginPath(); g.moveTo(14, 0); g.bezierCurveTo(10, -24, -34, -28, -36, 0); g.bezierCurveTo(-34, 28, 10, 22, 14, 0); g.fill(); g.stroke(); }
+    else if (f === "wing") { g.beginPath(); g.moveTo(-34, 12); g.bezierCurveTo(-36, -10, -10, -16, -2, 0); g.bezierCurveTo(6, -22, 22, -30, 36, -20); g.bezierCurveTo(32, -6, 24, 14, 6, 18); g.bezierCurveTo(-8, 24, -26, 26, -34, 12); g.fill(); g.stroke(); }
+    else if (f === "nug") { g.beginPath(); g.moveTo(-26, -6); g.bezierCurveTo(-24, -26, 0, -20, 10, -20); g.bezierCurveTo(30, -20, 32, 4, 24, 14); g.bezierCurveTo(10, 26, -10, 18, -20, 18); g.bezierCurveTo(-32, 12, -28, 2, -26, -6); g.fill(); g.stroke(); }
+    else { g.beginPath(); g.moveTo(0, -24); g.bezierCurveTo(24, -14, 24, 20, 0, 20); g.bezierCurveTo(-24, 20, -24, -14, 0, -24); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, -6); g.lineTo(0, 12); g.stroke(); }
+    g.fillStyle = "#ffffffcc"; for (const [u, v, r] of [[-16, -8, 3.5], [-4, 6, 2.6], [-22, 6, 2.4], [2, -9, 2]]) { g.beginPath(); g.arc(u, v, r, 0, 7); g.fill(); } g.restore();
+  }
+  function chOrder() {
+    const S = CHOP.S, n = Math.min(5, 2 + (S.done >= 1) + (S.done >= 3) + (S.done >= 5)), bag = ["leg", "leg", "wing", "wing", "nug", "tail"].sort(() => Math.random() - 0.5).slice(0, n), need = {}; bag.forEach((f) => need[f] = (need[f] || 0) + 1);
+    S.need = need; { const o = S.who; do { S.who = chPick(C_WHO); } while (S.who === o); } S.no = S.done + 1; S.t0 = S.t; S.cut = {}; S.pop = 1; S.flip = S.done >= 3 && Math.random() < 0.5 ? -1 : 1; chBody();
+  }
+  function chStart() {
+    fiAC(); CHOP.token = null; CHOP.sent = false; CHOP.tokenP = SAFE_MODE ? null : netPost("chop", { start: 1 }).then((j) => { CHOP.token = j && j.token; }).catch(() => {}); stat("chop", CHOP.runs ? "again" : "start"); CHOP.runs = (CHOP.runs || 0) + 1;
+    CHOP.S = { t: 0, log: "", r0: performance.now(), fr: 0, p: 0, done: 0, cut: {}, need: {}, st: 0, mx: 0, good: 0, miss: 0, wrong: 0, sw: null, trail: [], fly: [], fl: [], bits: [], ice: [], say: "", sayT: 0, nx: 1.2, stun: 0, shake: 0, pop: 0, flip: 1 };
+    chOrder(); chCard(""); CHOP.mode = "play"; CHOP.last = performance.now(); $("chX").textContent = "收工";
+  }
+  const chFloat = (t, x, y, c, s = 32) => CHOP.S.fl.push({ t, x, y, c, s, a: 1.1 });
+  const chTalk = (t, d = 1.9) => { CHOP.S.say = t; CHOP.S.sayT = d; CHOP.S.nx = d + fiR(1.2, 2.6); fiTone(fiR(700, 900), fiR(420, 560), 0.12, 0.08); };
+  function chPose() {   // 越後面越會扭
+    const S = CHOP.S, o = S ? Math.min(7, S.done) : 0, t = S ? S.t : 0, q = S && S.stun > 0 ? 0 : 1, a = Math.sin(t * (1.3 + o * 0.22)) * 0.045 * o * q, x = Math.sin(t * (1.1 + o * 0.2) + 1) * Math.min(26, 5 * o) * q, y = -Math.abs(Math.sin(t * (2 + o * 0.25))) * Math.max(0, o - 2) * 7 * q;
+    return { x: CHOP.cx + x + (S && S.shake > 0 ? Math.sin(t * 70) * 7 : 0), y: 590 + y, a, s: CHOP.s * (S && S.pop > 0 ? 1 + Math.sin(S.pop * Math.PI) * 0.12 : 1), f: S ? S.flip : 1 };
+  }
+  const chLocal = (p, P) => { const dx = p[0] - P.x, dy = p[1] - P.y, c = Math.cos(-P.a), s = Math.sin(-P.a); return [(dx * c - dy * s) / P.s * P.f + 600, (dx * s + dy * c) / P.s + 510]; };
+  const chWorld = (p, P) => { const x = (p[0] - 600) * P.s * P.f, y = (p[1] - 510) * P.s, c = Math.cos(P.a), s = Math.sin(P.a); return [P.x + x * c - y * s, P.y + x * s + y * c]; };
+  function chAdd(p) { const S = CHOP.S; if (!S || !S.sw || CHOP.mode !== "play") return; const l = chLocal(p, chPose()); S.sw.push(l); S.trail.push([p[0], p[1], 1]); }
+  function chTry(end) {   // 判斷有沒有沿著虛線劃過：要蓋到線的七成五，看平均偏多少
+    const S = CHOP.S, L = S.sw; if (!L || L.length < 2) return; let best = null;
+    for (const k in C_PART) {
+      if (S.cut[k]) continue; const { A, B } = C_PART[k], ux = B[0] - A[0], uy = B[1] - A[1], len = Math.hypot(ux, uy); let lo = 9, hi = -9, sum = 0, n = 0;
+      for (let i = 1; i < L.length; i++) for (let j = 0; j < 6; j++) { const x = L[i - 1][0] + (L[i][0] - L[i - 1][0]) * j / 6, y = L[i - 1][1] + (L[i][1] - L[i - 1][1]) * j / 6, t = ((x - A[0]) * ux + (y - A[1]) * uy) / len / len, d = Math.abs((x - A[0]) * uy - (y - A[1]) * ux) / len; if (t < -0.02 || t > 1.02 || d > 95) continue; lo = Math.min(lo, t); hi = Math.max(hi, t); sum += d; n++; }
+      if (!n || hi - lo < 0.75) continue; const d = sum / n; if (d < 72 && (!best || d < best.d)) best = { k, d, hi, lo };
+    }
+    if (best && (end || best.hi - best.lo > 0.93)) { S.sw = null; chCut(best.k, best.d); return; }
+    if (!end) return; let run = 0; for (let i = 1; i < L.length; i++) run += Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]);
+    if (run > 110) { S.miss++; S.log += "m"; S.st = 0; S.t += 2; S.shake = 0.3; const w = chWorld(L[L.length - 1], chPose()); chFloat("卡到砧板　−2 秒", Math.max(150, Math.min(CHOP.W - 150, w[0])), w[1] - 20, "#ffb0a0", 28); fiNoise(0.12, 260, 0.9, 1.2); }
+  }
+  function chCut(k, d) {
+    const S = CHOP.S, p = C_PART[k], f = p.f, P = chPose(), w = chWorld([p.face[0], p.face[1]], P), g3 = d <= 20 ? 3 : d <= 42 ? 2 : 1; S.cut[k] = 1; chBody(); S.shake = 0.18;
+    fiNoise(0.08, 2600, 0.5, 0.7); fiNoise(0.14, 420, 0.7, 1); if (navigator.vibrate) try { navigator.vibrate(25); } catch (_) {}
+    for (let i = 0; i < 16; i++) S.bits.push({ x: w[0], y: w[1], vx: fiR(-190, 190), vy: fiR(-260, 40), r: fiR(3, 8), a: 1, fe: i % 3 === 0, q: fiR(0, 6) });
+    const want = (S.need[f] || 0) > 0; S.fly.push({ k, f, x: w[0], y: w[1], vx: p.fly[0] * P.f * 240, vy: p.fly[1] * 200 - 180, t: 0, want });
+    if (!want) { S.wrong++; S.log += "x"; S.st = 0; S.p = Math.max(0, S.p - 2); chFloat("客人沒點這個　−2", CHOP.cx, 300, "#ffb0a0", 30); chTalk("那塊沒人點啊！"); return; }
+    S.need[f]--; S.good++; S.log += g3; if (g3 === 3) { S.st++; S.mx = Math.max(S.mx, S.st); } else S.st = 0; const m = S.st >= 3 ? 2 : 1; S.p += g3 * m;
+    chFloat(["", "歪掉了　", "不錯　", "漂亮！　"][g3] + "+" + g3 * m + (m > 1 ? "（×2）" : ""), Math.max(120, Math.min(CHOP.W - 120, w[0])), w[1] - 40, g3 === 3 ? "#ffe46b" : "#ffffff"); if (g3 === 3) fiTone(660, 1180, 0.16, 0.12);
+    if (S.sayT <= 0.2) chTalk(chPick(C_SAY));
+    if (!Object.values(S.need).some((v) => v > 0)) { const q = S.t - S.t0, b = 3 + (q < 6 ? 2 : q < 9 ? 1 : 0); S.p += b; S.log += "?abc"[b - 2]; S.done++; S.stun = 0.9; S.next = 0.75; chFloat(`出單！　+${b}`, CHOP.cx, 280, "#8ff0b4", 40); fiTone(520, 780, 0.12, 0.14); setTimeout(() => fiTone(780, 1170, 0.18, 0.14), 110); }
+  }
+  function chStep(dt) {
+    const S = CHOP.S; S.fr++; S.t += dt; S.stun = Math.max(0, S.stun - dt); S.shake = Math.max(0, S.shake - dt); S.pop = Math.max(0, S.pop - dt * 3.2);
+    if (S.next && (S.next -= dt) <= 0) { S.next = 0; chOrder(); if (Math.random() < 0.7) chTalk(S.done === 1 ? "你看，長回來了。" : chPick(["下一位……還是我。", "又長回來了，好累。", "OK 繃快用完了。", "這次換切右邊好嗎？"])); }
+    S.sayT = Math.max(0, S.sayT - dt); if (S.sayT <= 0 && (S.nx -= dt) <= 0) chTalk(chPick(C_SAY));
+    $("chTime").textContent = Math.max(0, Math.ceil(CT - S.t)); $("chP").textContent = S.p; $("chO").textContent = S.done;
+    if (S.t >= CT) { S.sw = null; if (SAFE_MODE) chEnd(0); else { CHOP.mode = "last"; S.lt = 0; S.cut = {}; S.flip = 1; S.say = ""; S.sayT = 0; chBody(); fiNoise(0.7, 120, 1.1, 0.5); fiTone(180, 60, 1.2, 0.2); } }
+  }
+  function chMove(dt) {
+    const S = CHOP.S; S.trail = S.trail.filter((q) => (q[2] -= dt * 4.5) > 0); S.fl = S.fl.filter((f) => (f.a -= dt) > 0);
+    S.bits = S.bits.filter((b) => { b.vy += 620 * dt; if (b.fe) { b.vx *= 0.96; b.vy = Math.min(70, b.vy); } b.x += b.vx * dt; b.y += b.vy * dt; b.q += dt * 5; return (b.a -= dt * (b.fe ? 0.6 : 1.1)) > 0; });
+    S.fly = S.fly.filter((f) => { f.t += dt; if (f.t < 0.42) { f.vy += 700 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.x0 = f.x; f.y0 = f.y; } else { const u = Math.min(1, (f.t - 0.42) / 0.4); if (!f.tx) { f.tx = CHOP.cx + fiR(-0.4, 0.4) * Math.min(CHOP.W, 700); f.ty = f.want ? fiR(934, 972) : 1040; f.r = fiR(-0.6, 0.6); } f.x = f.x0 + (f.tx - f.x0) * u; f.y = f.y0 + (f.ty - f.y0) * u - Math.sin(u * Math.PI) * 90; if (u >= 1) { if (f.want) { S.ice.push([f.f, f.tx, f.ty, f.r]); if (S.ice.length > 26) S.ice.shift(); fiNoise(0.09, 1500, 0.22, 0.6); } return false; } } return true; });
+  }
+  function chDraw() {
+    const g = CHOP.g, S = CHOP.S, W = CHOP.W, cx = CHOP.cx, now = performance.now() / 1000; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(CHOP.bg, 0, 0); g.setTransform(CHOP.k, 0, 0, CHOP.k, 0, 0); g.lineCap = "round"; g.lineJoin = "round";
+    if (S) S.ice.forEach((q) => chFood(g, q[0], q[1], q[2], 0.62, q[3]));
+    const P = chPose(), last = CHOP.mode === "last";
+    if (CHOP.ok) { g.save(); g.translate(P.x, P.y); g.rotate(P.a); g.scale(P.s * P.f, P.s); g.translate(-600, -510); g.globalAlpha = 0.28; g.fillStyle = "#3a2208"; g.beginPath(); g.ellipse(640, 960, 330, 34, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.drawImage(CHOP.body, 0, 0, 1190, 998); g.restore(); }
+    if (S && CHOP.mode === "play" && !S.next) for (const k in C_PART) {   // 虛線：要切的亮黃，沒點的淡白
+      if (S.cut[k]) continue; const p = C_PART[k], a = chWorld(p.A, P), b = chWorld(p.B, P), w = (S.need[p.f] || 0) > 0; g.setLineDash([11, 9]); g.lineDashOffset = -now * 30; g.lineWidth = w ? 7 : 3.5; g.strokeStyle = w ? "#000a" : "#0005"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.lineWidth = w ? 4 : 1.8; g.strokeStyle = w ? "#ffe46b" : "#ffffff77"; g.stroke(); g.setLineDash([]);
+      if (w) { g.fillStyle = "#ffe46b"; g.strokeStyle = "#000a"; g.lineWidth = 2; for (const q of [a, b]) { g.beginPath(); g.arc(q[0], q[1], 6, 0, 7); g.fill(); g.stroke(); } }
+    }
+    if (S) {
+      S.fly.forEach((f) => { const q = CHOP.parts && CHOP.parts[f.k]; if (f.t < 0.42 && q) { const F = C_PART[f.k].face; g.save(); g.translate(f.x, f.y); g.rotate(f.t * 5 * Math.sign(f.vx || 1)); g.scale(CHOP.s * P.f, CHOP.s); g.translate(-F[0], -F[1]); g.drawImage(q.c, q.x, q.y, q.w, q.h); chFace(g, F); g.restore(); } else { const pf = f.t < 0.42 ? 1 : Math.min(1, (f.t - 0.36) * 5); chFood(g, f.f, f.x, f.y, 1.05 * pf, f.t * 6); if (f.t > 0.42 && f.t < 0.6) { g.globalAlpha = 1 - (f.t - 0.42) / 0.18; g.fillStyle = "#fff"; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(f.x0 + Math.cos(i) * 34, f.y0 + Math.sin(i * 1.7) * 26, 17, 0, 7); g.fill(); } g.globalAlpha = 1; } } });
+      S.bits.forEach((b) => { g.globalAlpha = Math.min(1, b.a * 1.6); if (b.fe) { g.save(); g.translate(b.x, b.y); g.rotate(Math.sin(b.q) * 0.9); g.fillStyle = "#ffc61e"; g.strokeStyle = "#7a4a0a"; g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, 0, 13, 5, 0, 0, 7); g.fill(); g.stroke(); g.restore(); } else { g.fillStyle = "#edc877"; g.fillRect(b.x, b.y, b.r, b.r * 0.8); } }); g.globalAlpha = 1;
+      for (let i = 1; i < S.trail.length; i++) { const a = S.trail[i - 1], b = S.trail[i]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 220) continue; g.globalAlpha = b[2]; g.strokeStyle = "#ffffff"; g.lineWidth = 9 * b[2]; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } g.globalAlpha = 1;
+      if (last) chLast(g, S, W, cx);
+      // 訂單
+      const oy = 72, ow = Math.min(W - 24, 470), ox = cx - ow / 2; g.save(); g.translate(cx, oy); g.rotate(last ? 0.02 : -0.008); g.translate(-cx, -oy); g.fillStyle = "#0005"; g.fillRect(ox + 4, oy + 5, ow, 132); g.fillStyle = "#fbf7ea"; g.fillRect(ox, oy, ow, 132); g.fillStyle = last ? "#a02b22" : "#1f7f3a"; g.fillRect(ox, oy, ow, 34); g.fillStyle = "#fff"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = `bold 20px ${FI_F}`; g.fillText(last ? "最後一單" : `訂單 #${S.no}`, ox + 12, oy + 18); g.textAlign = "right"; g.font = `17px ${FI_F}`; g.fillText(last ? "客人：馬鈴薯人" : "客人：" + S.who, ox + ow - 12, oy + 18);
+      if (last) { if (S.lt > 0.7) { g.textAlign = "center"; g.fillStyle = "#a02b22"; g.font = `bold 54px ${FI_F}`; g.fillText("你　× 1", cx, oy + 84); } }
+      else { const it = Object.entries(S.need), cw = ow / it.length; it.forEach(([f, n], i) => { const x = ox + cw * (i + 0.5), ok = n <= 0; g.globalAlpha = ok ? 0.35 : 1; chFood(g, f, x, oy + 68, 0.82); g.fillStyle = "#22303a"; g.textAlign = "center"; g.font = `bold 19px ${FI_F}`; g.fillText(ok ? `${C_FOOD[f]} ✓` : `${C_FOOD[f]} ×${n}`, x, oy + 112); g.globalAlpha = 1; }); }
+      g.restore();
+      // 他在抗議
+      if (S.sayT > 0) { const h = chWorld([700, 60], P); g.font = `bold 22px ${FI_F}`; const tw = g.measureText(S.say).width + 34, bx = Math.max(10, Math.min(W - tw - 10, h[0] - tw / 2)), by = last ? 640 : Math.max(222, h[1] - 74); g.fillStyle = "#fff"; g.strokeStyle = "#1a120a"; g.lineWidth = 3; g.beginPath(); g.roundRect(bx, by, tw, 44, 20); g.fill(); g.stroke(); if (!last) { g.beginPath(); g.moveTo(h[0] - 10, by + 42); g.lineTo(h[0] + 2, by + 62); g.lineTo(h[0] + 14, by + 42); g.fill(); g.stroke(); g.fillRect(h[0] - 9, by + 38, 22, 6); } g.fillStyle = "#1a120a"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(S.say, bx + tw / 2, by + 23); }
+      S.fl.forEach((f) => { g.globalAlpha = Math.min(1, f.a * 2); g.font = `bold ${f.s}px ${FI_F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 8; g.strokeStyle = "#000c"; const y = f.y - (1.1 - f.a) * 46; g.strokeText(f.t, f.x, y); g.fillStyle = f.c; g.fillText(f.t, f.x, y); }); g.globalAlpha = 1;
+      if (CHOP.mode === "play") { const tx = S.t < 5 && !S.good ? "沿著黃色虛線劃過去" : S.st >= 2 ? `連續漂亮 ${S.st}${S.st >= 3 ? "　×2" : ""}` : ""; if (tx) { g.font = `bold 28px ${FI_F}`; g.textAlign = "center"; g.lineWidth = 7; g.strokeStyle = "#000c"; g.strokeText(tx, cx, 852); g.fillStyle = "#ffe46b"; g.fillText(tx, cx, 852); } }
+    }
+  }
+  function chLast(g, S, W, cx) {   // 最後一單：馬鈴薯人點的是「你」
+    const t = Math.min(1, S.lt / 1.4), im = FISH.pot; g.fillStyle = `rgba(4,2,2,${0.62 * t})`; g.fillRect(0, 0, W, 1000);
+    if (im && im.naturalWidth) { const z = 1.25 + t * 0.35, x = cx + 20, y = 440 - t * 30; g.globalAlpha = 0.9 * t; g.drawImage(im, x - 180 * z, y - 150 * z, 360 * z, 360 * z); g.globalAlpha = t; for (const [ex, ey] of [[133.6, 90.7], [179.7, 62.9]]) { const X = x + (ex - 180) * z, Y = y + (ey - 150) * z, e = g.createRadialGradient(X, Y, 0, X, Y, 46); e.addColorStop(0, "#ff5a3c"); e.addColorStop(0.35, "#ff1a10"); e.addColorStop(1, "#ff000000"); g.fillStyle = e; g.beginPath(); g.arc(X, Y, 46, 0, 7); g.fill(); } g.globalAlpha = 1; }
+  }
+  function chLoop() {
+    if (!CHOP.on) return; const n = performance.now(), dt = Math.min(0.05, (n - CHOP.last) / 1000), S = CHOP.S; CHOP.last = n;
+    if (CHOP.mode === "play") chStep(dt); else if (CHOP.mode === "last") { S.lt += dt; if (S.lt > 1.3 && !S.sayT && !S.ls) { S.ls = 1; S.say = "……換你躺上來了。"; S.sayT = 9; } if (S.lt > 3.4) chEnd(1); }
+    if (CHOP.S) chMove(dt); chDraw(); CHOP.raf = requestAnimationFrame(chLoop);
+  }
+  const chCard = (h) => { const c = $("chCard"); c.innerHTML = h; c.style.display = h ? "block" : "none"; };
+  function chIntro() {
+    CHOP.mode = "intro"; CHOP.S = null; chBody(); CHOP.best = chBest(); const li = (t) => `<div style="padding:5px 0;border-top:1px solid #0001">${t}</div>`;
+    chCard(`<b style="font-size:22px">鹹蔬雞加工室</b><div style="color:#5a6a72">冷凍櫃缺貨了，照訂單出貨。</div><div style="font-size:40px;margin:8px 0 2px">🔪 ➜ 🍗</div>
+      <div style="text-align:left;font-size:14px;color:#4a5860">${li("<b>沿著黃色虛線劃過去</b>，越準分數越高")}${li("照訂單切，切到沒點的會扣分")}${li("劃歪會卡到砧板，少 2 秒")}${li("連續 3 刀漂亮，分數 2 倍")}</div><div style="margin-top:8px;font-size:13px;color:#5a6a72">一局 45 秒。他會長回來，不用擔心。</div>
+      <button id="chGo" style="${FI_B}margin-top:12px;font-size:19px;padding:12px 40px;background:#1f7f3a;color:#fff">開工</button>${CHOP.best ? `<div style="font-size:13px;color:#5a6a72;margin-top:8px">你最好的成績：${CHOP.best} 分</div>` : ""}`); $("chGo").onclick = () => chStart();
+  }
+  function chStat(how) { const S = CHOP.S; if (!S || S.stated) return; S.stated = true; stat("chop", ["time", "last", "left"][how]); stat("chopgame", [SAFE_MODE ? 1 : 0, how, S.t, S.p, S.done, S.good, S.miss, S.wrong, S.mx, S.fr / Math.max(1, (performance.now() - S.r0) / 1000)]); }
+  function chEnd(how) {
+    const S = CHOP.S; chStat(how); CHOP.mode = "end"; S.sayT = 0; S.fl = []; const rec = S.p > CHOP.best; if (rec) { CHOP.best = S.p; try { localStorage.setItem(chKey(), String(S.p)); } catch (_) {} } $("chX").textContent = "離開";
+    const Q = S.p < 12 ? ["刀是新的吧？看得出來。", "客人改點素食了。", "他說謝謝你手下留情。"] : S.p < 35 ? ["冷凍櫃補滿一半了。", "合格的夜班刀工。", "他請了半天假。"] : S.p < 60 ? ["招牌可以掛你的名字了。", "刀法俐落，他沒什麼感覺。", "玉黍叔說要加點。"] : ["冷凍部門之光。", "他主動幫你畫好虛線。", "你是不是在二樓練過？"];
+    chCard(`<div style="font-size:14px;color:#5a6a72">收工${rec ? "・🎉 新紀錄！" : ""}</div><div style="font-size:40px;font-weight:800;color:#1f7f3a;line-height:1.25">${S.p} 分</div><div style="font-size:14px;color:#4a5860">出單 ${S.done} 張・切準 ${S.good} 刀・最長連續漂亮 ${S.mx}<br>最好成績 ${CHOP.best} 分</div>
+      <div style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:2px dashed #e0c58a;color:#5a3417;font-size:20px;font-weight:800;line-height:1.4">${chPick(Q)}</div>${SAFE_MODE ? `<div style="font-size:14px;color:#4a5860;margin-bottom:8px">我怕怕模式不能登記榜單。想上榜，用「開始值班」再來挑戰！</div>` : S.p ? `<div style="display:flex;gap:8px;margin:0 0 6px"><input id="chName" maxlength="12" placeholder="你的名字" autocomplete="off" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #0003;background:#fffbe8;color:#22303a;-webkit-text-fill-color:#22303a"><button id="chSend" style="${FI_B}padding:0 16px;background:#b5121b;color:#ffe46b">登記榜單</button></div>` : ""}
+      <div id="chRank" style="min-height:1.5em;font-size:14px;font-weight:700;color:#1f7f3a;margin-bottom:6px">${SAFE_MODE ? "" : chGap(CB.top, S.p, false)}</div>
+      ${S.p ? `<button id="chBrag" style="${FI_B}width:100%;margin-bottom:10px;background:#ffc61e;color:#3a2208">📸 做成戰績圖</button>` : ""}
+      <div style="display:flex;gap:10px;justify-content:center"><button id="chAgain" style="${FI_B}background:#1f7f3a;color:#fff">再來一班</button><button id="chBye" style="${FI_B}background:#0002;color:#22303a">離開</button></div><div style="font-size:12px;color:#8a8a7a;margin-top:8px">鸚鵡已完整歸還，沒有任何鸚鵡受傷。</div>`);
+    const ni = $("chName"); if (ni) { try { ni.value = localStorage.getItem(LB_NAME) || ""; } catch (_) {} $("chSend").onclick = () => chSend(S); }
+    if ($("chBrag")) $("chBrag").onclick = () => { if (ni && ni.value.trim()) try { localStorage.setItem(LB_NAME, ni.value.trim()); } catch (_) {} stat("chop", "brag"); S.cut = {}; chBody(); brag("chop", { p: S.p, done: S.done, mx: S.mx, title: chTitle(S.p), body: CHOP.body, back: "chop" }); };
+    $("chAgain").onclick = () => chStart(); $("chBye").onclick = () => chClose(); fiTone(660, 990, 0.3, 0.14);
+  }
+  const chTitle = (p) => p < 12 ? "刀都拿反的新人" : p < 35 ? "夜班臨時工" : p < 60 ? "合格刀工" : p < 100 ? "冷凍櫃大廚" : "冷凍部門之光";
+  // 再幾分可以超過誰（榜單和小遊戲結束畫面共用）
+  function chGap(L, p, mine) {
+    if (!L || !p) return ""; const i = L.findIndex((r) => r.p < p || mine && r.p === p); if (i === 0) return mine ? "你是本月第 1 名，等別人來挑戰！" : "登記就是本月第 1 名！";
+    const up = i < 0 ? L[L.length - 1] : L[i - 1]; if (!up) return "榜單還是空的，登記就是第 1 名！";
+    if (i < 0 && L.length < 10) return `再 ${up.p - p + 1} 分就超過第 ${L.length} 名`; return `再 ${up.p - p + 1} 分就超過第 ${i < 0 ? L.length : i} 名「${scEsc(up.name)}」`;
+  }
+  async function chSend(S) {
+    if (CHOP.sent) return; CHOP.sent = true; const b = $("chSend"), rk = $("chRank"), ni = $("chName"); b.textContent = "登記中…"; const name = ni.value.trim(); if (name) try { localStorage.setItem(LB_NAME, name); } catch (_) {}
+    const here = () => document.body.contains(b), done = (t, m) => { if (!here()) return; b.textContent = t; b.style.background = "#d9eee9"; b.style.color = "#16534b"; ni.readOnly = true; rk.innerHTML = m; const g = $("chBye"); g.textContent = "看榜單"; g.onclick = () => { chClose(); chBoardOpen(); }; };
+    try { await CHOP.tokenP; } catch (_) {}
+    if (!CHOP.token) { done("✓ 已存", "沒連上榜單，成績先記在這台手機"); return; }
+    try {
+      const j = await netPost("chop", { token: CHOP.token, log: S.log, sec: Math.round(Math.max(2, S.t - S.miss * 2) * 10) / 10, name: name || "無名刀工", pid: scPid() });
+      if (j.list) { CB.top = j.list; CB.total = j.total || 0; CB.t = Date.now(); chBoardDraw(); } stat("chop", "reg");
+      done("✓ 已登記", (j.improved === false ? `沒有贏過你這個月最好的 ${j.best} 分。` : `本月第 ${j.rank} 名！`) + (j.renamed ? `（名字換成 ${scEsc(j.name)}）` : "") + (j.rank > 1 ? "<br>" + chGap(j.list, j.best, true) : ""));
+    } catch (err) { const m = scEsc(err.message || "現在登記不了"); if (/登記過|過期/.test(m)) done("登記不了", m); else { CHOP.sent = false; if (here()) { b.textContent = "再試一次"; rk.textContent = m; } } }
+  }
+  // ---------- 冷凍部門之光榜單：立在鹹蔬雞冰櫃靠魚缸那一頭，釣完魷魚走過來就看得到 ----------
+  const CB = { cv: null, tex: null, top: [], total: 0, t: 0 };
+  if (CHOP_ON) {
+    CB.cv = document.createElement("canvas"); CB.cv.width = 600; CB.cv.height = 820; CB.tex = new THREE.CanvasTexture(CB.cv); CB.tex.colorSpace = THREE.SRGBColorSpace; CB.tex.anisotropy = 4;
+    const X = 11.0, Y = 31.65, Z = 1.68, w = 0.8, h = 0.8 * 820 / 600, fm = std(0xdfe8ea, 0.4, 0.3);
+    const bp = plane("E", X, Y, Z, w, h, std(0xffffff, 0.85, 0, { map: CB.tex, emissive: 0xffffff, emissiveMap: CB.tex, emissiveIntensity: 0.3 }));
+    const fr = box(X + 0.002, X + 0.03, Y - w / 2 - 0.03, Y + w / 2 + 0.03, Z - h / 2 - 0.03, Z + h / 2 + 0.03, fm); [bp, fr].forEach((o) => { if (!o) return; act(o, "chopboard", "冷凍部門之光榜單"); ACTMESH.push(o); });
+  }
+  function chBoardDraw() {
+    const cv = CB.cv; if (!cv) return; const g = cv.getContext("2d"), mo = new Date().getMonth() + 1, GOLD = ["#e3a91c", "#8fa3ad", "#b9773f"];
+    g.textBaseline = "alphabetic"; g.fillStyle = "#eef6f8"; g.fillRect(0, 0, 600, 820); g.fillStyle = "#cfe3ea"; for (let i = 0; i < 46; i++) { const x = (i * 131) % 600, y = 780 + (i * 37) % 40; g.beginPath(); g.moveTo(x, 820); g.lineTo(x + 10, y - 20); g.lineTo(x + 22, 820); g.fill(); }
+    g.fillStyle = "#1f7f3a"; g.fillRect(0, 0, 600, 164); g.fillStyle = "#166030"; for (let y = 0; y < 164; y += 41) for (let x = (y / 41 % 2) * 41; x < 600; x += 82) g.fillRect(x, y, 41, 41);
+    if (CHOP.ok) { g.save(); g.beginPath(); g.rect(0, 0, 600, 164); g.clip(); g.drawImage(CHOP.im, 390 * CK, 45 * CK, 440 * CK, 440 * CK, 8, 6, 176, 176); g.restore(); }
+    g.textAlign = "center"; g.lineJoin = "round"; g.fillStyle = "#fff"; g.font = `bold 23px ${FI_F}`; g.fillText("鹹蔬雞加工室", 384, 54); g.font = `bold 58px ${FI_F}`; g.lineWidth = 10; g.strokeStyle = "#0b3a1a"; g.strokeText("冷凍部門之光", 384, 120); g.fillStyle = "#ffe46b"; g.fillText("冷凍部門之光", 384, 120);
+    g.fillStyle = "#3c5a62"; g.font = `20px ${FI_F}`; g.fillText(`${mo} 月・刀法最好的前十名`, 300, 194);
+    for (let i = 0; i < 10; i++) {
+      const r = CB.top[i], y = 208 + i * 53; if (i % 2 === 0) { g.fillStyle = "#1f7f3a14"; g.fillRect(30, y, 540, 50); }
+      g.textAlign = "center"; if (i < 3) { g.fillStyle = GOLD[i]; g.beginPath(); g.arc(64, y + 25, 18, 0, 7); g.fill(); g.fillStyle = "#fff"; } else g.fillStyle = "#7f979e"; g.font = `bold 22px ${FI_F}`; g.fillText(i + 1, 64, y + 33);
+      g.textAlign = "left"; if (!r) { g.fillStyle = "#9db1b7"; g.font = `20px ${FI_F}`; g.fillText("（缺貨中，等你來切）", 100, y + 33); continue; }
+      g.fillStyle = "#1c2f35"; g.font = `bold 25px ${FI_F}`; g.fillText(String(r.name).slice(0, 12), 100, y + 34); g.textAlign = "right"; g.fillStyle = "#5c767e"; g.font = `18px ${FI_F}`; g.fillText(`${r.n} 單`, 452, y + 33); g.fillStyle = "#1f7f3a"; g.font = `bold 27px ${FI_F}`; g.fillText(`${r.p} 分`, 556, y + 34);
+    }
+    const mb = (() => { try { return +localStorage.getItem("chopBest") || 0; } catch (_) { return 0; } })(); g.textAlign = "center"; g.fillStyle = "#3c5a62"; g.font = `17px ${FI_F}`; g.fillText([mb ? `你最好的成績 ${mb} 分` : "點冰櫃就能開工", CB.total ? `本月大家一共開工 ${CB.total.toLocaleString()} 次` : "每台手機每月只留最好的一次"].join("　"), 300, 768);
+    CB.tex.needsUpdate = true; try { VIEWS.chopboard = [cv.toDataURL("image/jpeg", 0.9), `${mo} 月 冷凍部門之光（分數最高前十名）`]; } catch (_) {}
+  }
+  const chBoardLoad = async () => { try { const r = await fetch("api/chop?limit=10", { cache: "no-store" }); if (!r.ok) return; const j = await r.json(); CB.top = j.list || []; CB.total = j.total || 0; CB.t = Date.now(); chBoardDraw(); } catch (_) {} };
+  async function chBoardOpen() { stat("chop", "board"); chLoad(); if (Date.now() - CB.t > 30e3) await Promise.race([chBoardLoad(), new Promise((r) => setTimeout(r, 1500))]); chBoardDraw(); if (!viewing) openView("chopboard"); }
+  if (CHOP_ON) { chBoardDraw(); setTimeout(() => { chLoad(); chBoardLoad(); }, 7000); }
+  function chOpen() {
+    if (!CHOP_ON || CHOP.on || FISH.on) return; if (started && PZ.on && PZ.state === "chase") { toast("現在不是切菜的時候！"); return; }
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {} if (!CHOP.el) chBuild(); chLoad(); if (!FISH.pot) { FISH.pot = new Image(); FISH.pot.src = "assets/title_potato.png"; }
+    if (Date.now() - CB.t > 15e3) chBoardLoad(); stat("chop", "open"); CHOP.opT = performance.now(); CHOP.runs = 0; CHOP.on = true; CHOP.el.style.display = "block"; viewing = "chop"; $("chX").textContent = "離開"; chFit(); chIntro(); CHOP.last = performance.now(); cancelAnimationFrame(CHOP.raf); CHOP.raf = requestAnimationFrame(chLoop);
+  }
+  function chClose(fromView) {
+    if (!CHOP.on) return; if (!fromView && CHOP.S && CHOP.S.good && (CHOP.mode === "play" || CHOP.mode === "last")) { chEnd(CHOP.mode === "last" ? 1 : 0); return; } if (CHOP.mode === "play" || CHOP.mode === "last") chStat(2);
+    stat("chops", (performance.now() - CHOP.opT) / 1000); CHOP.on = false; CHOP.mode = ""; cancelAnimationFrame(CHOP.raf); CHOP.el.style.display = "none"; CHOP.S = null; CHOP.bg.width = CHOP.bg.height = 1; CHOP.cv.width = CHOP.cv.height = 1; if (!fromView) viewing = false; if (started && !dead && !SAFE_MODE) fiPlace(0);
+  }
+  window.CHOPG = { open: chOpen, board: chBoardOpen, CB, close: chClose, on: () => CHOP.on, C: CHOP, W: (p) => chWorld(p, chPose()), P: C_PART };
   // ===== 2026-12-27 博源：《華元：繼承之戰》。牆角一台小遊戲機，點了才載入 duel/（平常不下載、不吃效能）；門外牆上貼本期冠軍陣營的海報。DUEL_ON 改 false 整個關掉 =====
   const DUEL_ON = true;
   if (DUEL_ON) {
@@ -11073,7 +11318,7 @@ body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
         if (!(ANOM && ANOM.clock)) drawClock(hh, mm, ss);
       }
     }
-    if (viewing !== "scoop" && viewing !== "duel" && viewing !== "fish") {   // 12/27 華元：繼承之戰也一樣   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
+    if (viewing !== "scoop" && viewing !== "duel" && viewing !== "fish" && viewing !== "chop") {   // 12/27 華元：繼承之戰也一樣   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
       if (SHOP_NEW) shopLod();
       roomCull(dt);
       renderer.clear();
