@@ -7348,7 +7348,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     } catch (_) {}   // 12/26 一開始就把材質改好、編譯好，遊戲中不再重新編譯（之前 4 秒、15 秒各改一次會頓一下）   // 22:22 弱手機一開始就關陰影
     if (TOUCH && OPT.oneHand) setTimeout(() => toast((OPT.oneHand === "L" ? "單手模式（左手）" : "單手模式（右手）") + "：推搖桿走路、往左右推是轉彎；搖桿上方的按鍵看上下"), 1200);
     $("start").style.display = "none";
-    started = true; document.body.classList.add("playing"); if (OPT.easy && TOUCH) { flashOn = true; try { applyItem(); } catch (_) {} }   // 12/28 簡單操作：手電筒一直開著，不用管 try { window.__menuMusicStop && __menuMusicStop(); } catch (_) {}
+    started = true; document.body.classList.add("playing"); if (OPT.easy && TOUCH) { flashOn = true; try { applyItem(); } catch (_) {} } /* 12/28 簡單操作：手電筒一直開著 */ try { window.__menuMusicStop && __menuMusicStop(); } catch (_) {}
     try {
       sfx.init();
       clownMusicStart();
