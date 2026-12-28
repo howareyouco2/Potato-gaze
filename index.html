@@ -163,12 +163,18 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #start ul{margin:12px 0 0;padding:12px 14px;list-style:none;display:grid;gap:7px;font-size:14px;background:#0009;border:1px solid #ffffff14;border-radius:10px}
 #start ul b{color:var(--ink);font-weight:600;display:inline-block;min-width:7.5em}
 @media (prefers-reduced-motion:reduce){#start *{animation:none!important}#start .ghost{opacity:.5}}
+/* 12/28 帳號A：開始畫面的夜班快報跑馬燈（排行、地盤戰冠軍），只在開始畫面，不擋遊戲操作 */
+#newsTick{overflow:hidden;white-space:nowrap;margin:0 0 10px;padding:4px 0;border-top:1px solid #f5c04a55;border-bottom:1px solid #f5c04a55;font-size:13px;color:#f5c04a;letter-spacing:.04em;max-width:520px}
+#newsTickT{display:inline-block;padding-left:100%;animation:newsR 30s linear infinite}
+@keyframes newsR{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#newsTickT{animation:none;padding-left:0}}
 </style>
 <div id="start">
   <div class="cam"><div class="camImg"><img class="bg" src="assets/title_bg.jpg" alt=""><img class="ghost" src="assets/title_potato.png" alt=""></div></div>
   <div class="scan"></div><div class="grain"></div><div class="vig"></div>
   <div class="osd tl"><i></i>REC　CAM 01</div><div class="osd tr" id="startClock">2026.12.19　PM 11:41:00</div>
   <div class="box">
+    <div id="newsTick"><span id="newsTickT">華元超市夜班快報：今晚也請小心值班。</span></div>
     <p class="kicker">華元超市　夜班監視錄影　TAPE 05</p>
     <h1>洋芋片的凝視</h1>
     <p class="en">THE GAZE OF THE POTATO CHIP</p>
@@ -519,6 +525,16 @@ body.tc #list{top:calc(98px + env(safe-area-inset-top))}
   </div>
 </div>
 
+<script>/* 12/28 帳號A：開始畫面跑馬燈。抓地盤戰（本週領先、上週冠軍）和御用鏟屎官第一名；抓不到就留預設那句 */
+(function(){var CN={oy:"蚵仔煎",egg:"荷包蛋",sq:"真魷味",etc:"其他聯盟"},L=[];
+function put(){var el=document.getElementById("newsTickT");if(!el||!L.length)return;var t="華元超市夜班快報　★　"+L.join("　★　");el.textContent=t;el.style.animationDuration=Math.max(20,Math.round(t.length*.32))+"s"}
+function get(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+Promise.all([get("api/duel?brief=1"),get("api/scoop?limit=1")]).then(function(a){var d=a[0],s=a[1];
+if(d&&d.lead&&d.lead.id)L.push("地盤戰本週領先："+(CN[d.lead.id]||"")+(d.lead.mvp?"（貢獻王 "+d.lead.mvp.name+"）":""));
+if(d&&d.champ&&d.champ.week&&d.champ.week.id)L.push("上週地盤冠軍："+(CN[d.champ.week.id]||"")+(d.champ.week.mvp?"，MVP "+d.champ.week.mvp.name:""));
+if(d&&d.champ&&d.champ.month&&d.champ.month.id)L.push("上個月地盤冠軍："+(CN[d.champ.month.id]||""));
+if(s&&s.list&&s.list[0])L.push("本月御用鏟屎官："+s.list[0].name+"（"+(s.list[0].ms/1000).toFixed(2)+" 秒）");
+L.push("顏巴今天也在警衛室等你");put()})})();</script>
 <script>/* 00:56 啟動錯誤直接顯示在載入文字上，方便除錯 */
 (function(){function show(m){try{var l=document.getElementById("load");if(l){l.textContent="錯誤："+m;l.style.color="#ff8080";}}catch(_){}}
 addEventListener("error",function(e){show((e.message||"")+" 第"+(e.lineno||"?")+"行");});
