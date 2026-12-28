@@ -47,6 +47,9 @@ export default async (req, context) => {
     // 12/28 鹹蔬雞加工室。chG 每局＝[模式 0一般 1怕怕, 結果 0提早收工或時間到 1看到最後一單 2中途離開, 秒, 分數, 出單, 切準, 卡刀, 切錯, 最長連續漂亮, 幀數]
     ch: MAP(b.ch, 14, 999), chS: NUM(b.chS, 36000),
     chG: (Array.isArray(b.chG) ? b.chG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 10 }, (_, i) => Math.max(0, Math.min(999, Math.round((Number(g[i]) || 0) * 10) / 10)))),
+    // 12/29 袋我走。bg：open/start/again/reg/board、o卡號＝出現過、t卡號＝被選。bgG 每局＝[模式 0一般 1怕怕, 結果 0爆掉 1中途離開, 秒, 元, 丟幾個, 最大級, 凝視者幾次, 客人數, 最長連塞, 最想吃哪一包 2～7（0沒答）, 幀數]
+    bg: MAP(b.bg, 80, 9999), bgS: NUM(b.bgS, 36000),
+    bgG: (Array.isArray(b.bgG) ? b.bgG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 11 }, (_, i) => NUM(g[i], 1e8))),
     menuMusic: b.menuMusic ? 1 : 0, gossip: NUM(b.gossip, 999),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }
