@@ -44,6 +44,16 @@ async function load(){
     h+=`<h2>釣魷魚：怎麼結束的（一般模式）</h2>`+table([["收竿入袋",F.res[1],F.res[1]+"（"+p(F.res[1],g)+"）"],["被撲上來賠掉",F.res[2],F.res[2]+"（"+p(F.res[2],g)+"，賠掉中位數 "+F.lostMed+" 分、最多 "+F.lostMax+" 分）"],["中途離開",F.res[3],F.res[3]+"（"+p(F.res[3],g)+"）"]]);
     h+=`<h2>釣魷魚：分數分布</h2>`+table(["0-4","5-11","12-19","20-27","28+"].map(k=>[k+" 分",F.tiers[k]||0]));
     if(F.safeGames)h+=`<div class="row">${card(F.safeGames,"我怕怕模式釣了幾次")}${card(F.safeMed,"我怕怕模式分數（中位數）")}</div>`}
+  if(A.bag&&(A.bag.opens||A.bag.boardRuns)){const F=A.bag,g=F.games||0,dn=g-F.left,p=(n,d)=>d?Math.round(n/d*100)+"%":"–",$n=(v)=>"$"+(v||0).toLocaleString();   // 12/29 袋我走
+    const NM=["玉米粒","洋芋片","玉黍叔","焗烤起司","辣蚵仔煎","真魷味","蝦肉蝦餅","蚵仔煎","新年禮盒","凝視者"],GN=[,,"夜班之王","拳擊冠軍","全壘打王","男高音","飛行員","牛仔","夜班警衛","大力士","馴獸師","魔術師","探險家","賽車手","保齡球選手","鬍子大賽冠軍","救生員","西洋棋大師","指揮家","郵差","廚師","舞者","午睡專家","迷路的人","雨天","自拍","排隊中","減肥失敗","加班","打卡","看監視器"];
+    const vt=Object.values(F.vote).reduce((a,b)=>a+b,0);
+    h+=`<h2>袋我走（服務台小遊戲）</h2><div class="row">${card(F.openRuns,"有打開的局（開始值班的 "+p(F.openRuns,A.started)+"）")}${card(F.playRuns,"真的有玩的局")}${card(F.againRuns,"再塞一袋的局（"+p(F.againRuns,F.playRuns)+"）")}${card(F.perRun,"每人玩幾袋（中位數）")}${card(F.regRuns,"登記榜單的局")}${card(F.boardRuns,"看過榜單的局")}</div>`;
+    h+=`<div class="row">${card(g,"總共塞了幾袋")}${card(F.lenMed+" 秒","一袋玩多久（中位數）")}${card($n(F.scoreMed),"金額（中位數）")}${card($n(F.best),"當天最高")}${card(p(F.gz,dn),"見到凝視者的比例")}${card(p(F.left,g),"玩到一半離開")}${card(F.secMed+" 秒","每人待多久（中位數）")}${card(F.fps||"–","小遊戲幀數（中位數）")}</div>`;
+    h+=`<h2>袋我走：你現在最想吃哪一包？</h2><p>${dn} 袋裡有 ${vt} 次回答（${p(vt,dn)}）。同一個人可能答很多次，只能看趨勢。</p>`+table([2,3,4,5,6,7].map(k=>[NM[k],F.vote[k]||0,(F.vote[k]||0)+"（"+p(F.vote[k]||0,vt)+"）"]).sort((a,b)=>b[1]-a[1]));
+    h+=`<h2>袋我走：最大合到哪一包</h2>`+table(NM.map((n,k)=>[n,F.mx[k]||0]).filter(r=>r[1]));
+    h+=`<h2>袋我走：金額分布</h2>`+table(["5 千以下","5 千～1.5 萬","1.5～3 萬","3～6 萬","6 萬以上"].map((n,k)=>[n,F.tiers[k]||0]));
+    const cd=Object.entries(F.card).filter(([,v])=>v[0]>=5).map(([k,v])=>[GN[k]||k,Math.round(v[1]/v[0]*100),Math.round(v[1]/v[0]*100)+"%（出現 "+v[0]+"、被選 "+v[1]+"）"]).sort((a,b)=>b[1]-a[1]);
+    if(cd.length)h+=`<h2>袋我走：紳士升級卡被選的比例</h2>`+table(cd,100)}
   if(A.chop&&(A.chop.opens||A.chop.boardRuns)){const F=A.chop,g=F.games||0,p=(n,d)=>d?Math.round(n/d*100)+"%":"–",all=F.good+F.miss+F.wrong;   // 12/28 鹹蔬雞加工室
     h+=`<h2>鹹蔬雞加工室（冰櫃小遊戲）</h2><div class="row">${card(F.openRuns,"有打開的局（開始值班的 "+p(F.openRuns,A.started)+"）")}${card(F.playRuns,"真的有切的局")}${card(F.againRuns,"再來一班的局（"+p(F.againRuns,F.playRuns)+"）")}${card(F.regRuns,"登記榜單的局")}${card(F.boardRuns,"看過榜單的局")}${card(F.bragRuns,"做戰績圖的局（"+p(F.bragRuns,F.playRuns)+"）")}</div>`;
     h+=`<div class="row">${card(g,"一般模式切了幾次")}${card(F.scoreMed,"分數（中位數）")}${card(F.best,"當天最高分")}${card(F.orders,"出單數（中位數）")}${card(F.orderBest,"最多出幾單")}${card(F.streakMed,"最長連續漂亮（中位數）")}</div>`;
