@@ -179,7 +179,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     <h1>洋芋片的凝視</h1>
     <p class="en">THE GAZE OF THE POTATO CHIP</p>
     <div id="loadBox"><div id="load"></div><div id="loadBar"><i></i></div><p id="loadGossip"></p><p id="loadTip">載入中……建議用 Wi-Fi、關掉其他分頁</p></div>
-    <p class="goal" style="display:none">找齊三包零食，帶回警衛室就能下班。小心，<em>它一直看著你</em>。</p>
+    <p class="goal" style="display:none">找到<b style="color:#ffd23f">三包掛著紅色「指定」牌</b>的零食，帶回警衛室就能下班。小心，<em>它一直看著你</em>。</p>
     <p class="phones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor"/></svg>建議開聲音或戴耳機遊玩</p>
     <div id="iab" hidden><p><b>改用瀏覽器開比較穩</b><span id="iabT"></span></p><div><button type="button" id="iabOpen" hidden></button><button type="button" id="iabCopy">複製網址</button></div></div>
     <script>/* 12/27 18:13 博源：從脆、IG、LINE 裡面打開時，往下滑會把整頁關掉，網頁擋不完 → 開場提醒用瀏覽器開。一般瀏覽器不顯示 */
@@ -212,7 +212,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
   // 22:49 博源：載入時不要那麼無聊 → 進度條＋每 3.5 秒換一句店裡的八卦／小知識（載好就收起來）
   const GOSSIP = [["店長八卦", "店長說他從不吃洋芋片，但他的垃圾桶裡都是空包裝。"], ["店長八卦", "店長每次經過冷凍區，都會跟魷魚打招呼。"], ["店長八卦", "聽說店長的抽屜裡，鎖著一頂黑色圓帽。"], ["店長八卦", "店長最怕的不是小偷，是盤點。"], ["店長八卦", "店長說今年跨年夜，你還是要值班。"],
     ["顏巴小知識", "顏巴臉上有一塊胎記，那是牠的簽名。"], ["顏巴小知識", "顏巴上完廁所從來不埋，這是牠的態度。"], ["顏巴小知識", "顏巴突然炸毛，代表附近有東西。"], ["顏巴小知識", "顏巴最喜歡的味道是真魷味。"], ["顏巴小知識", "顏巴對鏟屎的速度很有要求。"],
-    ["夜班守則", "走路要慢，跑步會被聽見。"], ["夜班守則", "躲進櫃子時，記得關手電筒。"], ["夜班守則", "警衛室是安全的。大概。"], ["夜班守則", "三包零食帶回警衛室就能下班。"], ["夜班守則", "腳步聲突然停下來的時候，不要回頭。"],
+    ["夜班守則", "走路要慢，跑步會被聽見。"], ["夜班守則", "躲進櫃子時，記得關手電筒。"], ["夜班守則", "警衛室是安全的。大概。"], ["夜班守則", "三包指定的零食帶回警衛室就能下班。"], ["夜班守則", "腳步聲突然停下來的時候，不要回頭。"],
     ["店員傳聞", "前一班的人說，貨架後面有人在唱歌。"], ["店員傳聞", "自動門半夜會自己打開，然後說「歡迎光臨」。"], ["店員傳聞", "倉庫的紙箱，有時候會咕嚕咕嚕叫。"], ["店員傳聞", "監視器拍到一個戴帽子的身影，但店裡沒有人戴帽子。"],
     ["玉黍叔八卦", "玉黍叔的玉米從來沒賣完過，因為都被他自己吃掉了。"], ["抽卡機傳聞", "有人連抽 80 包才出 S，他說值得。"], ["收音機", "FM 98.9 每天半夜都會播一首沒人點的歌。"]].sort(() => Math.random() - 0.5);
   { let gi = 0; const gEl = document.getElementById("loadGossip"), show = () => { if (!gEl || gEl.dataset.off) return; gEl.style.opacity = 0; setTimeout(() => { const [t, x] = GOSSIP[gi++ % GOSSIP.length]; window.__gossipN = gi; gEl.innerHTML = `<b>【${t}】</b>${x}`; gEl.style.opacity = 1; }, 450); };
@@ -386,13 +386,15 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #tasks li img{display:block;width:100%;height:78px;object-fit:contain;margin-bottom:6px;filter:drop-shadow(0 3px 3px #0003)}
 #tasks li.got{color:#9a9488}#tasks li.got img{opacity:.35;filter:grayscale(1)}
 #tasks li.got::after{content:"已帶回";position:absolute;top:34%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #b3261e;color:#b3261e;border-radius:6px;padding:2px 8px;font-size:15px;font-weight:800;letter-spacing:.1em;background:#fffdf6cc;white-space:nowrap}
-#tasks .joke{margin-top:16px;padding:10px 12px;border:1.5px dashed #c9bfa5;border-radius:8px;font-size:14px;line-height:1.6;color:#4a4638}
+#tasks .rule{margin:12px 0 0;font:600 13.5px/1.55 "Noto Sans TC",sans-serif;color:#2a2a33}#tasks .rule b{background:#d3261c;color:#fff;border-radius:4px;padding:1px 7px;margin-right:6px}   /* 12/28 Matt：規則改成找指定的零食 */
+#tasks .joke{margin-top:12px;padding:10px 12px;border:1.5px dashed #c9bfa5;border-radius:8px;font-size:14px;line-height:1.6;color:#4a4638}
 #tasks .joke b{display:block;font-size:11px;letter-spacing:.14em;color:#8a8270;font-weight:600;margin-bottom:2px}
 #tasks .joke i{font-style:normal;color:#b3261e;font-weight:700}
 #tasks small{display:block;margin-top:10px;color:#9a9488;font-size:11px;text-align:right}
 #stamBox{position:fixed;left:50%;bottom:26px;width:160px;height:5px;margin-left:-80px;background:#fff3;border-radius:3px;z-index:5;opacity:0;transition:opacity .4s;pointer-events:none}#stam{height:100%;width:100%;background:#e9e3d2;border-radius:3px}
 #list{position:absolute;right:18px;top:58px;font-size:14px;text-align:right;text-shadow:0 1px 3px #000;line-height:1.6}
 #list .got{color:#7fd08a;text-decoration:line-through}
+#list .hd{display:inline-block;background:#d3261c;color:#fff;font-weight:700;font-size:12px;line-height:1.5;border-radius:4px;padding:0 7px;text-shadow:none}#list img{width:22px;height:26px;object-fit:contain;vertical-align:middle;margin-left:6px}#list .got img{opacity:.35}
 #scare{position:fixed;inset:0;z-index:18;display:none;background:#000;pointer-events:none;overflow:hidden}
 #scare .sc-crt,#scare .sc-shake{position:absolute;inset:0;display:grid;place-items:center}
 #scare .sc-frame{position:relative;width:min(100vw,129.07vh);aspect-ratio:1776/1376;transform-origin:47% 26%}
@@ -446,7 +448,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #over button{font:inherit;font-size:18px;font-weight:700;background:var(--amber);color:#1a1208;border:0;border-radius:10px;padding:12px 26px;min-height:48px}
 #vign{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,#0000 55%,#600 140%);opacity:0;transition:opacity .3s}
 </style>
-<div id="tasks"><div class="nb"><div class="hd"><div><div class="tag">交接本 ・ 夜班</div><h3>找到，帶回警衛室</h3></div><div class="cnt" id="taskCnt">0<span> / 3</span></div></div><ul id="taskList"></ul><div class="joke" id="taskJoke"></div><small>按 E 或點一下關閉</small></div></div>
+<div id="tasks"><div class="nb"><div class="hd"><div><div class="tag">交接本 ・ 夜班</div><h3>找到指定的零食</h3></div><div class="cnt" id="taskCnt">0<span> / 3</span></div></div><ul id="taskList"></ul><p class="rule"><b>指定</b>貨架上有很多同款，只有掛紅色「指定」牌、會發亮的那包才算。找到後帶回警衛室。</p><div class="joke" id="taskJoke"></div><small>按 E 或點一下關閉</small></div></div>
 <div id="novel"><div class="pg"><div class="nh"><div><div class="tag">桌上的小說</div><h3 id="novTitle"></h3></div><button id="novX" aria-label="關閉">×</button></div><div id="novBody"></div><div class="nf"><button id="novSm">A－</button><span id="novPct"></span><button id="novLg">A＋</button></div></div></div>
 <div id="fortune"><div class="fc" id="fortCard"></div><b id="fortHint">👆 點卡片翻面看籤詩</b><small>點旁邊關閉</small></div>
 <div id="gachaFlash"></div><div id="brag"><div class="busy" id="bragBusy">炫耀圖畫圖中……</div><img id="bragImg" alt="炫耀圖"><small id="bragHint">長按圖片可以儲存</small><div class="row"><button id="bragShare">分享</button><button class="w" id="bragTh">發到 Threads</button><button class="w" id="bragCopy">複製文字和連結</button><button class="x" id="bragX">關閉</button></div></div><div id="gacha"><div class="gc" id="gachaCard"></div><small id="gachaDex"></small><div id="gachaTip">👆 點卡片可以翻到背面</div><small id="gachaExit">點卡片以外的地方離開</small></div>
@@ -568,6 +570,7 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 let TISSUE_KNOB = null;
+const SHOP_NEW = true;   // 2026-12-28 Matt：整間新超市。改 false 就回到舊貨架
 const SHELF_K = 0.8, SHELF_W = 1.22 * SHELF_K, SHELF_OFF = (1.22 - SHELF_W) / 2;   // 12/26 Matt：貨架 A～F 變薄（1.22 → 0.98 公尺），走道從 1.78 變 2.02 公尺；改回 1 就恢復原樣
 let GACHA_LINK_SHOWN = false, GACHA_S_PENDING = false;
 const BOARD_CARDS = true;   // 01:05 佈告欄卡表開關   // 00:48 面紙販賣機旋鈕（轉一下的動畫）
@@ -1909,7 +1912,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const SN = [
       ["S", 8.2, 33.994, 0.79, 0.03, "#fff6a8", 0.2, "東西在壞掉之前是好的。"],
       ["S", 12.7, 33.994, 0.8, -0.04, "#ffd0d8", 0.2, "我一怒之下，就怒了一下。"],
-      ["S", 16.2, 34.979, 0.66, 0.05, "#cfe8ff", 0.2, "如果我猜的沒錯，我猜的就是對的。"],
+      ["S", ...(SHOP_NEW ? [15.87, 37.478] : [16.2, 34.979]), 0.66, 0.05, "#cfe8ff", 0.2, "如果我猜的沒錯，我猜的就是對的。"],
       ["N", 10.2, 10.108, 1.5, -0.03, "#ffe2b8", 0.22, "作為過來人，我的建議是別過來。"],
       ["N", 22.15, 10.108, 1.45, 0.04, "#d8f5c8", 0.22, "這題看似簡單，其實一點都不難。"],
       ["W", 8e-3, 4.75, 1.45, -0.03, "#fff6a8", 0.24, "我以過來人的身分告訴你，我已經過來了。"],
@@ -2185,6 +2188,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     if (FLOOR_GUIDES) {
       fetchB64("assets/floor_guides.b64.txt", "").then((g) => {
+        if (SHOP_NEW) g.scene.traverse((o) => { if (o.name === "Floor_Queue_Service") o.position.z += 2.35; });   // 2026-12-28 排隊腳印移到新服務台前面
         g.scene.traverse((o) => {
           fix(o);
           if (o.isMesh && o.material) {
@@ -2258,6 +2262,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
           }
         });
         scene.add(g.scene);
+        g.scene.traverse((o) => { if (o.isMesh && /_Liner$/.test(o.name)) linerInset(o); });   // 2026-12-28 Matt：冰櫃一直在閃
         const sq = /squid/.test(file);
         g.scene.traverse((o) => { if (o.isMesh) { act(o, sq ? "squid" : "nugget", sq ? "魷魚" : "雞腿"); ACTMESH.push(o); } });
         if (isTank) { try { setupSeafoodTank(g.scene); } catch (e) { console.warn("seafood tank", e); } }
@@ -3130,13 +3135,17 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (t.lay) sp.position.set(0, 0.1, 0);
     else if (t.z < 0.5) g.rotation.x = -0.18;
     scene.add(g);
-    act(bag, "item" + TASK.indexOf(t), t.n);
+    // 12/28 18:22 Matt：改成找「指定」的零食，要更明顯 → 上面掛紅色「指定」牌（會輕輕上下動），金色光暈加大
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: pickTagT(), transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+    tag.scale.set(0.3, 0.3, 1); tag.position.set(0, t.lay ? 0.46 : t.h * 0.7 + 0.2, t.lay ? 0 : 0.03); tag.renderOrder = 4; tag.raycast = () => {};
+    g.add(tag); g.userData.tag = tag; g.userData.tagY = tag.position.y;
+    act(bag, "item" + TASK.indexOf(t), "指定的" + t.n);
     bag.traverse((c) => {
       if (c.isMesh) ACTMESH.push(c);
     });
     t.obj = g;
   }, drawList = function() {
-    $("list").innerHTML = TASK.map((t) => `<div class="${t.got ? "got" : ""}">${esc(t.n)}</div>`).join("");
+    $("list").innerHTML = `<div><span class="hd">找指定的 ${TASK.filter((t) => t.got).length}/${TASK.length}</span></div>` + TASK.map((t) => `<div class="${t.got ? "got" : ""}">${esc(t.n)}<img src="assets/${t.f}" alt=""></div>`).join("");
     $("taskList").innerHTML = TASK.map((t) => `<li class="${t.got ? "got" : ""}"><img src="assets/${t.f}" alt="">${esc(t.n)}</li>`).join("");
     $("taskCnt").innerHTML = `${TASK.filter((t) => t.got).length}<span> / ${TASK.length}</span>`;
   }, pickJoke = function() {
@@ -4230,6 +4239,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const pool = POOL.slice().sort(() => Math.random() - 0.5).slice(0, 3);
     TASK = pool.map(([n, f, h]) => ({ n, f, h, got: false, obj: null, x: null, y: null }));
     TASK.forEach(placeItem);
+    if (SHOP_NEW && SHOP.ch.length) try { shopStock(SHELF_VARY); } catch (e) { console.warn("shop stock", e); }
     if (WET_PLACE) WET_PLACE();
     toGuardRoom();
     fortuneUsed = -1;
@@ -5104,8 +5114,10 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     TASK.forEach((t) => {
       if (t.obj) {
-        const s = 0.7 + Math.sin(now / 300) * 0.15;
+        const s = 1.05 + Math.sin(now / 300) * 0.2, tg = t.obj.userData.tag;
         t.obj.userData.glow.scale.set(s, s, 1);
+        if (tg) { tg.visible = !(aimed && aimed.userData.act === "item" + TASK.indexOf(t)); }   // 瞄準到時換成互動提示，不要疊在一起
+        if (tg) tg.position.y = t.obj.userData.tagY + Math.sin(now / 420) * 0.025;
       }
     });
     while (NOISE.length && now - NOISE[0].t > 600) NOISE.shift();
@@ -7467,7 +7479,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   };
   // 2026-12-27 博源：手機貼圖變黑。手機用壓縮貼圖版的模型（檔名 _k.glb），貼圖記憶體約剩七分之一；任何一步失敗就退回原本的模型。電腦不變。網址加 ?noktx 可以關掉比較
   const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var KTX_SET = new Set(["market_full_draco", "wall_details", "warehouse_details", "floor_guides", "rest_room", "wc_standee", "guard_details", "wc_details"]);
+  var KTX_SET = new Set(["market_full_draco", "market_shop_draco", "wall_details", "warehouse_details", "floor_guides", "rest_room", "wc_standee", "guard_details", "wc_details"]);
   let _ktx2 = null, _ktxReady = null;
   const ktxLoader = () => _ktxReady || (_ktxReady = import("three/addons/loaders/KTX2Loader.js").then(async ({ KTX2Loader }) => {
     const k = new KTX2Loader().setTranscoderPath("assets/basis/").setWorkerLimit(2).detectSupport(renderer), c = k.workerConfig;
@@ -7563,7 +7575,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       } catch (e) { err = err || e; }
     }
     stat("loadfail", glb);
-    if (/market_full_draco/.test(glb)) throw err;     // 整間店還有未壓縮版可以接手，先不跳提示
+    if (/market_(full|shop)_draco/.test(glb)) throw err;     // 整間店還有未壓縮版可以接手，先不跳提示
     loadFailToast(glb.split("/").pop() + (err && err.message ? "：" + String(err.message).slice(0, 40) : ""));
     throw err;
   }
@@ -7588,12 +7600,132 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   // ===== 2026-12-23 22:35 Matt：真魷味冰櫃改成海鮮店活魚缸，一群魷魚在游。要改回去把 SEAFOOD_TANK 改 false =====
   // ===== 2026-12-23 22:50 Matt：另一邊雞塊冰櫃 → 直接冰大雞腿、大雞翅；招牌「冷凍直送鹹蔬雞」＋鹹蔬餅鸚鵡頭（眼睛打叉）。要改回去把 CHICKEN_FREEZER 改 false =====
   const CHICKEN_FREEZER = true;
+  // ===== 2026-12-28 17:36 Matt：冰櫃一直在閃 → 內襯和外殼的內壁疊在同一個平面，兩層互搶。內襯往內縮 1.2 公分就不會閃 =====
+  function linerInset(o) {
+    if (o.userData._inset) return;
+    const g = o.geometry.clone(), d = 0.024; g.computeBoundingBox();
+    const c = new THREE.Vector3(), s = new THREE.Vector3(); g.boundingBox.getCenter(c); g.boundingBox.getSize(s);
+    if (s.x < 0.1 || s.y < 0.1 || s.z < 0.1) return;
+    g.translate(-c.x, -c.y, -c.z); g.scale((s.x - d) / s.x, (s.y - d) / s.y, (s.z - d) / s.z); g.translate(c.x, c.y, c.z);
+    g.computeBoundingSphere(); o.geometry = g; o.userData._inset = true;
+  }
+  // ===== 2026-12-28 17:54 Matt：整間新超市（Blender「超市優化計劃」）。商品只存 120 款＋4011 個擺放位置（store_goods.bin），進遊戲才組合；
+  //       每排貨架分兩面，近的用細緻版、遠的用簡化版，一面只畫 1 次。要改回舊貨架把 SHOP_NEW 改 false（舊模型 market_full_draco 還留著）=====
+  let _pickTag = null;
+  function pickTagT() {   // 紅色吊牌＋往下的箭頭
+    if (_pickTag) return _pickTag;
+    const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.beginPath(); g.roundRect(10, 26, 236, 150, 26); g.fill(); g.beginPath(); g.moveTo(84, 168); g.lineTo(172, 168); g.lineTo(128, 236); g.closePath(); g.fill();
+    g.fillStyle = "#d3261c"; g.beginPath(); g.roundRect(20, 36, 216, 130, 18); g.fill(); g.beginPath(); g.moveTo(98, 164); g.lineTo(158, 164); g.lineTo(128, 216); g.closePath(); g.fill();
+    g.fillStyle = "#fff"; g.font = "900 92px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("指定", 128, 104);
+    _pickTag = new THREE.CanvasTexture(c); _pickTag.colorSpace = THREE.SRGBColorSpace; return _pickTag;
+  }
+  const SHOP = { p: null, H: null, B: null, ch: [], t: 0 };
+  function shopFetch() {
+    return SHOP.p || (SHOP.p = (async () => {
+      let e;
+      for (let k = 0; k < 3; k++) try {
+        const r = await fetch("assets/store_goods.bin", k ? { cache: "reload" } : undefined); if (!r.ok) throw new Error("HTTP " + r.status);
+        const b = await r.arrayBuffer(), d = new DataView(b); if (d.getUint32(0, true) !== 0x504f4853) throw new Error("not SHOP");
+        const n = d.getUint32(4, true); SHOP.H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))); SHOP.B = b; SHOP.o = 8 + n; return true;
+      } catch (x) { e = x; await new Promise((r) => setTimeout(r, 600 * (k + 1))); }
+      throw e;
+    })());
+  }
+  async function shopTex(n) {
+    let t = null;
+    if (TOUCH && !/[?&]noktx/.test(location.search)) try { const l = await ktxLoader(); t = await l.loadAsync("assets/shop_" + n + ".ktx2"); } catch (e) { console.warn("[新超市] 壓縮貼圖改用一般圖", n, e && e.message); }
+    if (!t) t = await new THREE.TextureLoader().loadAsync("assets/shop_" + n + ".webp");
+    t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t;
+  }
+  function shopMesh(m) {   // [點數, 位置, 法線, 貼圖座標, 索引數, 索引]：單位公釐，Blender 座標 → 遊戲座標
+    const B = SHOP.B, o = SHOP.o, n = m[0], P = new Int16Array(B, o + m[1], n * 3), N = new Int8Array(B, o + m[2], n * 4), p = new Float32Array(n * 3), q = new Int8Array(n * 4);
+    for (let i = 0; i < n; i++) { p[i * 3] = P[i * 3] / 1000; p[i * 3 + 1] = P[i * 3 + 2] / 1000; p[i * 3 + 2] = -P[i * 3 + 1] / 1000; q[i * 4] = N[i * 4]; q[i * 4 + 1] = N[i * 4 + 2]; q[i * 4 + 2] = -N[i * 4 + 1]; }
+    return { n, p, q, u: new Uint16Array(B, o + m[3], n * 2), i: new Uint16Array(B, o + m[5], m[4]) };
+  }
+  function shopGeo(m) {
+    const s = shopMesh(m), g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(s.p, 3)); g.setAttribute("normal", new THREE.BufferAttribute(s.q, 4, true)); g.setAttribute("uv", new THREE.BufferAttribute(s.u, 2, true)); g.setIndex(new THREE.BufferAttribute(s.i, 1)); return g;
+  }
+  function shopStock(vary) {   // 把商品擺上架；vary：每局缺幾包、歪一點、同類換口味
+    const H = SHOP.H, B = SHOP.B, o = SHOP.o, R = Math.random, lp = new Int16Array(B, o + H.lp[0], H.lp[1]), ln = new Int8Array(B, o + H.ln[0], H.ln[1]), lu = new Uint16Array(B, o + H.lu[0], H.lu[1]), i0 = new Uint16Array(B, o + H.i0[0], H.i0[1]), i1 = new Uint16Array(B, o + H.i1[0], H.i1[1]);
+    const ip = new Int16Array(B, o + H.ip, H.n * 3), iq = new Int16Array(B, o + H.iq, H.n * 4), ik = new Uint8Array(B, o + H.ik, H.n * 2);
+    const alt = SHOP.alt || (SHOP.alt = H.lib.map((a) => (/^(bag|pouch)$/.test(H.typn[a[6]]) ? H.lib.map((b, k) => (b[6] === a[6] && Math.abs(b[7] - a[7]) < 0.012 && Math.abs(b[8] - a[8]) < 0.02 ? k : -1)).filter((k) => k >= 0) : [])));
+    let a = 0;
+    for (let c = 0; c < H.cs.length; c++) {
+      const e = a + H.cs[c], use = []; let nv = 0, n0 = 0, n1 = 0;
+      for (let k = a; k < e; k++) {
+        let t = ik[k * 2]; const f = ik[k * 2 + 1];
+        if (vary) { if (f & 2 && R() < 0.05) continue; if (alt[t].length > 1 && R() < 0.3) t = alt[t][R() * alt[t].length | 0]; }
+        const L = H.lib[t]; use.push(k, t); nv += L[1]; n0 += L[3]; n1 += L[5];
+      }
+      const S = shopMesh(H.stat[c]), T = shopMesh(H.tags[c]), V = nv + S.n + T.n, p = new Float32Array(V * 3), n = new Int8Array(V * 4), u = new Uint16Array(V * 2), J0 = new Uint16Array(n0 + S.i.length + T.i.length), J1 = new Uint16Array(n1 + S.i.length);
+      if (V > 65535) throw new Error("chunk too big");
+      let v = 0, x0 = 0, x1 = 0;
+      for (let w = 0; w < use.length; w += 2) {
+        const k = use[w], L = H.lib[use[w + 1]], s = ik[k * 2 + 1] & 1 ? 0.86 : 1; let qx = iq[k * 4] / 32767, qy = iq[k * 4 + 1] / 32767, qz = iq[k * 4 + 2] / 32767, qw = iq[k * 4 + 3] / 32767;
+        if (vary && ik[k * 2 + 1] & 2 && R() < 0.15) { const h = (R() - 0.5) * 0.3, sn = Math.sin(h / 2), cs = Math.cos(h / 2), X = cs * qx - sn * qy, Y = cs * qy + sn * qx, Z = cs * qz + sn * qw, W = cs * qw - sn * qz; qx = X; qy = Y; qz = Z; qw = W; }
+        const a00 = 1 - 2 * (qy * qy + qz * qz), a01 = 2 * (qx * qy - qz * qw), a02 = 2 * (qx * qz + qy * qw), a10 = 2 * (qx * qy + qz * qw), a11 = 1 - 2 * (qx * qx + qz * qz), a12 = 2 * (qy * qz - qx * qw), a20 = 2 * (qx * qz - qy * qw), a21 = 2 * (qy * qz + qx * qw), a22 = 1 - 2 * (qx * qx + qy * qy);
+        const tx = ip[k * 3] / 1000, ty = ip[k * 3 + 1] / 1000, tz = ip[k * 3 + 2] / 1000, K = s / 20000;
+        for (let i = 0; i < L[1]; i++) {
+          const b = L[0] + i, d = v + i; let x = lp[b * 3] * K, y = lp[b * 3 + 1] * K, z = lp[b * 3 + 2] * K;
+          p[d * 3] = a00 * x + a01 * y + a02 * z + tx; p[d * 3 + 2] = -(a10 * x + a11 * y + a12 * z + ty); p[d * 3 + 1] = a20 * x + a21 * y + a22 * z + tz;
+          x = ln[b * 4]; y = ln[b * 4 + 1]; z = ln[b * 4 + 2]; n[d * 4] = a00 * x + a01 * y + a02 * z; n[d * 4 + 2] = -(a10 * x + a11 * y + a12 * z); n[d * 4 + 1] = a20 * x + a21 * y + a22 * z;
+          u[d * 2] = lu[b * 2]; u[d * 2 + 1] = lu[b * 2 + 1];
+        }
+        for (let i = 0; i < L[3]; i++) J0[x0++] = i0[L[2] + i] + v;
+        for (let i = 0; i < L[5]; i++) J1[x1++] = i1[L[4] + i] + v;
+        v += L[1];
+      }
+      for (const [M, far] of [[S, 1], [T, 0]]) { p.set(M.p, v * 3); n.set(M.q, v * 4); u.set(M.u, v * 2); for (let i = 0; i < M.i.length; i++) { J0[x0++] = M.i[i] + v; if (far) J1[x1++] = M.i[i] + v; } v += M.n; }
+      const at = [["position", new THREE.BufferAttribute(p, 3)], ["normal", new THREE.BufferAttribute(n, 4, true)], ["uv", new THREE.BufferAttribute(u, 2, true)]];
+      const mk = (J) => { const g = new THREE.BufferGeometry(); at.forEach(([q, b]) => g.setAttribute(q, b)); g.setIndex(new THREE.BufferAttribute(J, 1)); return g; };
+      const g0 = mk(J0), g1 = mk(J1); g0.computeBoundingBox(); g0.computeBoundingSphere(); g1.boundingBox = g0.boundingBox.clone(); g1.boundingSphere = g0.boundingSphere.clone();   // 兩版共用同一批點，只有索引不同
+      let C = SHOP.ch[c];
+      if (!C) { C = SHOP.ch[c] = { near: null, m: new THREE.Mesh(g1, SHOP.mat) }; C.m.name = "Shop_Goods_" + c; C.m.receiveShadow = true; C.m.matrixAutoUpdate = false; scene.add(C.m); }
+      else { C.g0.dispose(); C.g1.dispose(); }
+      C.g0 = g0; C.g1 = g1; C.bx = g0.boundingBox; C.near = null; a = e;
+    }
+    SHOP.t = 0; shopLod();
+  }
+  function shopLod() {   // 靠近 4.5 公尺內用細緻版（離開 5.5 公尺才換回）
+    if (!SHOP.ch.length || performance.now() < SHOP.t) return; SHOP.t = performance.now() + 120;   // 用實際時間算，掉格時也不會慢半拍
+   
+    const cx = camera.position.x, by = -camera.position.z;
+    for (let c = 0; c < SHOP.ch.length; c++) { const C = SHOP.ch[c], d = C.bx.distanceToPoint(camera.position), n = d < (C.near ? 5.5 : 4.5), f = c & 1, X = 3.6 + 3 * (c >> 2), y0 = c >> 1 & 1 ? 11.5 : 20;
+      C.m.visible = (f ? cx > X - 0.1 : cx < X + 0.1) || (f ? by > y0 + 6.3 : by < y0 + 0.2);   // 背對鏡頭那一面被貨架背板擋住，不畫（端架那頭看得到時照畫）
+      if (n !== C.near) { C.near = n; C.m.geometry = n ? C.g0 : C.g1; } }
+  }
+  async function setupShop(gs) {
+    await shopFetch(); const H = SHOP.H, [tg, ts, td] = await Promise.all(["goods", "signs", "desk"].map(shopTex)), t0 = performance.now();
+    SHOP.mat = new THREE.MeshStandardMaterial({ name: "Shop_Goods", map: tg, roughness: 0.42 });
+    const add = (g, m, nm) => { const q = new THREE.Mesh(g, m); q.name = nm; q.receiveShadow = true; q.matrixAutoUpdate = false; scene.add(q); return q; };
+    add(shopGeo(H.misc.signs), new THREE.MeshStandardMaterial({ name: "Shop_Signs", map: ts, roughness: 0.6 }), "Shop_Signs");
+    SHOP.desk = add(shopGeo(H.misc.desk), new THREE.MeshStandardMaterial({ name: "Shop_Desk", map: td, roughness: 0.5 }), "Shop_Desk");
+    add(shopGeo(H.misc.led), new THREE.MeshBasicMaterial({ color: 0xffd79a, toneMapped: false }), "Shop_DeskLed");
+    add(shopGeo(H.misc.dg), SHOP.mat, "Shop_DeskGoods");
+    shopStock(false);
+    let hd = null;   // 端架頂板：橘色 → 深綠（飲料櫃同材質，不動）
+    gs.traverse((o) => { if (!o.isMesh || !o.material || o.material.name !== "Endcap_Header") return; let q = o; while (q && !/^Endcap_/.test(q.name || "")) q = q.parent; if (!q) return; if (!hd) { hd = o.material.clone(); hd.name = "Shop_Header"; hd.color.setRGB(0.012, 0.045, 0.032); } o.material = hd; });
+    // 新服務台的碰撞：整塊擋住，裡面是店員區（通道太窄，凝視者進不去，玩家也不能進去躲）
+    STORE.push([15.03, 18.28, 37.46, 40]);
+    console.log("[新超市]", H.n, "件商品", SHOP.ch.length, "區", Math.round(performance.now() - t0) + "ms");
+  }
+  function shopOldDesk() {   // 舊服務台上面的小東西（鈴、牌子）收掉
+    const b = new THREE.Box3(), c = new THREE.Vector3(), s = new THREE.Vector3(), nm = [];
+    scene.traverse((o) => { if (!o.isMesh || !o.geometry || /^Shop_/.test(o.name)) return; b.setFromObject(o); b.getCenter(c); b.getSize(s); if (c.x > 15.4 && c.x < 18.6 && c.y > 0.9 && c.y < 1.75 && c.z > -5.1 && c.z < -2.9 && s.x < 1.6 && s.z < 1.6) { o.visible = false; nm.push(o.name || o.geometry.type); } });
+    console.log("[新超市] 收掉舊服務台上的東西", nm.join("、"));
+  }
   function setupChickenFreezer(gs) {
     gs.traverse((o) => { if (o.isMesh && /^Nugget_Bag/.test(o.name || "")) o.visible = false; });
     fetchB64("assets/chicken_frozen.b64.txt", "").then((cg) => {
       cg.scene.updateMatrixWorld(true);
       const geos = []; let mat = null;
       cg.scene.traverse((o) => { if (o.isMesh) { geos.push(o.geometry.clone().applyMatrix4(o.matrixWorld)); mat = o.material; } });
+      for (const q of geos) {   // 2026-12-28 有兩支雞翅穿出櫃子外面 → 推回櫃內
+        q.computeBoundingBox(); const b = q.boundingBox;
+        q.translate(b.min.x < 11.1 ? 11.1 - b.min.x : b.max.x > 16.9 ? 16.9 - b.max.x : 0, 0, b.min.z < -8.9 ? -8.9 - b.min.z : b.max.z > -7.8 ? -7.8 - b.max.z : 0);
+      }
       const geo = mergeGeometries(geos, false); if (!geo) return;
       const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.castShadow = false;
       scene.add(m); act(m, "nugget", "雞腿"); ACTMESH.push(m);
@@ -7982,12 +8114,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   };
   async function loadStore() {
     let g;
+    if (SHOP_NEW) shopFetch().catch(() => {});   // 跟店面同時下載
     try {
-      g = await Promise.race([fetchB64("assets/market_full_draco.b64.txt", "下載整間店的模型"), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 45e3))]);
+      g = await Promise.race([fetchB64(SHOP_NEW ? "assets/market_shop_draco.b64.txt" : "assets/market_full_draco.b64.txt", "下載整間店的模型"), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 45e3))]);
     } catch (e) {
       console.warn("壓縮版模型載入失敗，改用原始版", e);
       g = await fetchB64("assets/market_full.b64.txt", "下載整間店的模型");
     }
+    if (SHOP_NEW) { const rm = []; g.scene.traverse((o) => { if (/^(Products_(grocery|snack|household|Company_Endcap)|Service_Desk|Cart_Corral|fx_grabgo|Promo_Sign)/.test(o.name || "")) rm.push(o); }); rm.forEach((o) => o.removeFromParent()); }   // 退回原始版模型時，舊商品也要拿掉
     $("load").textContent = "組裝賣場中…"; if (window.__loadPct) __loadPct(0.95);
     g.scene.traverse((o) => {
       if (!o.isMesh) return;
@@ -8016,7 +8150,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       const pegTex = new THREE.CanvasTexture(pegCv); pegTex.wrapS = pegTex.wrapT = THREE.RepeatWrapping; pegTex.repeat.set(92, 53); pegTex.colorSpace = THREE.SRGBColorSpace; pegTex.anisotropy = 4;
       let pegN = 0, pegMat = null;
       g.scene.traverse((o) => {
-        if (!o.isMesh || !o.geometry.index || o.geometry.index.count < 60000 || Array.isArray(o.material) || !/DYED METAL_WHITE/.test(o.material.name || "")) return;
+        if (!o.isMesh || !o.geometry.index || (o.geometry.index.count < 60000 && !o.userData.peg) || Array.isArray(o.material) || !/DYED METAL_WHITE/.test(o.material.name || "")) return;
         o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox, sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
         const box = new THREE.BoxGeometry(sz.x, sz.y, Math.max(sz.z, 0.01)); box.translate(c.x, c.y, c.z);
         o.geometry = box;
@@ -8031,7 +8165,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         g.scene.traverse((o) => {
           if (!o.isMesh || o.isSkinnedMesh) return;
           wb.setFromObject(o);
-          if (wb.min.x < 2.3 || wb.max.x > 19.9 || -wb.max.z < 12.7 || -wb.min.z > 29.3 || wb.min.y > 2.45) return;   // 只動整個都在貨架區裡的東西（地板、牆壁不動）
+          if (wb.min.x < 2.3 || wb.max.x > 19.9 || wb.min.z + 40 < 12.7 || wb.max.z + 40 > 29.3 || wb.min.y > 2.45) return;   // 12/28 修正：原本用 -z 判斷，靠裡面那半排（y 22～28.5）沒縮到，外觀比碰撞寬 12 公分
+            // 只動整個都在貨架區裡的東西（地板、牆壁不動）
           const geo = o.geometry.clone(), P = geo.attributes.position; inv.copy(o.matrixWorld).invert(); let hit = false;
           for (let i = 0; i < P.count; i++) {
             v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
@@ -8143,7 +8278,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     const cols = await (await fetch("assets/colliders_full.json")).json();
     cols.forEach(([n, x0, x1, by0, by1]) => {
-      if (n === "Cart_Corral" || /^fx_grabgo/.test(n)) return;
+      if (n === "Cart_Corral" || /^fx_grabgo/.test(n) || (SHOP_NEW && /^(Service_Desk|Promo_Sign)/.test(n))) return;
       if (/^worn_metal_rack/.test(n)) { STORE.push([x0 + WH_RACK_D[0], x1 + WH_RACK_D[0], 40 - by1 + WH_RACK_D[1], 40 - by0 + WH_RACK_D[1]]); return; }   // 22:59 Matt：門口消防栓前面的購物車停放架撤掉
       const m = /^SchoolChair_01\.(00[1-4])$/.exec(n), d = m ? CHAIR_DY[m[1]] : 0, dx = m ? CHAIR_DX[m[1]] : PRODUCE_CLOSED && /^Veg_Island_[123]$/.test(n) ? ISLAND_DX : 0;
       if (SHELF_K !== 1 && /^(Endcap_|Shelf_)[A-F]/.test(n)) { const cx = 3.6 + Math.round(((x0 + x1) / 2 - 3.6) / 3) * 3; x0 = cx + (x0 - cx) * SHELF_K; x1 = cx + (x1 - cx) * SHELF_K; }   // 12/26 貨架變薄，碰撞一起縮
@@ -8171,6 +8306,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     g.scene.traverse((o) => { if (/^fx_grabgo/.test(o.name || "")) o.visible = false; });   // 00:28 鮮食冷藏櫃拿掉，原位改兩個備品櫃
     { const cc = g.scene.getObjectByName("Cart_Corral"); if (cc) cc.traverse((o) => { o.visible = false; }); }   // 22:59 消防栓前面的購物車停放架撤掉
     // ===== 2026-12-23 17:20 Matt：貨架太一樣 → 1 分區吊牌、2 促銷堆頭、3 缺貨牌、4 每區燈光不同。全部程式畫，不加檔案；用合併／Instanced 減少繪圖次數 =====
+    if (SHOP_NEW) try { await setupShop(g.scene); } catch (e) { console.warn("新超市", e); loadFailToast("store_goods"); }
     try { setupStoreDecor(); } catch (e) { console.warn("store decor", e); }
     g.scene.traverse((o) => { if (!o.isMesh) return; let q = o; while (q && !/^(WC_Bin_|WC_Sink_Bin)/.test(q.name || "")) q = q.parent; if (q) { act(o, "trash", "垃圾桶"); ACTMESH.push(o); } });
     g.scene.traverse((o) => { if (!o.isMesh) return; let q = o; while (q && !/^fx_urinal/.test(q.name || "")) q = q.parent; if (q) { act(o, "urinal", "小便斗"); ACTMESH.push(o); } });
@@ -8206,6 +8342,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     } catch (e) {
       console.warn("wall details", e);
     }
+    if (SHOP_NEW) try { shopOldDesk(); } catch (e) { console.warn("old desk", e); }
     try { setupCoolerEggs(); } catch (e) { console.warn("cooler eggs", e); }
     try {
       await loadPotatoModel();
@@ -8426,7 +8563,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   function setupStoreDecor() {
     const ROWX = [0, 1, 2, 3, 4, 5].map((i) => 2.99 + SHELF_OFF + i * 3);          // 貨架 A～F 的左邊 x（寬 1.22）
     const AISLE = [2.16, 5.1, 8.1, 11.1, 14.1, 17.1, 20.1];           // 走道中線
-    const NAMES = [["1", "零食區", "#d35400"], ["2", "洋芋片", "#c0392b"], ["3", "餅乾糖果", "#8e44ad"], ["4", "泡麵罐頭", "#2471a3"], ["5", "飲料沖泡", "#16a085"], ["6", "調味料", "#b7950b"], ["7", "生活用品", "#566573"]];
+    const NAMES = SHOP_NEW ? [["1", "飲料泡麵", "#d35400"], ["2", "泡麵罐頭", "#c0392b"], ["3", "罐頭餅乾", "#8e44ad"], ["4", "洋芋片零食", "#2471a3"], ["5", "零食沖泡", "#16a085"], ["6", "沖泡日用", "#b7950b"], ["7", "生活用品", "#566573"]] : [["1", "零食區", "#d35400"], ["2", "洋芋片", "#c0392b"], ["3", "餅乾糖果", "#8e44ad"], ["4", "泡麵罐頭", "#2471a3"], ["5", "飲料沖泡", "#16a085"], ["6", "調味料", "#b7950b"], ["7", "生活用品", "#566573"]];
     // ---- 1 分區吊牌：7 種牌子畫在同一張圖上，全部牌子合成一個模型（1 次繪圖），吊線另外合成一個 ----
     const RH = 128, atlas = document.createElement("canvas"); atlas.width = 512; atlas.height = RH * NAMES.length;
     const g = atlas.getContext("2d");
@@ -10329,6 +10466,7 @@ body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
   if (FPS_SHOW) setInterval(() => { const e = $("fpsN"); if (e) e.textContent = document.hidden ? "" : FPSC.n + " FPS"; FPSC.n = 0; }, 1000);
   // ===== 2026-12-27 隔牆不畫：警衛室、倉庫、廁所、休息室、賣場，中間的門關著或不在畫面裡，牆後面的小東西就不畫（畫面不變）。要改回去把 ROOM_CULL 改 false =====
   const ROOM_CULL = !/[?&]nocull/.test(location.search);
+  const RC_FAR = 8;            // 2026-12-28 倉庫、廁所的門關著而且離 8 公尺以上，門後面整間不畫（走道少畫約六成）。改成 99 就跟以前一樣
   const RC_HID = 1 << 30;      // 藏起來的東西放到第 30 層：鏡頭看不到，需要的射線還是打得到
   { const cp = THREE.Object3D.prototype.copy; THREE.Object3D.prototype.copy = function(...a) { const r = cp.apply(this, a); if (this.layers.mask === RC_HID) this.layers.mask = 1; return r; }; }   // 複製「藏起來的東西」時，複製品要看得到（例如異常 31 廁所立牌跑到走道）
   const RC = { hid: [], list: new Map(), scan: 0, chk: 0, mask: -1, fr: new THREE.Frustum(), m4: new THREE.Matrix4(), bx: new THREE.Box3(), off: 0 };
@@ -10372,7 +10510,7 @@ body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
     for (let k = 0; k < 2; k++) for (const p of RC_P) {       // 從所在的房間穿過看得到的門，一間一間往外推
       const ia = mask >> p.a & 1, ib = mask >> p.b & 1; if (ia === ib) continue;
       const near = x > p.x0 - 0.6 && x < p.x1 + 0.6 && y > p.y0 - 0.6 && y < p.y1 + 0.6;
-      const shut = p.d && p.d.guard && !p.d.open && Math.abs(p.d.ang || 0) < 0.004;   // 其他門關著也有門縫看得過去，所以只有警衛室的門關著才整間不畫
+      const cl = p.d && !p.d.open && Math.abs(p.d.ang || 0) < 0.004, shut = cl && (p.d.guard || Math.hypot(x - (p.x0 + p.x1) / 2, y - (p.y0 + p.y1) / 2) > RC_FAR);   // 其他門關著也有門縫看得過去，所以只有警衛室的門關著才整間不畫
       if (near || (!shut && RC.fr.intersectsBox(p.box))) mask |= 1 << p.a | 1 << p.b;
     }
     if (!dirty) for (let i = 0; i < RC.hid.length; i += 2) {      // 藏起來的東西只要一移動，下一格就先放出來，不等 0.25 秒
@@ -10590,6 +10728,7 @@ body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
       }
     }
     if (viewing !== "scoop" && viewing !== "duel") {   // 12/27 華元：繼承之戰也一樣   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
+      if (SHOP_NEW) shopLod();
       roomCull(dt);
       renderer.clear();
       renderer.render(scene, camera);
