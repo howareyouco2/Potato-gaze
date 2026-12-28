@@ -10187,7 +10187,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   };
   window.BALL = { tick: blTick, catWant: blCatWant, swat: blSwat, toss: blThrow };
   // ===== 2026-12-28 帳號A（代主席）：讓玩家覺得店裡還有別人（博源選 1 即時快報、4 粉筆人形、6 提醒便利貼）。LIVE_ON 改 false 整個關掉 =====
-  const LIVE_ON = true;
+  const LIVE_ON = true, PIN_ON = false;   // 12/28 13:39 博源：提醒便利貼取消（PIN_ON 改 true 就恢復）；即時快報、粉筆人形照舊
   const LV = { feed: [], seen: new Set(), t0: Date.now(), lastShow: 0, lastGet: 0, marks: [], pins: [], petSent: false, chalk: null, pinMesh: null, near: null, busy: false };
   const lvName = () => { let n = ""; try { n = localStorage.getItem(LB_NAME) || ""; } catch (_) {} return n || "無名夜班"; };
   const lvPost = (b) => fetch("api/live", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...b, pid: scPid(), name: lvName() }) }).then((r) => r.json()).catch(() => null);
@@ -10199,7 +10199,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
 #pinCard small{display:block;font-size:11px;color:#7a6630;margin-top:2px}
 #pinCard button{font:inherit;font-size:12px;margin:6px 4px 0;padding:3px 10px;border-radius:999px;border:1px solid #b89a3c;background:#fffbe0;color:#5a4410}
 #pinBtn{position:fixed;left:12px;top:calc(44px + env(safe-area-inset-top));z-index:8;font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid #ffe36a88;background:#000a;color:#ffe36a;display:none}
-body.playing #pinBtn{display:block}
+body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
 #pinNew{position:fixed;inset:0;z-index:60;background:#000b;display:none;align-items:center;justify-content:center}
 #pinNew div{background:#fff3a8;border-radius:12px;padding:14px;width:min(86vw,340px);color:#3a2e10;text-align:center}
 #pinNew input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:8px;border-radius:8px;border:1px solid #b89a3c;margin:8px 0;background:#fffdf0;color:#222}
@@ -10225,7 +10225,7 @@ body.playing #pinBtn{display:block}
       if (j.error) { $("pinE").textContent = j.error; return; }
       pn.style.display = "none"; LV.pins = j.pins || LV.pins; lvPins(); toast("📌 提醒貼好了。\n經過這裡的夜班都看得到。"); stat("live", "pin");
     });
-    addEventListener("keydown", (e) => { if (e.code === "KeyN" && started && !dead && pn.style.display !== "flex" && document.activeElement.tagName !== "INPUT") openNew(); });
+    addEventListener("keydown", (e) => { if (PIN_ON && e.code === "KeyN" && started && !dead && pn.style.display !== "flex" && document.activeElement.tagName !== "INPUT") openNew(); });
     $("pinLike").addEventListener("click", async () => { if (!LV.near) return; const j = await lvPost({ like: LV.near.id }); if (j && j.pins) { LV.pins = j.pins; lvPins(); } stat("live", "like"); });
     $("pinRep").addEventListener("click", async () => { if (!LV.near) return; const j = await lvPost({ report: LV.near.id }); if (j && j.pins) { LV.pins = j.pins; lvPins(); } toast("謝謝回報。被檢舉 3 次就會收起來。"); });
     // 粉筆人形：一張小貼圖，所有人形共用一次畫完
@@ -10256,7 +10256,7 @@ body.playing #pinBtn{display:block}
     LV.lastGet = Date.now();
     try {
       const r = await fetch("api/live", { cache: "no-store" }); if (!r.ok) return; const j = await r.json();
-      LV.marks = j.marks || []; LV.pins = j.pins || []; lvMarks(); lvPins();
+      LV.marks = j.marks || []; LV.pins = PIN_ON ? j.pins || [] : []; lvMarks(); lvPins();
       for (const f of (j.feed || []).slice().reverse()) { const k = f.k + f.t + f.name; if (LV.seen.has(k)) continue; LV.seen.add(k); if (f.t > LV.t0 - 15 * 6e4) LV.feed.push(f); }
     } catch (_) {}
   };
