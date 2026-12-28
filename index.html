@@ -98,6 +98,14 @@ body.tc #modePick{display:block}
 @keyframes mpGlow{from{box-shadow:0 0 0 #f5c04a00}to{box-shadow:0 0 18px #f5c04a66}}
 #modePick .mpT{margin:0 0 8px;font-size:15px;font-weight:800;color:#f5c04a}
 #modePick .mpRow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#modePick .mpEasy{grid-column:1 / -1;border-color:#f5c04a!important;background:#f5c04a22!important}
+#modePick .mpRec{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#f5c04a;color:#3a2600;font-size:12px;font-weight:800;vertical-align:2px}
+/* 12/28 Matt：簡單操作（參考《草繩》）：畫面只留搖桿、轉頭、互動鍵；蹲、回頭、手電筒、上下視角鍵都藏起來，強光需要時才跳出來 */
+body.tc.easy #bCrouch,body.tc.easy #bBack,body.tc.easy #bLight,body.tc.easy #pitchBtns,body.tc.easy #pitchRail{display:none!important}
+body.tc.easy #btns{grid-template-columns:96px!important;grid-template-rows:auto 96px!important}
+body.tc.easy #bAct{display:block!important;grid-row:2!important;grid-column:1!important;width:96px!important;height:96px!important;border-radius:50%!important;font-size:20px!important;opacity:.6}
+body.tc.easy #bAct.ready{opacity:1;position:static!important}
+body.tc.easy #bUse.show,body.tc.easy #bUse.show.ready{grid-row:1!important;grid-column:1!important;width:96px!important;margin:0}
 #modePick button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:12px;border:2px solid #ffffff33;background:#ffffff10;color:#eee;cursor:pointer}
 #modePick button b{font-size:15px}#modePick button small{font-size:11px;color:#bdb5a5}
 #modePick button.on{background:#f5c04a;border-color:#f5c04a;color:#1a1208}#modePick button.on small{color:#3a2a0a}
@@ -183,7 +191,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     };
   })();
 </script>
-    <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button></div></div>
+    <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="easy" class="mpEasy"><b>簡單操作 <span class="mpRec">新手推薦</span></b><small>只要走路、轉頭、一顆互動鍵</small></button><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button></div></div>
     <div class="btns"><button id="go" disabled>載入中…</button><button id="goSafe" disabled title="馬鈴薯人走很慢、不會抓人，只會到處唱歌（不列入排行榜）"><span class="gsT">🫣 我怕怕模式</span><span class="gsS">不會被抓・怕的人點這</span></button></div>
     <p id="safeNote">我怕怕模式：馬鈴薯人走很慢、不抓人（不列入排行榜）</p>
     <label id="idLine">你的 ID<input id="idName" maxlength="12" placeholder="排行榜上的名字，2 到 12 字" autocomplete="off"><span id="idOk"></span></label>
@@ -7129,14 +7137,15 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   // 2026-12-23 回頭看：按一下在約 0.45 秒內平順轉身 180 度（手機「回頭」按鈕、電腦 Q 鍵）
   let qTurn = null;
   /* 2026-12-23 公測回饋：轉頭靈敏度（低／中／高）、減少晃動，存在 localStorage */
-  const OPT = { sens: "mid", calm: false, oneHand: false, lite: LITE0 };   // oneHand：false／"R"／"L"   // 2026-12-23 上下左右方向鍵已刪除（Matt）
-  try { const o = JSON.parse(localStorage.getItem("pgOpts") || "{}"); if (["low", "mid", "high"].includes(o.sens)) OPT.sens = o.sens; OPT.calm = !!o.calm; OPT.lite = typeof o.lite === "boolean" ? o.lite : LITE0; OPT.oneHand = o.oneHand === "L" ? "L" : o.oneHand ? "R" : false; } catch (_) {}
+  const OPT = { sens: "mid", calm: false, oneHand: false, lite: LITE0, easy: true };   // 12/28 easy：簡單操作（新手預設）   // oneHand：false／"R"／"L"   // 2026-12-23 上下左右方向鍵已刪除（Matt）
+  try { const o = JSON.parse(localStorage.getItem("pgOpts") || "{}"); if (["low", "mid", "high"].includes(o.sens)) OPT.sens = o.sens; OPT.calm = !!o.calm; OPT.lite = typeof o.lite === "boolean" ? o.lite : LITE0; OPT.oneHand = o.oneHand === "L" ? "L" : o.oneHand ? "R" : false; OPT.easy = typeof o.easy === "boolean" ? o.easy : !("oneHand" in o); } catch (_) {}   // 沒選過的新玩家預設簡單操作；之前選過的人維持原本
   const SENS = { low: 0.9, mid: 1.2, high: 1.55 };   // 17:00 Matt：靈敏度整體調高 20%（原本 0.75 / 1 / 1.3）
   const saveOpt = () => { try { localStorage.setItem("pgOpts", JSON.stringify(OPT)); } catch (_) {} };
   const paintOpt = () => {
     document.querySelectorAll("#opts [data-sens]").forEach((b) => b.classList.toggle("on", b.dataset.sens === OPT.sens));
     const c = document.getElementById("calmOpt"); if (c) c.checked = OPT.calm;
-    document.querySelectorAll("[data-one]").forEach((b) => b.classList.toggle("on", b.dataset.one === (OPT.oneHand || "off")));
+    document.querySelectorAll("[data-one]").forEach((b) => b.classList.toggle("on", OPT.easy ? b.dataset.one === "easy" : b.dataset.one === (OPT.oneHand || "off")));
+    document.body.classList.toggle("easy", !!OPT.easy);
     if (window.__paintQH) window.__paintQH();
     document.body.classList.toggle("oneHand", !!OPT.oneHand);
     document.body.classList.toggle("leftHand", OPT.oneHand === "L");   // 12/26 Matt 確認：版面不用對調，是選項順序要換（左手在前、右手在後）
@@ -7145,7 +7154,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   { const c = document.getElementById("calmOpt"); if (c) c.addEventListener("change", () => { OPT.calm = c.checked; saveOpt(); }); }
   { const a = document.getElementById("gachaGameLink"); if (a) a.addEventListener("click", () => { try { stat("click", "gacha_game_start"); } catch (_) {} }); }   // 12/26 後台記錄有幾個人點去抽卡機
   { const c = document.getElementById("liteOpt"); if (c) { c.checked = OPT.lite; c.addEventListener("change", () => { OPT.lite = c.checked; saveOpt(); applyLite(OPT.lite); try { stat("click", OPT.lite ? "lite_on" : "lite_off"); } catch (_) {} }); } }
-  document.querySelectorAll("[data-one]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); OPT.oneHand = b.dataset.one === "off" ? false : b.dataset.one; saveOpt(); paintOpt(); }));
+  document.querySelectorAll("[data-one]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); const v = b.dataset.one; OPT.easy = v === "easy"; OPT.oneHand = v === "off" || v === "easy" ? false : v; saveOpt(); paintOpt(); try { stat("click", "mode_" + v); } catch (_) {} }));
   paintOpt();
   function lookBack() {
     if (!started || viewing || dead || hiding || qTurn) return;
@@ -7338,7 +7347,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     } catch (_) {}   // 12/26 一開始就把材質改好、編譯好，遊戲中不再重新編譯（之前 4 秒、15 秒各改一次會頓一下）   // 22:22 弱手機一開始就關陰影
     if (TOUCH && OPT.oneHand) setTimeout(() => toast((OPT.oneHand === "L" ? "單手模式（左手）" : "單手模式（右手）") + "：推搖桿走路、往左右推是轉彎；搖桿上方的按鍵看上下"), 1200);
     $("start").style.display = "none";
-    started = true; document.body.classList.add("playing"); try { window.__menuMusicStop && __menuMusicStop(); } catch (_) {}
+    started = true; document.body.classList.add("playing"); if (OPT.easy && TOUCH) { flashOn = true; try { applyItem(); } catch (_) {} }   // 12/28 簡單操作：手電筒一直開著，不用管 try { window.__menuMusicStop && __menuMusicStop(); } catch (_) {}
     try {
       sfx.init();
       clownMusicStart();
@@ -10281,7 +10290,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (u >= 1 || hiding || dead) qTurn = null;
     }
     if (PBTN.dir && started && !viewing && !dead) { LAST_LOOK = performance.now(); tPitch = Math.max(-1.35, Math.min(1.35, tPitch + PBTN.dir * 1.2 * SENS[OPT.sens] * dt)); }
-    if (AUTO_PITCH && TOUCH && OPT.oneHand && started && !hiding && !viewing && !dead) {
+    if (AUTO_PITCH && TOUCH && (OPT.oneHand || OPT.easy) && started && !hiding && !viewing && !dead) {
       AUTO.t -= dt;
       if (AUTO.t <= 0) {
         AUTO.t = 0.2; AUTO.tgt = null;
