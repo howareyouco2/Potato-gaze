@@ -570,6 +570,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+/* 2026-12-29 載入變快：按得到「開始值班」以前，只抓店面、商品、馬鈴薯人；海報、監視器畫面、貓、倉庫廁所細節等，等按鈕能按了再抓。
+   LOAD_LATER 改成 false 就回到以前「全部一起抓」。 */
+const LOAD_LATER = !/[?&]noload/.test(location.search);
+let coreGo; const CORE = new Promise((r) => { coreGo = r; }), CORE2 = CORE.then(() => new Promise((r) => setTimeout(r, 2500)));   // CORE：按鈕能按了；CORE2：警衛室附近的先抓，其他晚 2.5 秒
+if (!LOAD_LATER) coreGo(); else setTimeout(() => coreGo(), 60000);
+if (LOAD_LATER) { const L0 = THREE.TextureLoader.prototype.load; let on = false; CORE.then(() => { on = true; });
+  THREE.TextureLoader.prototype.load = function (u, ok, pg, no) {   // 店裡的海報、圖片：先給空的，之後補上
+    if (on || !/^assets\//.test(u) || /shop_/.test(u)) return L0.call(this, u, ok, pg, no);
+    const t = new THREE.Texture(); CORE.then(() => { new THREE.ImageLoader(this.manager).setCrossOrigin(this.crossOrigin).setPath(this.path).load(u, (im) => { t.image = im; t.needsUpdate = true; if (ok) ok(t); }, pg, no); }); return t; }; }
 let TISSUE_KNOB = null;
 const SHOP_NEW = true;   // 2026-12-28 Matt：整間新超市。改 false 就回到舊貨架
 const SHELF_K = 0.8, SHELF_W = 1.22 * SHELF_K, SHELF_OFF = (1.22 - SHELF_W) / 2;   // 12/26 Matt：貨架 A～F 變薄（1.22 → 0.98 公尺），走道從 1.78 變 2.02 公尺；改回 1 就恢復原樣
@@ -5537,12 +5546,13 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   const V = (x, y, z) => new THREE.Vector3(x, z, y - OY);
   const mgr = new THREE.LoadingManager();
   mgr.onProgress = (u, a, b) => {
-    if (!storeOK) return;
+    if (!storeOK || window.__ready) return;
     $("load").textContent = `載入素材 ${a} / ${b}`;
   };
-  let texOK = false, storeOK = false;
+  let texOK = LOAD_LATER, storeOK = false;
   const tryReady = () => {
-    if (texOK && storeOK) {
+    if (texOK && storeOK && !window.__ready) {
+      coreGo();
       $("load").textContent = ""; window.__ready = true;
       stat("ready");
       if ($("loadTip")) $("loadTip").style.display = "none";
@@ -5775,7 +5785,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   box(2.38, 2.62, 34.38, 34.52, 0.76, 0.775, M.black);
   const pcPic = tex("pc.jpg"), pcMat = basic(pcPic);
   const pcVid = document.createElement("video");
-  pcVid.src = "assets/pc_tape05.mp4";
+  CORE2.then(() => { pcVid.src = "assets/pc_tape05.mp4"; });
   pcVid.muted = true;
   pcVid.playsInline = true;
   pcVid.setAttribute("playsinline", "");
@@ -7551,12 +7561,13 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     return g;
   }
   async function fetchB64(url, label) {
+    if (!/market_|potato\./.test(url)) await (/desk_props|guard_|floor_guides|assets\/cat\./.test(url) ? CORE : CORE2);   // 12/29 不急的模型等按鈕能按了再抓
     Promise.resolve().then(slimData).catch(() => {});   // 跟模型同時下載，不多等（要晚一拍：有些模型在 SLIM 宣告之前就開始抓）
     try { await _dracoProbe; } catch (_) {}
     const glb = url.replace(".b64.txt", ".glb"), base = glb.split("/").pop().replace(".glb", "");
     if (TOUCH && KTX_SET && KTX_SET.has(base) && !/[?&]noktx/.test(location.search)) {
       try {
-        await ktxLoader(); const r = await fetch(glb.replace(".glb", "_k.glb")); if (!r.ok) throw new Error("HTTP " + r.status);
+        const rp = fetch(glb.replace(".glb", "_k.glb")); rp.catch(() => {}); await ktxLoader(); const r = await rp; if (!r.ok) throw new Error("HTTP " + r.status);
         const b = await readAll(r, label); if (!(b.length > 12 && b[0] === 103 && b[1] === 108)) throw new Error("not a glb");
         const kg = await slim(await new Promise((ok, no) => gltfLoader().parse(b.buffer, "", ok, no))); try { stat("texk"); } catch (_) {} return kg;
       } catch (e) { try { stat("texo"); } catch (_) {} console.warn("[壓縮貼圖] 改用原本的模型", base, e && e.message); }
@@ -7644,7 +7655,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       throw e;
     })());
   }
-  async function shopTex(n) {
+  const _shopT = {};
+  const shopTex = (n) => _shopT[n] || (_shopT[n] = shopTex0(n).catch((e) => { delete _shopT[n]; throw e; }));
+  async function shopTex0(n) {
     let t = null;
     if (TOUCH && !/[?&]noktx/.test(location.search)) try { const l = await ktxLoader(); t = await l.loadAsync("assets/shop_" + n + ".ktx2"); } catch (e) { console.warn("[新超市] 壓縮貼圖改用一般圖", n, e && e.message); }
     if (!t) t = await new THREE.TextureLoader().loadAsync("assets/shop_" + n + ".webp");
@@ -8125,9 +8138,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   $("lbClose").onclick = () => {
     $("lbView").style.display = "none";
   };
+  let potEarly = null;
   async function loadStore() {
     let g;
     if (SHOP_NEW) shopFetch().catch(() => {});   // 跟店面同時下載
+    if (LOAD_LATER) { potEarly = fetchB64("assets/potato.b64.txt", ""); potEarly.catch(() => {}); if (SHOP_NEW) ["goods", "signs", "desk"].forEach((n) => shopTex(n).catch(() => {})); }   // 12/29 這些也同時抓，不要一個等一個
     try {
       g = await Promise.race([fetchB64(SHOP_NEW ? "assets/market_shop_draco.b64.txt" : "assets/market_full_draco.b64.txt", "下載整間店的模型"), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 45e3))]);
     } catch (e) {
@@ -8461,7 +8476,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   scene.add(POT.g);
   let potMixer = null, potAct = null;
   async function loadPotatoModel() {
-    const g = await fetchB64("assets/potato.b64.txt", "下載馬鈴薯人");
+    const g = await (potEarly ? potEarly.catch(() => fetchB64("assets/potato.b64.txt", "下載馬鈴薯人")) : fetchB64("assets/potato.b64.txt", "下載馬鈴薯人"));
     POT.g.children.slice().forEach((c) => POT.g.remove(c));
     const m = g.scene;
     m.rotation.y = Math.PI;
