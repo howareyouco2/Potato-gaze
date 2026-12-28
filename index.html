@@ -9311,6 +9311,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   const NAME_A = ["發抖的", "不敢回頭的", "跑很快的", "躲櫃子的", "拿手電筒的", "迷路的", "冷靜的", "餓肚子的", "膽小的", "愛吃蚵仔煎的", "半夜的", "最後的", "沒下班的", "踮腳走的"];
   const NAME_B = ["夜班", "店員", "警衛", "新人", "巡夜人", "值班員", "理貨員"];
   const randName = () => NAME_A[Math.random() * NAME_A.length | 0] + NAME_B[Math.random() * NAME_B.length | 0] + (1 + Math.random() * 98 | 0) + "號";
+  // 2026-12-28 博源：小遊戲玩完自動上榜，沒填名字就由系統發一個（原本的名字庫、不加號碼），同一台手機固定用同一個
+  let anName = "";
+  const autoName = () => { if (anName) return anName; try { anName = localStorage.getItem("pgAutoName") || ""; } catch (_) {} if (!anName) { anName = NAME_A[Math.random() * NAME_A.length | 0] + NAME_B[Math.random() * NAME_B.length | 0]; try { localStorage.setItem("pgAutoName", anName); } catch (_) {} } return anName; };
+  const autoHint = (own) => own ? "離開或再玩一次，成績就會自動登記" : `不填就用「${autoName()}」自動上榜`;
+  const autoTell = (j, what) => { try { if (j && j.improved !== false && !viewing) toast(`「${j.name}」登上${what}，本月第 ${j.rank} 名`); } catch (_) {} };
   const netRow = (r) => ({ id: "s" + r.id, name: r.name, sec: r.ms / 1e3 | 0, stun: r.stun, caught: r.caught, desc: r.descr || "", date: r.date || "" });
   async function netPost(path, body) {
     const r = await fetch("api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -9867,7 +9872,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   function scCount() {
     if (LIT.uses <= 0) { scCard(`<b>貓砂用完了</b><p>員工休息室的桌上有一包華元牌貓砂，拿回來倒進盆裡。</p><button id="scBk" style="font:inherit;border:0;border-radius:10px;padding:10px 24px;background:#211c17;color:#f3ecdc">知道了</button>`); $("scBk").onclick = (e) => { e.stopPropagation(); scClose(); }; return; }
     LIT.uses--; litBagShow(); scCard(""); SC.mode = "count"; SC.cd = scNow();
-    SC.tokenP = netPost("scoop", { start: 1, pid: scPid() }).then((j) => { SC.token = j && j.token; }).catch(() => {});
+    SC.tokenP = netPost("scoop", { start: 1, pid: scPid() }).then((j) => (SC.token = j && j.token)).catch(() => {});
     stat("scoop", "start");
   }
   function scFinish() {
@@ -9883,8 +9888,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       <div>${Math.max(0, Math.round(10000 - tot * 100))} 分${SC.pen ? `（含罰 ${SC.pen} 秒）` : ""}　你最快 ${scFmt(LIT.best / 1000)}</div>
       <div id="scQuip" style="margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:#fff8e6;border:2px dashed #e0c58a;color:#5a3417;font-size:22px;font-weight:800;line-height:1.4;opacity:0;transition:opacity .5s"></div>
       <div style="font-size:12px;color:#a08a60;margin-bottom:4px">— 顏巴的評語（可以截圖分享）</div>
-      <div id="scRank" style="min-height:1.5em;color:#16534b;font-weight:700;margin:6px 0"></div>
-      <div style="display:flex;gap:8px;margin:8px 0"><input id="scName" maxlength="12" value="${scEsc(name)}" placeholder="你的名字" style="flex:1;min-width:0;font:inherit;padding:10px;border-radius:8px;border:1px solid #0003;background:#fffbe8;color:#2b2620;-webkit-text-fill-color:#2b2620"><button id="scSend" style="font:inherit;font-weight:700;border:0;border-radius:8px;padding:0 14px;background:#2FD6C0;color:#0f3a35">登記</button></div>
+      <div id="scRank" style="min-height:1.5em;color:#16534b;font-weight:700;margin:6px 0">${scEsc(autoHint(name))}</div>
+      <div style="display:flex;gap:8px;margin:8px 0"><input id="scName" maxlength="12" value="${scEsc(name)}" placeholder="${autoName()}" style="flex:1;min-width:0;font:inherit;padding:10px;border-radius:8px;border:1px solid #0003;background:#fffbe8;color:#2b2620;-webkit-text-fill-color:#2b2620"><button id="scSend" style="font:inherit;font-weight:700;border:0;border-radius:8px;padding:0 14px;background:#2FD6C0;color:#0f3a35">登記</button></div>
       <div id="scBtns" style="display:flex;gap:8px;justify-content:center;margin-top:6px"><button id="scAgain" style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 18px;background:#211c17;color:#f3ecdc">再來一局</button><button id="scBye" style="font:inherit;border:0;border-radius:10px;padding:10px 18px;background:#0002">離開</button></div>
       <div style="font-size:12px;color:#6a5a40;margin-top:10px">記得洗手 🧼</div>`);
     const ni = $("scName"); ["keydown", "keyup"].forEach((t) => ni.addEventListener(t, (e) => e.stopPropagation()));
@@ -9930,21 +9935,21 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }
   async function scSend() {
     if (!SC.done) return;
-    if (SC.sent === "ok" || SC.sent === "busy") return;   // 22:36 博源：按登記沒反應 → 已登記就閃一下；失敗可以再按
-    const D = SC.done; SC.sent = "busy";
-    let name = ($("scName") && $("scName").value || "").trim(); if (name) { try { localStorage.setItem(LB_NAME, name); } catch (_) {} } else name = "無名鏟屎官";
+    const D = SC.done, tp = SC.tokenP, B = { ms: D.ms, pen: SC.pen, board: SC.board, flip: SC.flip, buries: SC.buries, scoops: SC.scoops, pid: scPid() }; if (D.sent === "ok" || D.sent === "busy") return;   // 22:36 博源：按登記沒反應 → 已登記就閃一下；失敗可以再按
+    D.sent = "busy";
+    let name = ($("scName") && $("scName").value || "").trim(); if (name) { try { localStorage.setItem(LB_NAME, name); } catch (_) {} B.own = 1; } else name = autoName();
     const rk = $("scRank"); if (rk) rk.textContent = "登記中……"; { const b = $("scSend"); if (b) { b.textContent = "登記中…"; b.disabled = true; } }
-    try { await SC.tokenP; } catch (_) {}
-    if (!SC.token) { SC.sent = "ok"; if (rk) rk.textContent = "這局開始時沒連上排行榜，成績只記在這台手機"; if (SC.done === D) scDoneUI("✓ 已存在這台手機"); return; }   // 號碼牌要在開局時領，玩完才補領會對不上時間
+    let tk = null; try { tk = await tp; } catch (_) {}
+    if (!tk) { D.sent = "ok"; if (rk) rk.textContent = "這局開始時沒連上排行榜，成績只記在這台手機"; if (SC.done === D) scDoneUI("✓ 已存在這台手機"); return; }   // 號碼牌要在開局時領，玩完才補領會對不上時間
     try {
-      const j = await netPost("scoop", { token: SC.token, ms: D.ms, pen: SC.pen, board: SC.board, flip: SC.flip, buries: SC.buries, scoops: SC.scoops, name, pid: scPid() });
+      const j = await netPost("scoop", Object.assign(B, { token: tk, name }));
       if (j.list) { LIT.top = j.list; if (j.total) LIT.total = j.total; drawScoopBoard(); }
-      SC.sent = "ok"; if (SC.done === D) scDoneUI(); stat("scoop", "reg");
+      D.sent = "ok"; if (SC.done === D) scDoneUI(); stat("scoop", "reg");
       if (rk && SC.done === D) rk.textContent = (j.improved === false ? "沒有比你這個月最好的快，" : "") + "本月第 " + j.rank + " 名" + (j.renamed ? "（名字換成 " + j.name + "）" : "");
     } catch (err) {
-      SC.sent = /已經登記過/.test(err.message || "") ? "ok" : false;
-      if (rk && SC.done === D) rk.textContent = String(err.message || "現在登記不了") + (SC.sent ? "" : "（可以再按一次登記）");
-      if (SC.done === D) { if (SC.sent) scDoneUI(); else { const b = $("scSend"); if (b) { b.textContent = "再登記一次"; b.disabled = false; } } }
+      D.sent = /已經登記過/.test(err.message || "") ? "ok" : false;
+      if (rk && SC.done === D) rk.textContent = String(err.message || "現在登記不了") + (D.sent ? "" : "（可以再按一次登記）");
+      if (SC.done === D) { if (D.sent) scDoneUI(); else { const b = $("scSend"); if (b) { b.textContent = "再登記一次"; b.disabled = false; } } }
     }
   }
   function scDraw() {
@@ -10264,7 +10269,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   function fiJunk() { const S = FISH.S, k = ["hat", "slip", "bag"][Math.random() * 3 | 0]; S.sq.push({ k, x: FISH.cx + fiR(-26, 26), y: 868, y0: 868, dir: 1, v: 0, ph: Math.random() * 7, cool: 0, junk: true }); }
   function fiStart() {
     stat("fish", "start"); if (FISH.runs) stat("fish", "again"); fiAC(); FISH.runs++; FISH.token = null; FISH.sent = false;
-    FISH.tokenP = SAFE_MODE ? null : netPost("fish", { start: 1 }).then((j) => { FISH.token = j && j.token; }).catch(() => {});
+    FISH.tokenP = SAFE_MODE ? null : netPost("fish", { start: 1 }).then((j) => (FISH.token = j && j.token)).catch(() => {});
     FISH.S = { t: 0, r0: performance.now(), fr: 0, st: 0, bank: 0, risk: 0, nr: 0, log: [], hit: fiR(20, 29.6), pre: false, hitT: 0, hy: 250, sq: [], on: null, ten: 0, thr: 0, nx: 1, n: 0, p: 0, got: {}, fl: [], bub: [], ink: 0, inkS: [], drop: [], warn: fiR(10, 13), thrt: 0, stepT: 0, junkT: fiR(5, 9), sang: false };
     for (let i = 0; i < 6; i++) fiSpawn(true);
     for (let i = 0; i < 26; i++) FISH.S.bub.push({ x: fiR(-1, 1), y: fiR(240, 890), r: fiR(1.5, 5), v: fiR(50, 110) });
@@ -10439,24 +10444,26 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     fiCard(`<div style="font-size:14px;color:#5a6a72">${how === "hit" ? `<b style="color:#a02b22;font-size:18px">他撲上來了！${S.lost ? `<br>還沒入袋的 ${S.lost} 分沒了` : ""}</b>` : (how === "reel" ? "收竿成功" : "時間到") + (rec ? "・🎉 新紀錄！" : "")}</div><div style="font-size:40px;font-weight:800;color:#0f5a6b;line-height:1.25">${S.n} 支・${S.p} 分</div><div style="font-size:14px;color:#4a5860">${list}<br>最好成績 ${FISH.best} 分</div>
       <div style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:2px dashed #e0c58a;color:#5a3417;font-size:20px;font-weight:800;line-height:1.4">${Q[Math.random() * Q.length | 0]}</div>
       ${SAFE_MODE ? `<div style="font-size:14px;color:#4a5860;margin-bottom:10px">我怕怕模式不列入榜單。想上榜，用「開始值班」再來挑戰！</div>` : ""}
-      ${S.p && !SAFE_MODE ? `<div style="display:flex;gap:8px;margin:0 0 6px"><input id="fiName" maxlength="12" placeholder="你的名字" autocomplete="off" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #0003;background:#fffbe8;color:#22303a;-webkit-text-fill-color:#22303a"><button id="fiSend" style="${FI_B}padding:0 16px;background:#b5121b;color:#ffe46b">登記榜單</button></div>` : ""}
-      <div id="fiRank" style="min-height:1.5em;font-size:14px;font-weight:700;color:#0f5a6b;margin-bottom:6px"></div>
+      ${S.p && !SAFE_MODE ? `<div style="display:flex;gap:8px;margin:0 0 6px"><input id="fiName" maxlength="12" placeholder="${autoName()}" autocomplete="off" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #0003;background:#fffbe8;color:#22303a;-webkit-text-fill-color:#22303a"><button id="fiSend" style="${FI_B}padding:0 16px;background:#b5121b;color:#ffe46b">登記榜單</button></div>` : ""}
+      <div id="fiRank" style="min-height:1.5em;font-size:14px;font-weight:700;color:#0f5a6b;margin-bottom:6px">${S.p && !SAFE_MODE ? autoHint((() => { try { return localStorage.getItem(LB_NAME); } catch (_) { return ""; } })()) : ""}</div>
       <div style="display:flex;gap:10px;justify-content:center"><button id="fiAgain" style="${FI_B}background:#2FD6C0;color:#0f3a35">再釣一次</button><button id="fiBye" style="${FI_B}background:#0002;color:#22303a">離開</button></div>`);
-    $("fiAgain").onclick = () => fiStart(); $("fiBye").onclick = () => fiClose();
+    $("fiAgain").onclick = () => { fiSend(S, true); fiStart(); }; $("fiBye").onclick = () => fiClose();
     const ni = $("fiName"); if (ni) { try { ni.value = localStorage.getItem(LB_NAME) || ""; } catch (_) {} $("fiSend").onclick = () => fiSend(S); }
     fiTone(660, 990, 0.3, 0.14);
   }
-  async function fiSend(S) {
-    if (FISH.sent) return; FISH.sent = true; const b = $("fiSend"), rk = $("fiRank"), ni = $("fiName"); b.textContent = "登記中…"; rk.textContent = "";
+  const fiBody = (S, token, name) => ({ token, log: S.log.join(""), lost: S.how === "hit" ? S.lost || 0 : 0, sec: Math.round(S.t * 10) / 10, name: name || autoName(), own: name ? 1 : 0, pid: scPid() });
+  addEventListener("pagehide", () => { const S = FISH.S, ni = $("fiName"); if (FISH.mode !== "end" || !S || S.sent || !ni || !FISH.token) return; S.sent = true; try { navigator.sendBeacon("api/fish", new Blob([JSON.stringify(fiBody(S, FISH.token, ni.value.trim()))], { type: "application/json" })); } catch (_) {} });   // 直接關網頁也算數
+  async function fiSend(S, auto) {   // auto：離開或再玩一次時自動登記
+    const b = $("fiSend"), rk = $("fiRank"), ni = $("fiName"), tp = FISH.tokenP; if (!S || S.sent || !b || !ni || !document.body.contains(b)) return; S.sent = true; b.textContent = "登記中…"; rk.textContent = "";
     const name = ni.value.trim(); if (name) try { localStorage.setItem(LB_NAME, name); } catch (_) {}
     const here = () => document.body.contains(b), done = (t, m) => { if (!here()) return; b.textContent = t; b.style.background = "#d9eee9"; b.style.color = "#16534b"; ni.readOnly = true; rk.textContent = m; const g = $("fiBye"); g.textContent = "看榜單"; g.onclick = () => { fiClose(); fiBoardOpen(); }; };
-    try { await FISH.tokenP; } catch (_) {}
-    if (!FISH.token) { done("✓ 已存", "沒連上榜單，成績先記在這台手機"); return; }
+    let tk = null; try { tk = await tp; } catch (_) {}
+    if (!tk) { done("✓ 已存", "沒連上榜單，成績先記在這台手機"); return; }
     try {
-      const j = await netPost("fish", { token: FISH.token, log: S.log.join(""), lost: S.how === "hit" ? S.lost || 0 : 0, sec: Math.round(S.t * 10) / 10, name: name || "無名小釣手", pid: scPid() });
+      const j = await netPost("fish", fiBody(S, tk, name)); if (auto) autoTell(j, "天才小釣手");
       if (j.list) { FB.top = j.list; FB.total = j.total || 0; FB.t = Date.now(); fiBoardDraw(); }
       stat("fish", "reg"); done("✓ 已登記", (j.improved === false ? `沒有贏過你這個月最好的 ${j.best} 分，` : "") + `本月第 ${j.rank} 名` + (j.renamed ? `（名字換成 ${j.name}）` : "") + (j.rank > 1 && j.list ? "。" + chGap(j.list, j.best, true) : ""));
-    } catch (err) { const m = String(err.message || "現在登記不了"); if (/登記過|過期/.test(m)) done("登記不了", m); else { FISH.sent = false; if (here()) { b.textContent = "再試一次"; rk.textContent = m; } } }
+    } catch (err) { const m = String(err.message || "現在登記不了"); if (/登記過|過期/.test(m)) done("登記不了", m); else { S.sent = false; if (here()) { b.textContent = "再試一次"; rk.textContent = m; } } }
   }
   // ---------- 天才小釣手榜單：掛在魚缸旁邊的牆上（蓋住那張徵人海報，大門口還有一張一樣的）----------
   const FB = { cv: null, tex: null, top: [], total: 0, t: 0 };
@@ -10499,7 +10506,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     FISH.on = true; FISH.runs = 0; FISH.thrt = 0; FISH.best = fiBest(); FISH.el.style.display = "block"; viewing = "fish"; fiBtn("離開", false); fiFit(); fiIntro(); FISH.last = performance.now(); cancelAnimationFrame(FISH.raf); FISH.raf = requestAnimationFrame(fiLoop);
   }
   function fiClose(fromView) {
-    if (!FISH.on) return; const S = FISH.S, mid = FISH.mode === "play"; if (S) { if (mid || FISH.mode === "hit") fiStat(mid ? 3 : 2); FISH.thrt = Math.max(FISH.thrt, S.thrt); }
+    if (!FISH.on) return; const S = FISH.S, mid = FISH.mode === "play"; if (FISH.mode === "end") fiSend(S, true); if (S) { if (mid || FISH.mode === "hit") fiStat(mid ? 3 : 2); FISH.thrt = Math.max(FISH.thrt, S.thrt); }
     stat("fishs", (performance.now() - (FISH.opT || performance.now())) / 1000);
     FISH.on = false; FISH.mode = ""; FISH.hold = false; cancelAnimationFrame(FISH.raf); FISH.el.style.display = "none"; FISH.S = null; if (FISH.bg) FISH.bg.width = FISH.bg.height = 1; FISH.cv.width = FISH.cv.height = 1;
     if (!fromView) viewing = false;
@@ -10593,7 +10600,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     S.need = need; { const o = S.who; do { S.who = chPick(C_WHO); } while (S.who === o); } S.no = S.done + 1; S.t0 = S.t; S.cut = {}; S.pop = 1; S.flip = S.done >= 3 && Math.random() < 0.5 ? -1 : 1; chBody();
   }
   function chStart() {
-    fiAC(); CHOP.token = null; CHOP.sent = false; CHOP.tokenP = SAFE_MODE ? null : netPost("chop", { start: 1 }).then((j) => { CHOP.token = j && j.token; }).catch(() => {}); stat("chop", CHOP.runs ? "again" : "start"); CHOP.runs = (CHOP.runs || 0) + 1;
+    fiAC(); CHOP.token = null; CHOP.sent = false; CHOP.tokenP = SAFE_MODE ? null : netPost("chop", { start: 1 }).then((j) => (CHOP.token = j && j.token)).catch(() => {}); stat("chop", CHOP.runs ? "again" : "start"); CHOP.runs = (CHOP.runs || 0) + 1;
     CHOP.S = { t: 0, log: "", r0: performance.now(), fr: 0, p: 0, done: 0, cut: {}, need: {}, st: 0, mx: 0, good: 0, miss: 0, wrong: 0, sw: null, trail: [], fly: [], fl: [], bits: [], ice: [], say: "", sayT: 0, nx: 1.2, stun: 0, shake: 0, pop: 0, flip: 1 };
     chOrder(); chCard(""); CHOP.mode = "play"; CHOP.last = performance.now(); $("chX").textContent = "收工";
   }
@@ -10687,13 +10694,13 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const S = CHOP.S; chStat(how); CHOP.mode = "end"; S.sayT = 0; S.fl = []; const rec = S.p > CHOP.best; if (rec) { CHOP.best = S.p; try { localStorage.setItem(chKey(), String(S.p)); } catch (_) {} } $("chX").textContent = "離開";
     const Q = S.p < 12 ? ["刀是新的吧？看得出來。", "客人改點素食了。", "他說謝謝你手下留情。"] : S.p < 35 ? ["冷凍櫃補滿一半了。", "合格的夜班刀工。", "他請了半天假。"] : S.p < 60 ? ["招牌可以掛你的名字了。", "刀法俐落，他沒什麼感覺。", "玉黍叔說要加點。"] : ["冷凍部門之光。", "他主動幫你畫好虛線。", "你是不是在二樓練過？"];
     chCard(`<div style="font-size:14px;color:#5a6a72">收工${rec ? "・🎉 新紀錄！" : ""}</div><div style="font-size:40px;font-weight:800;color:#1f7f3a;line-height:1.25">${S.p} 分</div><div style="font-size:14px;color:#4a5860">出單 ${S.done} 張・切準 ${S.good} 刀・最長連續漂亮 ${S.mx}<br>最好成績 ${CHOP.best} 分</div>
-      <div style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:2px dashed #e0c58a;color:#5a3417;font-size:20px;font-weight:800;line-height:1.4">${chPick(Q)}</div>${SAFE_MODE ? `<div style="font-size:14px;color:#4a5860;margin-bottom:8px">我怕怕模式不能登記榜單。想上榜，用「開始值班」再來挑戰！</div>` : S.p ? `<div style="display:flex;gap:8px;margin:0 0 6px"><input id="chName" maxlength="12" placeholder="你的名字" autocomplete="off" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #0003;background:#fffbe8;color:#22303a;-webkit-text-fill-color:#22303a"><button id="chSend" style="${FI_B}padding:0 16px;background:#b5121b;color:#ffe46b">登記榜單</button></div>` : ""}
-      <div id="chRank" style="min-height:1.5em;font-size:14px;font-weight:700;color:#1f7f3a;margin-bottom:6px">${SAFE_MODE ? "" : chGap(CB.top, S.p, false)}</div>
+      <div style="margin:12px 0;padding:12px 14px;border-radius:12px;background:#fff8e6;border:2px dashed #e0c58a;color:#5a3417;font-size:20px;font-weight:800;line-height:1.4">${chPick(Q)}</div>${SAFE_MODE ? `<div style="font-size:14px;color:#4a5860;margin-bottom:8px">我怕怕模式不能登記榜單。想上榜，用「開始值班」再來挑戰！</div>` : S.p ? `<div style="display:flex;gap:8px;margin:0 0 6px"><input id="chName" maxlength="12" placeholder="${autoName()}" autocomplete="off" style="flex:1;min-width:0;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #0003;background:#fffbe8;color:#22303a;-webkit-text-fill-color:#22303a"><button id="chSend" style="${FI_B}padding:0 16px;background:#b5121b;color:#ffe46b">登記榜單</button></div>` : ""}
+      <div id="chRank" style="min-height:1.5em;font-size:14px;font-weight:700;color:#1f7f3a;margin-bottom:6px">${SAFE_MODE || !S.p ? "" : chGap(CB.top, S.p, false) + "<br>" + scEsc(autoHint((() => { try { return localStorage.getItem(LB_NAME); } catch (_) { return ""; } })()))}</div>
       ${S.p ? `<button id="chBrag" style="${FI_B}width:100%;margin-bottom:10px;background:#ffc61e;color:#3a2208">📸 做成戰績圖</button>` : ""}
       <div style="display:flex;gap:10px;justify-content:center"><button id="chAgain" style="${FI_B}background:#1f7f3a;color:#fff">再來一班</button><button id="chBye" style="${FI_B}background:#0002;color:#22303a">離開</button></div><div style="font-size:12px;color:#8a8a7a;margin-top:8px">鸚鵡已完整歸還，沒有任何鸚鵡受傷。</div>`);
     const ni = $("chName"); if (ni) { try { ni.value = localStorage.getItem(LB_NAME) || ""; } catch (_) {} $("chSend").onclick = () => chSend(S); }
     if ($("chBrag")) $("chBrag").onclick = () => { if (ni && ni.value.trim()) try { localStorage.setItem(LB_NAME, ni.value.trim()); } catch (_) {} stat("chop", "brag"); S.cut = {}; chBody(); brag("chop", { p: S.p, done: S.done, mx: S.mx, title: chTitle(S.p), body: CHOP.body, back: "chop" }); };
-    $("chAgain").onclick = () => chStart(); $("chBye").onclick = () => chClose(); fiTone(660, 990, 0.3, 0.14);
+    $("chAgain").onclick = () => { chSend(S, true); chStart(); }; $("chBye").onclick = () => chClose(); fiTone(660, 990, 0.3, 0.14);
   }
   const chTitle = (p) => p < 12 ? "刀都拿反的新人" : p < 35 ? "夜班臨時工" : p < 60 ? "合格刀工" : p < 100 ? "冷凍櫃大廚" : "冷凍部門之光";
   // 再幾分可以超過誰（榜單和小遊戲結束畫面共用）
@@ -10702,16 +10709,18 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const up = i < 0 ? L[L.length - 1] : L[i - 1]; if (!up) return "榜單還是空的，登記就是第 1 名！";
     if (i < 0 && L.length < 10) return `再 ${up.p - p + 1} 分就超過第 ${L.length} 名`; return `再 ${up.p - p + 1} 分就超過第 ${i < 0 ? L.length : i} 名「${scEsc(up.name)}」`;
   }
-  async function chSend(S) {
-    if (CHOP.sent) return; CHOP.sent = true; const b = $("chSend"), rk = $("chRank"), ni = $("chName"); b.textContent = "登記中…"; const name = ni.value.trim(); if (name) try { localStorage.setItem(LB_NAME, name); } catch (_) {}
+  const chBody2 = (S, token, name) => ({ token, log: S.log, sec: Math.round(Math.max(2, S.t - S.miss * 2) * 10) / 10, name: name || autoName(), own: name ? 1 : 0, pid: scPid() });
+  addEventListener("pagehide", () => { const S = CHOP.S, ni = $("chName"); if (CHOP.mode !== "end" || !S || S.sent || !ni || !CHOP.token) return; S.sent = true; try { navigator.sendBeacon("api/chop", new Blob([JSON.stringify(chBody2(S, CHOP.token, ni.value.trim()))], { type: "application/json" })); } catch (_) {} });
+  async function chSend(S, auto) {
+    const b = $("chSend"), rk = $("chRank"), ni = $("chName"), tp = CHOP.tokenP; if (!S || S.sent || !b || !ni || !document.body.contains(b)) return; S.sent = true; b.textContent = "登記中…"; const name = ni.value.trim(); if (name) try { localStorage.setItem(LB_NAME, name); } catch (_) {}
     const here = () => document.body.contains(b), done = (t, m) => { if (!here()) return; b.textContent = t; b.style.background = "#d9eee9"; b.style.color = "#16534b"; ni.readOnly = true; rk.innerHTML = m; const g = $("chBye"); g.textContent = "看榜單"; g.onclick = () => { chClose(); chBoardOpen(); }; };
-    try { await CHOP.tokenP; } catch (_) {}
-    if (!CHOP.token) { done("✓ 已存", "沒連上榜單，成績先記在這台手機"); return; }
+    let tk = null; try { tk = await tp; } catch (_) {}
+    if (!tk) { done("✓ 已存", "沒連上榜單，成績先記在這台手機"); return; }
     try {
-      const j = await netPost("chop", { token: CHOP.token, log: S.log, sec: Math.round(Math.max(2, S.t - S.miss * 2) * 10) / 10, name: name || "無名刀工", pid: scPid() });
+      const j = await netPost("chop", chBody2(S, tk, name)); if (auto) autoTell(j, "冷凍部門之光");
       if (j.list) { CB.top = j.list; CB.total = j.total || 0; CB.t = Date.now(); chBoardDraw(); } stat("chop", "reg");
       done("✓ 已登記", (j.improved === false ? `沒有贏過你這個月最好的 ${j.best} 分。` : `本月第 ${j.rank} 名！`) + (j.renamed ? `（名字換成 ${scEsc(j.name)}）` : "") + (j.rank > 1 ? "<br>" + chGap(j.list, j.best, true) : ""));
-    } catch (err) { const m = scEsc(err.message || "現在登記不了"); if (/登記過|過期/.test(m)) done("登記不了", m); else { CHOP.sent = false; if (here()) { b.textContent = "再試一次"; rk.textContent = m; } } }
+    } catch (err) { const m = scEsc(err.message || "現在登記不了"); if (/登記過|過期/.test(m)) done("登記不了", m); else { S.sent = false; if (here()) { b.textContent = "再試一次"; rk.textContent = m; } } }
   }
   // ---------- 冷凍部門之光榜單：立在鹹蔬雞冰櫃靠魚缸那一頭，釣完魷魚走過來就看得到 ----------
   const CB = { cv: null, tex: null, top: [], total: 0, t: 0 };
@@ -10746,7 +10755,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (Date.now() - CB.t > 15e3) chBoardLoad(); stat("chop", "open"); CHOP.opT = performance.now(); CHOP.runs = 0; CHOP.on = true; CHOP.el.style.display = "block"; viewing = "chop"; $("chX").textContent = "離開"; chFit(); chIntro(); CHOP.last = performance.now(); cancelAnimationFrame(CHOP.raf); CHOP.raf = requestAnimationFrame(chLoop);
   }
   function chClose(fromView) {
-    if (!CHOP.on) return; if (!fromView && CHOP.S && CHOP.S.good && (CHOP.mode === "play" || CHOP.mode === "last")) { chEnd(CHOP.mode === "last" ? 1 : 0); return; } if (CHOP.mode === "play" || CHOP.mode === "last") chStat(2);
+    if (!CHOP.on) return; if (!fromView && CHOP.S && CHOP.S.good && (CHOP.mode === "play" || CHOP.mode === "last")) { chEnd(CHOP.mode === "last" ? 1 : 0); return; } if (CHOP.mode === "end") chSend(CHOP.S, true); if (CHOP.mode === "play" || CHOP.mode === "last") chStat(2);
     stat("chops", (performance.now() - CHOP.opT) / 1000); CHOP.on = false; CHOP.mode = ""; cancelAnimationFrame(CHOP.raf); CHOP.el.style.display = "none"; CHOP.S = null; CHOP.bg.width = CHOP.bg.height = 1; CHOP.cv.width = CHOP.cv.height = 1; if (!fromView) viewing = false; if (started && !dead && !SAFE_MODE) fiPlace(0);
   }
   window.CHOPG = { open: chOpen, board: chBoardOpen, CB, close: chClose, on: () => CHOP.on, C: CHOP, W: (p) => chWorld(p, chPose()), P: C_PART };
