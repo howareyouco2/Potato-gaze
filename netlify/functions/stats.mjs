@@ -41,6 +41,9 @@ export default async (req, context) => {
     // 12/27 17:32 博源：新內容都埋數據。duG 每場＝[自己,對手,實力,結果 1贏0輸2離開,秒,自己掉,對手掉,出手,角擊,反擊,沒力,罐頭,討伐,幀數,連線]
     duG: (Array.isArray(b.duG) ? b.duG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 15 }, (_, i) => Math.max(0, Math.min(3600, Math.round((Number(g[i]) || 0) * 10) / 10)))),
     duS: NUM(b.duS, 36000), anom: MAP(b.anom, 60, 99), shine: NUM(b.shine, 999), roomF: MAP(b.roomF, 5, 240), lost: NUM(b.lost, 99), texk: NUM(b.texk, 20), texo: NUM(b.texo, 20), slim: NUM(b.slim, 1e6),
+    // 12/28 釣魷魚。fiG 每局＝[模式 0一般 1怕怕, 結果 0時間到 1收竿 2被撲 3中途離開, 秒, 入袋分, 賠掉分, 支數, 斷線, 最長連釣, 倒影後撐幾秒, 幀數]
+    fi: MAP(b.fi, 14, 999), fiS: NUM(b.fiS, 36000),
+    fiG: (Array.isArray(b.fiG) ? b.fiG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 10 }, (_, i) => Math.max(0, Math.min(999, Math.round((Number(g[i]) || 0) * 10) / 10)))),
     menuMusic: b.menuMusic ? 1 : 0, gossip: NUM(b.gossip, 999),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }

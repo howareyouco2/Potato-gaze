@@ -25,8 +25,10 @@ async function compute(st, date) {
     // 12/27 03:30 新東西
     scoop: { openRuns: 0, playRuns: 0, clearRuns: 0, regRuns: 0, againRuns: 0, bagRuns: 0, squidRuns: 0, plays: 0, clears: 0, drops: 0, wrongs: 0, bestMed: 0, best: 0, tiers: {} },
     duel: { runs: 0, opens: 0, poster: 0, btn: {}, starts: 0, games: 0, playRuns: 0, multi: 0, secMed: 0, lv: { 1: [0, 0, 0, 0], 2: [0, 0, 0, 0], 3: [0, 0, 0, 0] }, pick: {}, raid: 0, offline: 0, shots: 0, corner: 0, ctr: 0, low: 0, can: 0, falls: 0, ctrGames: 0, fps: 0, loseAt: [0, 0, 0] },
+    fish: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, secMed: 0, games: 0, res: [0, 0, 0, 0], safeGames: 0, scoreMed: 0, best: 0, lostMed: 0, lostMax: 0, squids: 0, snaps: 0, streakMed: 0, holdMed: 0, fps: 0, safeMed: 0, tiers: {} },   // 12/28 釣魷魚
     iab: { seen: 0, copy: 0, open: 0 }, anom: {}, shine: 0, roomF: {}, tex: { lostRuns: 0, k: 0, o: 0, slim: 0, lostBy: {} }, ball: { throwRuns: 0, throws: 0, swatRuns: 0, swats: 0 }, rtab: {}, radio: {}, load: { menuMusic: 0, gossipMed: 0, preMenuMusic: 0 } };
   const play = [], loads = [], fpsA = [], osF = {}, safePlay = [], normPlay = [];
+  const fiB = [], fiL = [], fiK = [], fiH = [], fiF = [], fiSec = [], fiSafe = [];
   const duSec = [], duFps = [], lvSec = { 1: [], 2: [], 3: [] }, rF = {};
   const leftL = [], titleT = [], firstA = [], scB = [], gosA = []; let gachaN = 0;
   for (const r of recs) {
@@ -59,6 +61,15 @@ async function compute(st, date) {
       if (r.scBest) { scB.push(r.scBest); if (!K.best || r.scBest < K.best) K.best = r.scBest; }
       if (r.scQ >= 0) inc(K.tiers, r.scQ); }
     if (r.duel) { if (r.duel.open) { A.duel.runs++; A.duel.opens += r.duel.open; } if (r.duel.poster) A.duel.poster += r.duel.poster; for (const [k, v] of Object.entries(r.duel)) { if (/^start/.test(k)) A.duel.starts += v; else if (k !== "open" && k !== "poster") inc(A.duel.btn, k, v); } }
+    if (r.fi) { const F = A.fish, c = r.fi;   // 12/28 釣魷魚
+      if (c.open) { F.openRuns++; F.opens += c.open; } if (c.start) F.playRuns++; if (c.again) F.againRuns++; if (c.reg) F.regRuns++; if (c.board) F.boardRuns++;
+      if (r.fiS) fiSec.push(r.fiS);
+      for (const [safe, how, , p, lost, n, snap, mx, hold, fps] of r.fiG || []) {
+        if (fps) fiF.push(fps); F.squids += n; F.snaps += snap;
+        if (safe) { F.safeGames++; if (how !== 3) fiSafe.push(p); continue; }
+        F.games++; if (F.res[how] !== undefined) F.res[how]++; if (how === 3) continue;
+        fiB.push(p); fiK.push(mx); if (hold) fiH.push(hold); if (p > F.best) F.best = p; if (how === 2) { fiL.push(lost); if (lost > F.lostMax) F.lostMax = lost; }
+        inc(F.tiers, p < 5 ? "0-4" : p < 12 ? "5-11" : p < 20 ? "12-19" : p < 28 ? "20-27" : "28+"); } }
     if (r.duS) duSec.push(r.duS);
     if (r.duG && r.duG.length) { const D = A.duel; D.playRuns++; if (r.duG.length > 1) D.multi++;
       for (const [me, foe, lv, res, sec, falls, downs, shots, cor, ctr, low, can, raid, fps, net] of r.duG) {
@@ -97,6 +108,7 @@ async function compute(st, date) {
     if (r.runS > 0) A.useRun++;
     if (r.fps) { fpsA.push(r.fps); inc(A.fps, r.fps < 20 ? "<20" : r.fps < 30 ? "20-30" : r.fps < 45 ? "30-45" : "45+"); (osF[r.os] ||= []).push(r.fps); }
   }
+  Object.assign(A.fish, { secMed: median(fiSec), scoreMed: median(fiB), lostMed: median(fiL), streakMed: median(fiK), holdMed: median(fiH), fps: Math.round(median(fiF)), safeMed: median(fiSafe) });
   A.duel.secMed = median(duSec); A.duel.fps = median(duFps); for (const k in lvSec) A.duel.lv[k][3] = median(lvSec[k]);
   for (const [k, a] of Object.entries(rF)) A.roomF[k] = [median(a), a.length, a.filter((v) => v < 30).length];
   A.scoop.bestMed = median(scB); A.load.gossipMed = median(gosA);
