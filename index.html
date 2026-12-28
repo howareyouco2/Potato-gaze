@@ -181,23 +181,6 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
     <div id="loadBox"><div id="load"></div><div id="loadBar"><i></i></div><p id="loadGossip"></p><p id="loadTip">載入中……建議用 Wi-Fi、關掉其他分頁</p></div>
     <p class="goal" style="display:none">找到<b style="color:#ffd23f">三包掛著紅色「指定」牌</b>的零食，帶回警衛室就能下班。小心，<em>它一直看著你</em>。</p>
     <p class="phones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor"/><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor"/></svg>建議開聲音或戴耳機遊玩</p>
-    <div id="iab" hidden><p><b>改用瀏覽器開比較穩</b><span id="iabT"></span></p><div><button type="button" id="iabOpen" hidden></button><button type="button" id="iabCopy">複製網址</button></div></div>
-    <script>/* 12/27 18:13 博源：從脆、IG、LINE 裡面打開時，往下滑會把整頁關掉，網頁擋不完 → 開場提醒用瀏覽器開。一般瀏覽器不顯示 */
-  (function () {
-    const ua = navigator.userAgent || "", app = /Barcelona/i.test(ua) ? "脆" : /Instagram/i.test(ua) ? "IG" : /FBAN|FBAV|FB_IAB/i.test(ua) ? "Facebook" : /Line\//i.test(ua) ? "LINE" : "";
-    if (!app) return;
-    const el = (i) => document.getElementById(i), and = /Android/i.test(ua), url = location.origin + location.pathname, br = and ? "Chrome" : "Safari";
-    el("iab").hidden = false;
-    el("iabT").textContent = `在${app}裡往下滑，可能會關掉整頁。點角落「⋯」選瀏覽器，或貼到 ${br}。`;
-    const o = el("iabOpen");
-    if (app === "LINE" || and) { o.hidden = false; o.textContent = app === "LINE" ? "用瀏覽器開" : "用 Chrome 開"; o.onclick = () => { location.href = app === "LINE" ? url + "?openExternalBrowser=1" : "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end"; }; }
-    el("iabCopy").onclick = async (e) => {
-      const b = e.currentTarget; let ok = false;
-      try { await navigator.clipboard.writeText(url); ok = true; } catch (_) { try { const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch (_) {} }
-      b.textContent = ok ? "複製好了" : "複製失敗"; if (!ok) el("iabT").textContent = "請手動輸入：" + url; setTimeout(() => { b.textContent = "複製網址"; }, 2500);
-    };
-  })();
-</script>
     <div id="modePick"><p class="mpT">開始前，先選操作方式 👇</p><div class="mpRow"><button data-one="easy" class="mpEasy"><b>簡單操作 <span class="mpRec">新手推薦</span></b><small>只要走路、轉頭、一顆互動鍵</small></button><button data-one="off"><b>雙手</b><small>左手走路、右手轉頭</small></button><button data-one="L"><b>單手・左手</b><small>一隻拇指就能玩</small></button><button data-one="R"><b>單手・右手</b><small>一隻拇指就能玩</small></button></div></div>
     <div class="btns"><button id="go" disabled>載入中…</button><button id="goSafe" disabled title="馬鈴薯人走很慢、不會抓人，只會到處唱歌（不列入排行榜）"><span class="gsT">🫣 我怕怕模式</span><span class="gsS">不會被抓・怕的人點這</span></button></div>
     <p id="safeNote">我怕怕模式：馬鈴薯人走很慢、不抓人（不列入排行榜）</p>
@@ -242,6 +225,24 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 </div></details>
     <ul id="help" hidden style="display:none"></ul>
     <a id="gachaGameLink" href="https://wondrous-torrone-51c246.netlify.app/?from=potato-gaze" target="_blank" rel="noopener"><span class="gl1">🎴 姊妹作</span><span class="gl2">馬鈴薯紳士抽卡機</span><span class="gl3">↗</span></a>
+    <!-- 12/28 18:59 Matt：「改用瀏覽器開」提示移到開始畫面最下面 -->
+    <div id="iab" hidden><p><b>改用瀏覽器開比較穩</b><span id="iabT"></span></p><div><button type="button" id="iabOpen" hidden></button><button type="button" id="iabCopy">複製網址</button></div></div>
+    <script>/* 12/27 18:13 博源：從脆、IG、LINE 裡面打開時，往下滑會把整頁關掉，網頁擋不完 → 開場提醒用瀏覽器開。一般瀏覽器不顯示 */
+  (function () {
+    const ua = navigator.userAgent || "", app = /Barcelona/i.test(ua) ? "脆" : /Instagram/i.test(ua) ? "IG" : /FBAN|FBAV|FB_IAB/i.test(ua) ? "Facebook" : /Line\//i.test(ua) ? "LINE" : "";
+    if (!app) return;
+    const el = (i) => document.getElementById(i), and = /Android/i.test(ua), url = location.origin + location.pathname, br = and ? "Chrome" : "Safari";
+    el("iab").hidden = false;
+    el("iabT").textContent = `在${app}裡往下滑，可能會關掉整頁。點角落「⋯」選瀏覽器，或貼到 ${br}。`;
+    const o = el("iabOpen");
+    if (app === "LINE" || and) { o.hidden = false; o.textContent = app === "LINE" ? "用瀏覽器開" : "用 Chrome 開"; o.onclick = () => { location.href = app === "LINE" ? url + "?openExternalBrowser=1" : "intent://" + location.host + location.pathname + "#Intent;scheme=https;package=com.android.chrome;end"; }; }
+    el("iabCopy").onclick = async (e) => {
+      const b = e.currentTarget; let ok = false;
+      try { await navigator.clipboard.writeText(url); ok = true; } catch (_) { try { const t = document.createElement("textarea"); t.value = url; t.style.cssText = "position:fixed;top:0;opacity:0"; document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch (_) {} }
+      b.textContent = ok ? "複製好了" : "複製失敗"; if (!ok) el("iabT").textContent = "請手動輸入：" + url; setTimeout(() => { b.textContent = "複製網址"; }, 2500);
+    };
+  })();
+</script>
   </div>
 </div>
 
