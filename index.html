@@ -5135,6 +5135,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         if (d2.piv2) d2.piv2.rotation.y = -d2.ang;
       }
     }
+    if (window.BAGG) BAGG.tick(now, dt);
     TASK.forEach((t) => {
       if (t.obj) {
         const s = 1.05 + Math.sin(now / 300) * 0.2, tg = t.obj.userData.tag;
@@ -10895,7 +10896,23 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     // 櫃台上的福袋
     const G = new THREE.Group(), red = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, emissive: 0xffffff, emissiveIntensity: 0.16 }), gold = std(0xd8aa4c, 0.4, 0.5), c2 = document.createElement("canvas"); c2.width = 512; c2.height = 256; { const g = c2.getContext("2d"); g.fillStyle = "#b9231d"; g.fillRect(0, 0, 512, 256); g.fillStyle = "#a01a15"; for (let i = 0; i < 40; i++) g.fillRect(i * 13, 0, 3, 256); for (const x of [128, 384]) { g.fillStyle = "#efe1bd"; g.beginPath(); g.arc(x, 150, 62, 0, 7); g.fill(); g.strokeStyle = "#d8aa4c"; g.lineWidth = 7; g.stroke(); g.fillStyle = "#b9231d"; g.font = F(SF, 84); g.textAlign = "center"; g.fillText("福", x, 180); } } const bt = new THREE.CanvasTexture(c2); bt.colorSpace = THREE.SRGBColorSpace; red.map = bt; red.emissiveMap = bt;
     const pt = [[0, 0], [0.13, 0], [0.175, 0.035], [0.19, 0.1], [0.175, 0.18], [0.12, 0.245], [0.07, 0.275], [0.075, 0.29], [0.12, 0.345], [0.105, 0.35], [0.05, 0.3]].map((p) => new THREE.Vector2(p[0], p[1])), bd = new THREE.Mesh(new THREE.LatheGeometry(pt, 22), red), rg = new THREE.Mesh(new THREE.TorusGeometry(0.076, 0.013, 8, 20), gold); rg.rotation.x = Math.PI / 2; rg.position.y = 0.282; bd.rotation.y = 1.45; bd.castShadow = true; G.add(bd, rg);
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.6, 0.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.26; G.add(hit); G.scale.setScalar(0.9); G.position.copy(V(16.5, 37.93, 1.0)); scene.add(G); act(G, "bag", "福袋"); G.traverse((o) => { if (o.isMesh) ACTMESH.push(o); });
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.6, 0.5), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = 0.26; G.add(hit); G.scale.setScalar(0.9); G.position.copy(V(16.42, 37.95, 1.145)); scene.add(G);
+    // 12/29 Matt：福袋跟發票機重疊 → 往旁邊移、墊高；另外加招牌、地上的箭頭和一次提示，讓人知道服務台有遊戲
+    const cvT = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+    const rT = cvT(320, 136, (g) => { g.fillStyle = "#7d1712"; g.fillRect(0, 0, 320, 136); g.strokeStyle = "#d8aa4c"; g.lineWidth = 6; g.strokeRect(9, 9, 302, 118); g.lineWidth = 2; g.strokeRect(19, 19, 282, 98); g.fillStyle = "#d8aa4c"; for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(64 + i * 48, 68, 9, 0, 7); g.fill(); } });
+    const rs = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.136, 0.3), new THREE.MeshStandardMaterial({ map: rT, roughness: 0.6, emissive: 0xffffff, emissiveMap: rT, emissiveIntensity: 0.22 })); rs.position.copy(V(16.42, 37.95, 1.078)); scene.add(rs); act(rs, "bag", "福袋"); ACTMESH.push(rs);
+    const sT = cvT(512, 384, (g) => { g.lineJoin = "round"; const p = () => { g.beginPath(); g.roundRect(24, 24, 464, 262, 34); g.moveTo(196, 284); g.lineTo(256, 360); g.lineTo(316, 284); }; p(); g.lineWidth = 26; g.strokeStyle = "#2a1c0e"; g.stroke(); g.fillStyle = "#b9231d"; p(); g.fill(); g.lineWidth = 6; g.strokeStyle = "#e8c06a"; g.beginPath(); g.roundRect(40, 40, 432, 230, 24); g.stroke(); g.textAlign = "center"; g.fillStyle = "#ffe9b0"; g.font = F("bold " + BF, 48); g.fillText("服務台小遊戲", 256, 108); g.font = F(SF, 118); g.lineWidth = 14; g.strokeStyle = "#5d0f0b"; g.strokeText("袋我走", 256, 232); g.fillStyle = "#fff6dc"; g.fillText("袋我走", 256, 232); });
+    const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: sT, transparent: true, depthWrite: false, fog: false })); sg.scale.set(0.8, 0.6, 1); sg.position.copy(V(16.42, 37.9, 1.86)); scene.add(sg);
+    const aT = cvT(256, 384, (g) => { g.fillStyle = "#b9231d"; g.strokeStyle = "#f3e6c2"; g.lineWidth = 10; g.lineJoin = "round"; g.beginPath(); g.moveTo(128, 12); g.lineTo(244, 134); g.lineTo(196, 134); g.lineTo(196, 372); g.lineTo(60, 372); g.lineTo(60, 134); g.lineTo(12, 134); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#fff6dc"; g.textAlign = "center"; g.font = F(SF, 74); ["袋", "我", "走"].forEach((c, i) => g.fillText(c, 128, 172 + i * 84)); });
+    const AR = [[6.3, 38.0, 1, 0.12], [8.5, 38.25, 1, 0], [10.7, 38.25, 1, 0], [12.7, 38.2, 1, -0.25], [14.2, 37.2, 0.6, -0.8], [15.5, 36.3, 1, -0.05]];
+    const ar = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.5, 0.75).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: aT, transparent: true, depthWrite: false, roughness: 0.9, emissive: 0xffffff, emissiveMap: aT, emissiveIntensity: 0.12, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), AR.length), aM = new THREE.Object3D();
+    AR.forEach((a, i) => { aM.position.copy(V(a[0], a[1], 0.012)); aM.rotation.y = Math.atan2(-a[2], -a[3]); aM.updateMatrix(); ar.setMatrixAt(i, aM.matrix); }); ar.computeBoundingSphere(); ar.receiveShadow = true; scene.add(ar);
+    let known = false, outT = 0; try { known = localStorage.getItem("pgBagSeen") === "1"; } catch (_) {}
+    const tick = (now, dt) => {
+      const near = Math.hypot(pos.x - 16.42, pos.z - 37.95), a = aimed && aimed.userData.act; sg.visible = near > 1.7 && a !== "bagboard" && a !== "bag"; if (sg.visible) { sg.position.y = 1.86 + Math.sin(now / 420) * 0.03; const k = Math.max(1, Math.min(1.7, near / 6)); sg.scale.set(0.8 * k, 0.6 * k, 1); sg.position.y += (k - 1) * 0.28; }
+      red.emissiveIntensity = 0.2 + Math.sin(now / 380) * 0.08;
+      if (!known && started && !viewing && pos.x > 5.4 && pos.z > 30 && !(PZ.on && PZ.state === "chase") && (outT += dt) > 1.2) { known = true; toast("服務台有小遊戲「袋我走」：跟著地上的紅色箭頭走"); }
+    }; act(G, "bag", "福袋"); G.traverse((o) => { if (o.isMesh) ACTMESH.push(o); });
     let box2 = null, wn = null, t0 = 0;
     const close = () => { if (!box2) return; stat("bags", Math.min(7200, (performance.now() - t0) / 1e3)); try { wn.postMessage("bag-bye", "*"); } catch (_) {} const b = box2; box2 = null; b.style.display = "none"; setTimeout(() => b.remove(), 900); setTimeout(loadB, 2500); };
     addEventListener("message", (e) => { const m = e.data; if (!m || !m.bag || !wn || e.source !== wn) return;
@@ -10905,9 +10922,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (box2) return; if (started && PZ.on && PZ.state === "chase") { toast("現在不是包福袋的時候！"); return; } try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
       box2 = document.createElement("div"); box2.style.cssText = "position:fixed;inset:0;z-index:60;background:#efe1bd"; ["touchstart", "touchmove", "touchend", "click", "pointerdown"].forEach((ev) => box2.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
       box2.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 18px sans-serif;color:#8e211b">福袋準備中……</div>'; const f = document.createElement("iframe"); f.src = "bag/index.html#" + (hs || "in") + (SAFE_MODE ? "-safe" : ""); f.title = "袋我走"; f.allow = "autoplay; vibrate"; f.style.cssText = "position:relative;border:0;width:100%;height:100%;display:block"; box2.appendChild(f); document.body.appendChild(box2); wn = f.contentWindow; t0 = performance.now();
-      viewing = "bag"; if (!hs) stat("bag", "open"); setTimeout(() => { try { wn.focus(); } catch (_) {} }, 400);
+      viewing = "bag"; known = true; try { localStorage.setItem("pgBagSeen", "1"); } catch (_) {} if (!hs) stat("bag", "open"); setTimeout(() => { try { wn.focus(); } catch (_) {} }, 400);
     };
-    window.BAGG = { open, close, draw: drawB, on: () => !!box2 };
+    window.BAGG = { open, close, tick, draw: drawB, on: () => !!box2 };
   }
   // ===== 2026-12-27 Matt：顏巴會玩小小顆棒球花紋的彈力球，會用左手、右手撥。只在警衛室。玩家點球可以丟出去。BALL_ON 改 false 整個關掉 =====
   const BALL_ON = true;   // BALL_SWIPE（左右抓的動畫）在貓載入的地方用
