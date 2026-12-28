@@ -68,6 +68,9 @@ export default async (req) => {
       await st.setJSON(`fi/m/${month}/${k}`, rec);
       await st.setJSON(pk, rec);
       improved = true;
+    } else if (b.own && !renamed && prev.name !== name) {   // 12/28 沒破紀錄，但這次自己填了名字：把榜上系統發的名字換掉
+      const rec = { ...prev, name };
+      await st.setJSON(`fi/m/${month}/${prev.k}`, rec); await st.setJSON(pk, rec);
     }
     const t = await top(st, month, 10);
     const rank = t.keys.filter((x) => x.slice(x.lastIndexOf("/") + 1) < k).length + 1;

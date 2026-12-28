@@ -97,6 +97,9 @@ export default async (req) => {
       await st.setJSON(`sc/m/${month}/${k}`, rec);
       await st.setJSON(pk, rec);
       improved = true;
+    } else if (b.own && !renamed && prev.name !== name) {   // 12/28 沒破紀錄，但這次自己填了名字：把榜上系統發的名字換掉
+      const rec = { ...prev, name };
+      await st.setJSON(`sc/m/${month}/${prev.k}`, rec); await st.setJSON(pk, rec);
     }
     try {   // 歷年：名字寫回局數紀錄；歷年最快（每台裝置只留最好的一次）
       const na = await st.get("sc/na/" + pid, { type: "json" });
