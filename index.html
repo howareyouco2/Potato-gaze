@@ -1220,6 +1220,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     try { window.SCOOP && SCOOP.close(true); } catch (_) {}
     try { window.DUELG && DUELG.close(); } catch (_) {}
     try { window.BAGG && BAGG.close(); } catch (_) {}
+    try { window.STAFFG && STAFFG.close(); } catch (_) {}
     try { window.FISHG && FISHG.close(true); } catch (_) {}
     try { window.CHOPG && CHOPG.close(true); } catch (_) {}
     $("book").style.display = "none";
@@ -1385,6 +1386,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (k === "notes") { openNotes(); return; }
     if (k === "duel") { window.DUELG && DUELG.open(""); return; }   // 12/27 博源：華元：繼承之戰
     if (k === "bag") { window.BAGG && BAGG.open(""); return; }   // 12/29 袋我走
+    if (k === "staff") { window.STAFFG && STAFFG.open(); return; }   // 12/30 本月最佳員工
     if (k === "bagboard") { window.BAGG && BAGG.open("board"); return; }
     if (k === "duelposter") { window.DUELG && DUELG.open("war"); return; }
     if (k === "litter") { window.SCOOP && SCOOP.open(); return; }
@@ -4114,6 +4116,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     NET.caughts = [];
     NET.lastS = -1e9;
     if (!NET.on) return;
+    try { window.STAFFG && STAFFG.checkin(); } catch (_) {}
     netPost("run/start", {}).then((j) => {
       NET.token = j.token;
     }).catch(() => {
@@ -4223,7 +4226,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     box2.style.display = "block";
     const desc = clearDesc(sec2, stunN, caughtN), ms = Math.round(performance.now() - roundT0), token = NET.token;
     NET.token = null;
-    const body = { token, ms, stun: stunN, caught: caughtN, track: NET.track.slice(), picks: NET.picks.slice(), caughts: NET.caughts.slice() };
+    const body = { token, ms, stun: stunN, caught: caughtN, track: NET.track.slice(), picks: NET.picks.slice(), caughts: NET.caughts.slice(), pid: scPid() };   // 12/30 pid：綜合排行榜要知道是哪台裝置
     const p = document.createElement("p");
     p.style.cssText = "color:var(--amber);margin:0 0 12px";
     p.textContent = desc;
@@ -5195,7 +5198,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (PZ.on) { PZ.on = false; POT.g.visible = false; }
       PZ.spawnT = Math.max(PZ.spawnT, 20);
     }
-    if (window.FISHG && FISHG.on() || window.CHOPG && CHOPG.on()) { singTick(dt, false); fear(0, dt, now); return; }   // 2026-12-28 釣魷魚時馬鈴薯人的真身停住（倒影是小遊戲自己演的）
+    if (window.FISHG && FISHG.on() || window.CHOPG && CHOPG.on() || window.BAGG && BAGG.on()) { PZ.mini = true; singTick(dt, false); fear(0, dt, now); return; }   // 2026-12-30 v8.39 福袋也要停（之前漏了，玩到一半會被抓）
+    if (PZ.mini) {   // 玩完關掉時，他如果就在旁邊，先讓他離開，過一會兒再從別的地方出現
+      PZ.mini = false; NOISE.length = 0;
+      if (PZ.on && !SAFE_MODE && Math.hypot(pos.x - PZ.x, pos.z - PZ.y) < 12) { PZ.on = false; POT.g.visible = false; PZ.spawnT = 15; } else PZ.spawnT = Math.max(PZ.spawnT || 0, 8);
+    }   // 2026-12-28 釣魷魚時馬鈴薯人的真身停住（倒影是小遊戲自己演的）
     if (!PZ.on) {   // 2026-12-23 我怕怕模式也會出現馬鈴薯人（只會唱歌）
       PZ.spawnT -= dt;
       if (PZ.spawnT <= 0) spawnPotato();
@@ -9274,7 +9281,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       caught: [], stun: 0, chase: 0, escape: 0, hide: {}, zones: {}, last: "", clicks: {},
       fortune: null, zodiac: null, gacha: [], btn: { crouch: 0, back: 0 }, runS: 0, fps: 0, fpsLow: 0,
       stage: "loading", titleMs: 0, set: {}, firstActS: -1, novel: 0, cat: { pet: 0, feed: 0, hiss: 0 },   // 12/25 更多後台數據
-      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, ch: {}, chG: [], chS: 0, bg: {}, bgG: [], bgS: 0, td: {}, tdG: [], tdS: 0, f2: {}, f2G: [], f2S: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
+      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, ch: {}, chG: [], chS: 0, bg: {}, bgG: [], bgS: 0, td: {}, tdG: [], tdS: 0, f2: {}, f2G: [], f2S: 0, sf: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
     };
     return _ST;
   }
@@ -9309,6 +9316,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       else if (ev === "baggame") { if (S.bgG.length < 40) S.bgG.push(a.map((x) => Math.round(+x || 0))); }
       else if (ev === "td") S.td[a] = (S.td[a] || 0) + 1;   // 12/30 鹹蔬餅別想溜：open/start/again/reg/board
       else if (ev === "tdgame") { if (S.tdG.length < 40) S.tdG.push(a.map((x) => Math.round(+x || 0))); }
+      else if (ev === "staff") S.sf++;   // 12/30 打開本月最佳員工幾次
       else if (ev === "fish2") S.f2[a] = (S.f2[a] || 0) + 1;   // 12/30 真魷味釣場：open/start/again/reg/board
       else if (ev === "fish2game") { if (S.f2G.length < 40) S.f2G.push(a.map((x) => Math.round(+x || 0))); }
       else if (ev === "fish2s") S.f2S += Math.round(a);
@@ -9706,7 +9714,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (c.isMesh) ACTMESH.push(c);
   }));
   const radioPos = V(0.33, 35.7, 1.1), tmp = new THREE.Vector3();
-  const HINTS = { duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", bag: () => "玩袋我走（包福袋）", bagboard: () => "看榜單", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? FISH2_ON ? "玩真魷味釣場" : "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", chopboard: () => "看榜單", nugget: () => CHOP_ON ? TD_ON ? "玩鹹蔬餅別想溜" : "進加工室" : "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
+  const HINTS = { duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", bag: () => "玩袋我走（包福袋）", staff: () => "看本月最佳員工", bagboard: () => "看榜單", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? FISH2_ON ? "玩真魷味釣場" : "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", chopboard: () => "看榜單", nugget: () => CHOP_ON ? TD_ON ? "玩鹹蔬餅別想溜" : "進加工室" : "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
   // ===== 2026-12-26 Matt：貓砂小遊戲（鏟屎官）。顏巴上完從來不埋，玩家幫牠「埋」和「鏟」，比速度上排行榜。=====
   // 要整個關掉：把 SCOOP_ON 改 false（貓砂盆、貓砂包、排行榜都不會出現，盆栽回原位要另外把 PX/PY 改回 0.3/37.25）
   const SCOOP_ON = true;
@@ -10997,6 +11005,76 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     };
     window.BAGG = { open, close, tick, draw: drawB, on: () => !!box2 };
   }
+  // ===== 2026-12-30 Matt：本月最佳員工（所有遊戲的綜合排行榜），掛在入口牆上、蓋住華元牌鮮乳那張海報。STAFF_ON 改 false 整個關掉、鮮乳海報就回來 =====
+  const STAFF_ON = true, SF_LS = [[450, "店長"], [300, "副店長"], [150, "組長"], [60, "正職"], [0, "試用期"]], SF_G = {   // ★ 加新遊戲：這裡加一行，netlify/functions/staff.mjs 的 GAMES 也加一行
+    run: ["找零食下班", "本店主線任務"], bag: ["袋我走", "服務台"], td: ["鹹蔬餅別想溜", "冷凍櫃"], fish: ["真魷味釣場", "魚缸"], scoop: ["御用鏟屎官", "警衛室貓砂盆"], duel: ["繼承之戰", "警衛室遊戲機"],
+  }, sfG = (d, i) => SF_G[d.g[i]] || ["新遊戲", ""], sfCnt = (me) => me.r.filter(Boolean).length;
+  const SF_SAY = ["謝謝大家，我只是比較晚下班。", "其實我只是忘記打卡下班。", "獎金呢？", "馬鈴薯人看我的眼神變了。", "這張照片可以換一張嗎？", "我把這個獎獻給顏巴。", "下個月還是我。", "拜託來個人換班。"];
+  const SF = { d: null, t: 0, el: null, busy: null, img: null };
+  const sfP = (r, n) => !r ? 0 : r === 1 ? 100 : r <= 3 ? 80 : r <= 10 ? 60 : r <= Math.ceil(n / 2) ? 30 : 10;
+  const sfL = (s) => SF_LS.find((x) => s >= x[0])[1], sfE = (s) => String(s).replace(/[&<>"]/g, (c) => "&#" + c.charCodeAt(0) + ";"), sfM = (m) => +String(m).slice(5);
+  const sfNext = (r, n) => { const p = sfP(r, n); if (!r) return [!n ? 100 : n < 3 ? 80 : n < 10 ? 60 : 10, "登記一次成績就有"]; if (r > 10) { const h = Math.ceil(n / 2); return r > h ? [20, `進前 ${h} 名`] : [30, "進前 10 名"]; } return p === 60 ? [20, "進前 3 名"] : p === 80 ? [20, "拿第 1 名"] : [0, ""]; };
+  const sfTip = (d) => { const me = d.me, tot = d.tot, B = d.best, P = me.r.map((r, i) => sfP(r, tot[i])), low = P.slice().sort((a, b) => b - a)[B - 1] || 0;   // 只取最高的 B 個，已經滿了就要贏過最低的那個才加分
+      // 哪個遊戲最好加分：先推還沒玩過的，再看加幾分，一樣就挑人少的
+    const c = sfCnt(me), L = me.r.map((r, i) => { const to = P[i] + sfNext(r, tot[i])[0]; return { i, g: Math.max(0, to - Math.max(P[i], low)) + (!r && c === B - 1 ? 50 : 0), n: tot[i], r }; }).filter((x) => x.g).sort((a, b) => !!a.r - !!b.r || b.g - a.g || a.n - b.n)[0];
+    return L ? `最快加分：${L.r ? "" : "去玩"}「${sfG(d, L.i)[0]}」${L.r ? sfNext(L.r, L.n)[1] : "登記成績"}，至少 +${L.g} 分` : "已經是最高分了，你贏了。";
+  };
+  const SF_F = '"PingFang TC","Heiti TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif', SF_S = '"Songti TC","Noto Serif TC","PMingLiU",GameSerif,serif';
+  function sfDraw() {   // 牆上的相框
+    const cv = SF.cv; if (!cv) return; const g = cv.getContext("2d"), d = SF.d, c = d && d.champ, W = 600, mo = d ? sfM(d.month) : new Date().getMonth() + 1;
+    g.fillStyle = "#dfcb98"; g.fillRect(0, 0, W, 820); g.strokeStyle = "#1f4a3c"; g.lineWidth = 10; g.strokeRect(20, 20, 560, 780); g.strokeStyle = "#b9231d"; g.lineWidth = 3; g.strokeRect(34, 34, 532, 752);
+    g.textAlign = "center"; g.fillStyle = "#b9231d"; g.fillRect(34, 34, 532, 104); g.fillStyle = "#fff3cf"; g.font = `900 64px ${SF_S}`; g.fillText("本月最佳員工", 300, 108);
+    g.save(); g.beginPath(); g.ellipse(300, 306, 128, 146, 0, 0, 7); g.clip(); g.fillStyle = "#1f4a3c"; g.fillRect(160, 150, 280, 320); if (SF.img && SF.img.naturalWidth) g.drawImage(SF.img, 152, 158, 296, 296); if (!c) { g.fillStyle = "#1f3a30a8"; g.fillRect(160, 150, 280, 320); g.fillStyle = "#ffe9b0"; g.font = `900 130px ${SF_S}`; g.fillText("？", 300, 352); } g.restore();
+    g.strokeStyle = "#c08a2e"; g.lineWidth = 9; g.beginPath(); g.ellipse(300, 306, 130, 148, 0, 0, 7); g.stroke();
+    g.fillStyle = "#c08a2e"; g.beginPath(); g.roundRect(110, 432, 380, 62, 8); g.fill(); g.fillStyle = "#2a1c0e"; g.font = `bold 34px ${SF_F}`; g.fillText(c ? c.name : "這個位子還空著", 300, 475, 350);
+    g.font = `21px ${SF_F}`; g.fillStyle = "#5a3f22"; g.fillText(c ? `${sfM(c.month)} 月冠軍・考績 ${c.score} 分` : d && d.month < "2027-01" ? "12 月熱身，1 月正式開始" : `${mo} 月結束，選出第一位`, 300, 526); if (c && c.say >= 0) { g.fillStyle = "#b9231d"; g.font = `bold 22px ${SF_F}`; g.fillText("「" + SF_SAY[c.say] + "」", 300, 558, 500); }
+    g.strokeStyle = "#1f4a3c"; g.lineWidth = 2; g.beginPath(); g.moveTo(60, 578); g.lineTo(540, 578); g.stroke(); g.fillStyle = "#1f4a3c"; g.font = `bold 22px ${SF_F}`; g.fillText(`${mo} 月目前領先`, 300, 608);
+    for (let i = 0; i < 3; i++) { const r = d && d.list[i], y = 646 + i * 40; g.textAlign = "left"; g.fillStyle = ["#b9231d", "#1f6a50", "#a8641f"][i]; g.font = `bold 26px ${SF_F}`; g.fillText(i + 1, 80, y); g.fillStyle = r ? "#2a1c0e" : "#9a7d58"; g.fillText(r ? r.name : "等你來", 116, y, 290); g.textAlign = "right"; if (r) g.fillText(r.score + " 分", 520, y); }
+    g.textAlign = "center"; g.fillStyle = "#5a3f22"; g.font = `18px ${SF_F}`; g.fillText("所有遊戲一起算・點一下看你的考績", 300, 768); if (SF.tex) SF.tex.needsUpdate = true;
+  }
+  const sfPic = () => { const n = SF.d && (SF.d.champ || SF.d).pic || new Date().getMonth() + 1; if (SF.pn === n) return; SF.pn = n; const i = new Image(); i.onload = () => { SF.img = i; sfDraw(); }; i.src = (SF.base || "assets/staff/") + n + ".webp"; };   // 每個月一張馬鈴薯紳士卡，只抓當月那張
+  const sfReq = (b) => fetch("api/staff", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...b, pid: scPid() }) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; });
+  const sfLoad = () => SF.busy || (SF.busy = sfReq({ me: 1 }).then((j) => { SF.d = j; SF.t = Date.now(); sfPic(); sfDraw(); }).catch(() => {}).finally(() => { SF.busy = null; }));
+  function sfHtml() {
+    const d = SF.d; if (!d) return `<p class="sfC">考績單還沒印好，等一下再來看。</p>`;
+    const me = d.me, c = d.champ, all = sfCnt(me) >= d.best, mo = sfM(d.month), next = SF_LS.slice().reverse().find((x) => x[0] > me.score);
+    return (c ? `<section class="sfK"><img alt="" src="${(SF.base || "assets/staff/") + c.pic}.webp"><small>${sfM(c.month)} 月最佳員工</small><b>${sfE(c.name)}</b><span>考績 ${c.score} 分・出勤 ${c.days} 天</span>${c.say >= 0 ? `<q>${SF_SAY[c.say]}</q>` : ""}</section>` : `<p class="sfC">${d.month < "2027-01" ? "12 月先熱身，1 月 1 日正式開始。" : ""}${Math.max(1, mo % 12)} 月結束後選出第一位最佳員工，名字掛在牆上一整個月。</p>`)
+      + (d.mine ? `<section><h3>你是最佳員工！選一句得獎感言</h3><div class="sfS">${SF_SAY.map((s, i) => `<button data-say="${i}"${c.say === i ? ' class="on"' : ""}>${s}</button>`).join("")}</div></section>` : "")
+      + `<section class="sfMe"><h3>你的 ${mo} 月考績</h3>${me.rank ? `<div class="sfN"><b>${me.score}<i> 分</i></b><span>職稱：<u>${sfL(me.score)}</u><br>全店第 ${me.rank} 名，共 ${d.n} 人${me.up ? `<br>再 ${me.up} 分追平前一名` : ""}</span></div>${next ? `<p>再 ${next[0] - me.score} 分升「${next[1]}」</p>` : ""}` : `<p>還沒有考績。隨便玩一個遊戲、登記一次成績就開始算。</p>`}<p class="sfT">${sfTip(d)}</p>
+        <table>${d.g.map((_, i) => { const n = sfG(d, i), r = me.r[i], x = sfNext(r, d.tot[i]); return `<tr><td><b>${n[0]}</b><small>${n[1]}</small></td><td>${r ? `第 ${r} 名` : "還沒玩"}<small>${x[0] ? `${x[1]} +${x[0]}` : "最高分了"}</small></td><td>${sfP(r, d.tot[i])}</td></tr>`; }).join("")}
+        <tr><td><b>出勤</b><small>有值班的日子，每天 5 分</small></td><td>${me.days} 天</td><td>${me.days * 5}</td></tr><tr><td><b>全勤獎</b><small>登記過 ${d.best} 個遊戲的成績</small></td><td>${Math.min(d.best, sfCnt(me))}／${d.best}</td><td>${all ? 50 : 0}</td></tr></table></section>`
+      + `<section><h3>${mo} 月前十名</h3>${d.list.length ? `<ol>${d.list.map((r, i) => `<li${me.rank === i + 1 ? ' class="me"' : ""}><i>${i + 1}</i><b>${sfE(r.name)}</b><small>${sfL(r.score)}・玩了 ${r.games} 個</small><span>${r.score}</span></li>`).join("")}</ol>` : `<p>這個月還沒有人上榜。</p>`}</section>
+      <details><summary>考績怎麼算</summary><p>每個遊戲看你本月的名次：第 1 名 100 分，第 2～3 名 80 分，第 4～10 名 60 分，排在前一半 30 分，有上榜就有 10 分。只算分數最高的 ${d.best} 個遊戲，再加出勤分和全勤獎。</p><p>名次大約每 10 分鐘更新，每月 1 號重新開始。換手機或清掉瀏覽器資料，會當成新員工。</p></details>`;
+  }
+  function sfShow() {
+    let el = SF.el; if (!el) {
+      const s = document.createElement("style"); s.textContent = `#staffUI{position:fixed;inset:0;z-index:60;background:#1f4a3c;display:none;overflow:auto;-webkit-overflow-scrolling:touch;font-family:${SF_F};color:#2a1c0e;text-align:left;font-size:15px;line-height:1.5;padding:calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box}
+#staffUI .sfB{max-width:460px;margin:0 auto;background:#efe1bd;border:3px solid #c08a2e;outline:2px solid #b9231d;outline-offset:-9px;padding:18px;box-sizing:border-box}
+#staffUI header{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:#efe1bd;padding:4px 0 8px;z-index:1}#staffUI h2{margin:0;font:900 27px ${SF_S};color:#b9231d}#staffUI h3{margin:0 0 6px;font:900 19px ${SF_S};color:#1f4a3c}#staffUI p{margin:4px 0}
+#staffUI button{font:inherit;color:#fff3cf;background:#1f4a3c;border:0;border-radius:6px;padding:9px 16px;min-height:42px;cursor:pointer}#staffUI section{border-top:2px solid #1f4a3c;padding:12px 0}#staffUI small{display:block;color:#6b4e2c;font-size:12.5px}
+#staffUI .sfK{background:#b9231d;color:#fff3cf;text-align:center;padding:12px;border:0;margin-bottom:12px}#staffUI .sfK img{display:block;width:132px;height:132px;margin:2px auto 8px;border:4px solid #d8aa4c;box-sizing:border-box}#staffUI .sfK small{color:#ffe2a0}#staffUI .sfK b{display:block;font:900 27px ${SF_S};overflow-wrap:anywhere}#staffUI q{display:block;margin-top:4px;color:#ffe9b0;quotes:"「" "」"}
+#staffUI .sfN{display:flex;gap:16px;align-items:center}#staffUI .sfN b{font:900 50px/1 ${SF_S};color:#b9231d;white-space:nowrap}#staffUI .sfN i{font:700 17px ${SF_F}}#staffUI u{text-decoration:none;font-weight:700;color:#b9231d}#staffUI .sfT{background:#fff6dc;border-left:5px solid #c08a2e;padding:8px 10px;font-weight:700;margin:8px 0}
+#staffUI table{width:100%;border-collapse:collapse}#staffUI td{padding:7px 0;border-bottom:1px solid #2a1c0e2e;vertical-align:top}#staffUI td:nth-child(2){text-align:right;padding-right:12px}#staffUI td:last-child{text-align:right;font-weight:700;font-size:19px;color:#b9231d;width:38px;font-variant-numeric:tabular-nums}
+#staffUI ol{list-style:none;margin:0;padding:0}#staffUI li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;padding:6px;border-bottom:1px solid #2a1c0e2e}#staffUI li i{font:900 19px ${SF_S};color:#1f4a3c;grid-row:span 2}#staffUI li b{overflow-wrap:anywhere}#staffUI li span{grid-column:3;grid-row:1/3;font-weight:700;font-size:19px;color:#b9231d}#staffUI li small{grid-column:2}#staffUI li.me{background:#ffe08a}
+#staffUI .sfS{display:grid;gap:6px}#staffUI .sfS button{background:#fff6dc;color:#2a1c0e;border:1px solid #c08a2e;text-align:left}#staffUI .sfS .on{background:#b9231d;color:#fff3cf}#staffUI details{border-top:2px solid #1f4a3c;padding-top:10px}#staffUI summary{cursor:pointer;font-weight:700;color:#1f4a3c;padding:6px 0}`; document.head.appendChild(s);
+      el = SF.el = document.createElement("div"); el.id = "staffUI"; document.body.appendChild(el);
+      ["touchstart", "touchmove", "touchend", "pointerdown", "mousedown", "wheel"].forEach((v) => el.addEventListener(v, (e) => e.stopPropagation(), { passive: true }));
+      el.addEventListener("click", async (e) => { e.stopPropagation(); const b = e.target.closest("button"); if (!b) return; if (b.dataset.say === undefined) { closeView(); return; } b.disabled = true; try { const j = await sfReq({ say: +b.dataset.say }); SF.d.champ.say = j.say; sfDraw(); sfFill(); } catch (_) { b.disabled = false; b.textContent = "沒有貼上去，再點一次"; } });
+    }
+    sfFill(); el.style.display = "block"; el.scrollTop = 0;
+  }
+  const sfFill = () => { SF.el.innerHTML = `<div class="sfB"><header><h2>本月最佳員工</h2><button>關閉</button></header>${sfHtml()}</div>`; };
+  if (STAFF_ON) {
+    SF.cv = document.createElement("canvas"); SF.cv.width = 600; SF.cv.height = 820; SF.tex = new THREE.CanvasTexture(SF.cv); SF.tex.colorSpace = THREE.SRGBColorSpace; SF.tex.anisotropy = 4;
+    const X = 7, Y = 39.962, Z = 1.6, w = 0.72, h = 0.72 * 820 / 600, bp = plane("S", X, Y, Z, w, h, std(0xffffff, 0.85, 0, { map: SF.tex, emissive: 0xffffff, emissiveMap: SF.tex, emissiveIntensity: 0.1 })), fr = box(X - w / 2 - 0.03, X + w / 2 + 0.03, Y + 0.003, 39.998, Z - h / 2 - 0.03, Z + h / 2 + 0.03, std(0x6b3f1c, 0.55));
+    [bp, fr].forEach((o) => { if (o) { act(o, "staff", "本月最佳員工"); ACTMESH.push(o); } });
+    sfDraw(); setTimeout(() => sfLoad().then(sfPic), 11e3);
+  }
+  window.STAFFG = {
+    open: async () => { if (started && PZ.on && PZ.state === "chase") { toast("現在不是看考績的時候！"); return; } try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {} viewing = "staff"; stat("staff", "open"); sfShow(); if (Date.now() - SF.t > 3e4) { await sfLoad(); if (viewing === "staff") sfFill(); } },
+    close: () => { if (SF.el) SF.el.style.display = "none"; }, load: sfLoad, SF,
+    checkin: () => { if (!STAFF_ON || SAFE_MODE || !NET.on) return; let n = ""; try { n = localStorage.getItem(LB_NAME) || ""; } catch (_) {} n = n || autoName(); const k = new Date(Date.now() + 288e5).toISOString().slice(0, 10) + n; try { if (localStorage.getItem("pgStaffIn") === k) return; } catch (_) {} sfReq({ in: 1, name: n }).then(() => { try { localStorage.setItem("pgStaffIn", k); } catch (_) {} }).catch(() => {}); },
+  };
   // ===== 2026-12-27 Matt：顏巴會玩小小顆棒球花紋的彈力球，會用左手、右手撥。只在警衛室。玩家點球可以丟出去。BALL_ON 改 false 整個關掉 =====
   const BALL_ON = true;   // BALL_SWIPE（左右抓的動畫）在貓載入的地方用
   const BL = { x: 2.55, y: 36.6, z: 0.042, vx: 0, vy: 0, vz: 0, R: 0.03, G: 0.012, mesh: null, hot: 0, n: 0, kick: null, said: false };
@@ -11470,7 +11548,7 @@ body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
         if (!(ANOM && ANOM.clock)) drawClock(hh, mm, ss);
       }
     }
-    if (viewing !== "scoop" && viewing !== "duel" && viewing !== "fish" && viewing !== "chop" && viewing !== "bag") {   // 12/27 華元：繼承之戰也一樣   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
+    if (viewing !== "scoop" && viewing !== "duel" && viewing !== "fish" && viewing !== "chop" && viewing !== "bag" && viewing !== "staff") {   // 12/27 華元：繼承之戰也一樣   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
       if (SHOP_NEW) shopLod();
       roomCull(dt);
       renderer.clear();
