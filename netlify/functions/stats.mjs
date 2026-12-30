@@ -50,6 +50,9 @@ export default async (req, context) => {
     // 12/29 袋我走。bg：open/start/again/reg/board、o卡號＝出現過、t卡號＝被選。bgG 每局＝[模式 0一般 1怕怕, 結果 0爆掉 1中途離開, 秒, 元, 丟幾個, 最大級, 凝視者幾次, 客人數, 最長連塞, 最想吃哪一包 2～7（0沒答）, 幀數]
     bg: MAP(b.bg, 80, 9999), bgS: NUM(b.bgS, 36000),
     bgG: (Array.isArray(b.bgG) ? b.bgG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 11 }, (_, i) => NUM(g[i], i === 3 ? 9e15 : 1e8))),
+    // 12/30 鹹蔬餅別想溜。tdG 每局＝[模式 0一般 1怕怕, 結果 0關店 1中途離開, 秒, 第幾波, 剁幾隻, 親手剁, 傳說卡, 遇過幾種, 最高等級, 幀數]
+    td: MAP(b.td, 14, 9999), tdS: NUM(b.tdS, 36000),
+    tdG: (Array.isArray(b.tdG) ? b.tdG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 10 }, (_, i) => NUM(g[i], 99999))),
     menuMusic: b.menuMusic ? 1 : 0, gossip: NUM(b.gossip, 999),
   };
   try { await store().setJSON(`s/${twDate(now)}/${sid}`, rec); } catch (_) { return json({ error: "store" }, 503); }
