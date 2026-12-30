@@ -56,6 +56,16 @@ export default async (req) => {
   const rec = { id: now * 1000 + ((Math.random() * 1000) | 0), name, ms, stun, caught, descr: clearDesc(Math.round(ms / 1000), stun, caught), date: twDate(now), month: twMonth(now), review, why: review ? why.slice(0, 5) : undefined };
   let monthRank;
   try { monthRank = await addScore(st, rec); } catch (_) { return json({ error: "排行榜忙線中，再試一次" }, 503); }
+  // 2026-12-30 綜合排行榜（本月最佳員工）：另外記一份「每台裝置本月最快的一次」在 em/，原本的榜單不動
+  const pid = String(b.pid || "").replace(/[^\w-]/g, "").slice(0, 32);
+  if (!review && pid.length >= 8) try {
+    const pk = `em/p/${rec.month}/${pid}`, prev = await st.get(pk, { type: "json" });
+    if (!prev || ms < prev.ms) {
+      if (prev && prev.k) await st.delete(`em/m/${rec.month}/${prev.k}`);
+      const k = `${String(ms).padStart(9, "0")}-${String(now).padStart(14, "0")}-${pid}`;
+      await st.setJSON(`em/m/${rec.month}/${k}`, 1); await st.setJSON(pk, { name, ms, k });
+    }
+  } catch (_) {}
   return json({ ok: true, name, renamed, review, monthRank, list: await topList(st, "month", 10) });
 };
 

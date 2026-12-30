@@ -26,6 +26,7 @@ async function compute(st, date) {
     scoop: { openRuns: 0, playRuns: 0, clearRuns: 0, regRuns: 0, againRuns: 0, bagRuns: 0, squidRuns: 0, plays: 0, clears: 0, drops: 0, wrongs: 0, bestMed: 0, best: 0, tiers: {} },
     duel: { runs: 0, opens: 0, poster: 0, btn: {}, starts: 0, games: 0, playRuns: 0, multi: 0, secMed: 0, lv: { 1: [0, 0, 0, 0], 2: [0, 0, 0, 0], 3: [0, 0, 0, 0] }, pick: {}, raid: 0, offline: 0, shots: 0, corner: 0, ctr: 0, low: 0, can: 0, falls: 0, ctrGames: 0, fps: 0, loseAt: [0, 0, 0] },
     fish: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, secMed: 0, games: 0, res: [0, 0, 0, 0], safeGames: 0, scoreMed: 0, best: 0, lostMed: 0, lostMax: 0, squids: 0, snaps: 0, streakMed: 0, holdMed: 0, fps: 0, safeMed: 0, tiers: {} },   // 12/28 釣魷魚
+    staff: { runs: 0, opens: 0 },
     fish2: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, games: 0, left: 0, safeGames: 0, secMed: 0, lenMed: 0, rodMed: 0, scoreMed: 0, best: 0, bestRod: 0, hitMed: 0, dexMed: 0, fps: 0, perRun: 0, rod: {} },
     td: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, games: 0, left: 0, safeGames: 0, secMed: 0, lenMed: 0, waveMed: 0, best: 0, killMed: 0, handMed: 0, fps: 0, perRun: 0, wv: {}, lg: {} },
     bag: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, secMed: 0, games: 0, left: 0, lenMed: 0, scoreMed: 0, best: 0, nMed: 0, served: 0, gz: 0, fps: 0, safeGames: 0, perRun: 0, mx: {}, tiers: {}, vote: {}, asked: 0, card: {} },
@@ -86,6 +87,7 @@ async function compute(st, date) {
         F.games++; if (F.res[how] !== undefined) F.res[how]++; F.good += good; F.miss += miss; F.wrong += wrong; if (how === 2) continue;
         chP.push(p); chK.push(mx); chO.push(done); if (p > F.best) F.best = p; if (done > F.orderBest) F.orderBest = done;
         inc(F.tiers, p < 12 ? "0-11" : p < 35 ? "12-34" : p < 60 ? "35-59" : p < 100 ? "60-99" : "100+"); } }
+    if (r.sf) { A.staff.runs++; A.staff.opens += r.sf; }
     if (r.f2) { const F = A.fish2, c = r.f2;   // 12/30 真魷味釣場
       if (c.open) { F.openRuns++; F.opens += c.open; } if (c.start || c.again) F.playRuns++; if (c.again) F.againRuns++; if (c.reg) F.regRuns++; if (c.board) F.boardRuns++;
       if (r.f2S) f2Sec.push(r.f2S); if ((r.f2G || []).length) f2C.push(r.f2G.length);
