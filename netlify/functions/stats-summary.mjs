@@ -26,6 +26,7 @@ async function compute(st, date) {
     scoop: { openRuns: 0, playRuns: 0, clearRuns: 0, regRuns: 0, againRuns: 0, bagRuns: 0, squidRuns: 0, plays: 0, clears: 0, drops: 0, wrongs: 0, bestMed: 0, best: 0, tiers: {} },
     duel: { runs: 0, opens: 0, poster: 0, btn: {}, starts: 0, games: 0, playRuns: 0, multi: 0, secMed: 0, lv: { 1: [0, 0, 0, 0], 2: [0, 0, 0, 0], 3: [0, 0, 0, 0] }, pick: {}, raid: 0, offline: 0, shots: 0, corner: 0, ctr: 0, low: 0, can: 0, falls: 0, ctrGames: 0, fps: 0, loseAt: [0, 0, 0] },
     fish: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, secMed: 0, games: 0, res: [0, 0, 0, 0], safeGames: 0, scoreMed: 0, best: 0, lostMed: 0, lostMax: 0, squids: 0, snaps: 0, streakMed: 0, holdMed: 0, fps: 0, safeMed: 0, tiers: {} },   // 12/28 釣魷魚
+    fish2: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, games: 0, left: 0, safeGames: 0, secMed: 0, lenMed: 0, rodMed: 0, scoreMed: 0, best: 0, bestRod: 0, hitMed: 0, dexMed: 0, fps: 0, perRun: 0, rod: {} },
     td: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, games: 0, left: 0, safeGames: 0, secMed: 0, lenMed: 0, waveMed: 0, best: 0, killMed: 0, handMed: 0, fps: 0, perRun: 0, wv: {}, lg: {} },
     bag: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, secMed: 0, games: 0, left: 0, lenMed: 0, scoreMed: 0, best: 0, nMed: 0, served: 0, gz: 0, fps: 0, safeGames: 0, perRun: 0, mx: {}, tiers: {}, vote: {}, asked: 0, card: {} },
     chop: { openRuns: 0, opens: 0, playRuns: 0, againRuns: 0, regRuns: 0, boardRuns: 0, bragRuns: 0, secMed: 0, games: 0, res: [0, 0, 0], scoreMed: 0, best: 0, orders: 0, orderBest: 0, good: 0, miss: 0, wrong: 0, streakMed: 0, fps: 0, safeGames: 0, safeMed: 0, tiers: {} },   // 12/28 鹹蔬雞加工室
@@ -33,6 +34,7 @@ async function compute(st, date) {
   const play = [], loads = [], fpsA = [], osF = {}, safePlay = [], normPlay = [];
   const fiB = [], fiL = [], fiK = [], fiH = [], fiF = [], fiSec = [], fiSafe = [];
   const chP = [], chK = [], chF = [], chSec = [], chSafe = [], chO = [];
+  const f2T = [], f2P = [], f2W = [], f2H = [], f2D = [], f2F = [], f2Sec = [], f2C = [];
   const tdT = [], tdW = [], tdK = [], tdH = [], tdF = [], tdSec = [], tdC = [];
   const bgT = [], bgP = [], bgN = [], bgF = [], bgSec = [], bgC = [];
   const duSec = [], duFps = [], lvSec = { 1: [], 2: [], 3: [] }, rF = {};
@@ -84,6 +86,10 @@ async function compute(st, date) {
         F.games++; if (F.res[how] !== undefined) F.res[how]++; F.good += good; F.miss += miss; F.wrong += wrong; if (how === 2) continue;
         chP.push(p); chK.push(mx); chO.push(done); if (p > F.best) F.best = p; if (done > F.orderBest) F.orderBest = done;
         inc(F.tiers, p < 12 ? "0-11" : p < 35 ? "12-34" : p < 60 ? "35-59" : p < 100 ? "60-99" : "100+"); } }
+    if (r.f2) { const F = A.fish2, c = r.f2;   // 12/30 真魷味釣場
+      if (c.open) { F.openRuns++; F.opens += c.open; } if (c.start || c.again) F.playRuns++; if (c.again) F.againRuns++; if (c.reg) F.regRuns++; if (c.board) F.boardRuns++;
+      if (r.f2S) f2Sec.push(r.f2S); if ((r.f2G || []).length) f2C.push(r.f2G.length);
+      for (const [safe, how, sec, p, w, , hit, , dex, fps] of r.f2G || []) { F.games++; if (safe) F.safeGames++; if (fps) f2F.push(fps); if (how === 1) { F.left++; continue; } f2T.push(sec); f2P.push(p); f2W.push(w); f2H.push(hit); f2D.push(dex); if (p > F.best) F.best = p; if (w > F.bestRod) F.bestRod = w; inc(F.rod, w < 4 ? 0 : w < 7 ? 1 : w < 10 ? 2 : w < 14 ? 3 : 4); } }
     if (r.td) { const F = A.td, c = r.td;   // 12/30 鹹蔬餅別想溜
       if (c.open) { F.openRuns++; F.opens += c.open; } if (c.start || c.again) F.playRuns++; if (c.again) F.againRuns++; if (c.reg) F.regRuns++; if (c.board) F.boardRuns++;
       if (r.tdS) tdSec.push(r.tdS); if ((r.tdG || []).length) tdC.push(r.tdG.length);
@@ -136,6 +142,7 @@ async function compute(st, date) {
   }
   Object.assign(A.fish, { secMed: median(fiSec), scoreMed: median(fiB), lostMed: median(fiL), streakMed: median(fiK), holdMed: median(fiH), fps: Math.round(median(fiF)), safeMed: median(fiSafe) });
   Object.assign(A.chop, { secMed: median(chSec), scoreMed: median(chP), streakMed: median(chK), orders: median(chO), fps: Math.round(median(chF)), safeMed: median(chSafe) });
+  Object.assign(A.fish2, { secMed: median(f2Sec), lenMed: median(f2T), scoreMed: median(f2P), rodMed: median(f2W), hitMed: median(f2H), dexMed: median(f2D), fps: Math.round(median(f2F)), perRun: median(f2C) });
   Object.assign(A.td, { secMed: median(tdSec), lenMed: median(tdT), waveMed: median(tdW), killMed: median(tdK), handMed: median(tdH), fps: Math.round(median(tdF)), perRun: median(tdC) });
   Object.assign(A.bag, { secMed: median(bgSec), lenMed: median(bgT), scoreMed: median(bgP), nMed: median(bgN), fps: Math.round(median(bgF)), perRun: median(bgC) });
   A.duel.secMed = median(duSec); A.duel.fps = median(duFps); for (const k in lvSec) A.duel.lv[k][3] = median(lvSec[k]);
