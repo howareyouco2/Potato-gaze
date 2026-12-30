@@ -44,6 +44,10 @@ async function load(){
     h+=`<h2>釣魷魚：怎麼結束的（一般模式）</h2>`+table([["收竿入袋",F.res[1],F.res[1]+"（"+p(F.res[1],g)+"）"],["被撲上來賠掉",F.res[2],F.res[2]+"（"+p(F.res[2],g)+"，賠掉中位數 "+F.lostMed+" 分、最多 "+F.lostMax+" 分）"],["中途離開",F.res[3],F.res[3]+"（"+p(F.res[3],g)+"）"]]);
     h+=`<h2>釣魷魚：分數分布</h2>`+table(["0-4","5-11","12-19","20-27","28+"].map(k=>[k+" 分",F.tiers[k]||0]));
     if(F.safeGames)h+=`<div class="row">${card(F.safeGames,"我怕怕模式釣了幾次")}${card(F.safeMed,"我怕怕模式分數（中位數）")}</div>`}
+  if(A.fish2&&(A.fish2.opens||A.fish2.boardRuns)){const F=A.fish2,g=F.games||0,p=(n,d)=>d?Math.round(n/d*100)+"%":"–";   // 12/30 真魷味釣場
+    h+=`<h2>真魷味釣場（魚缸小遊戲，新版）</h2><div class="row">${card(F.openRuns,"有打開的局（開始值班的 "+p(F.openRuns,A.started)+"）")}${card(F.playRuns,"真的有玩的局")}${card(F.againRuns,"再釣一次的局（"+p(F.againRuns,F.playRuns)+"）")}${card(F.perRun,"每人玩幾場（中位數）")}${card(F.regRuns,"登記榜單的局")}${card(F.boardRuns,"看過榜單的局")}</div>`;
+    h+=`<div class="row">${card(g,"總共釣了幾場")}${card(F.lenMed+" 秒","一場多久（中位數）")}${card(F.rodMed,"釣到第幾竿（中位數）")}${card(F.scoreMed,"總分（中位數）")}${card((F.best||0).toLocaleString(),"當天最高分")}${card(F.hitMed,"一場被撲幾次（中位數）")}${card(F.dexMed,"圖鑑收集數（中位數）")}${card(p(F.left,g),"玩到一半收攤")}${card(F.fps||"–","小遊戲幀數（中位數）")}</div>`;
+    h+=`<h2>真魷味釣場：釣到第幾竿</h2>`+table(["1～3 竿","4～6 竿","7～9 竿","10～13 竿","14 竿以上"].map((n,k)=>[n,F.rod[k]||0]))}
   if(A.td&&(A.td.opens||A.td.boardRuns)){const F=A.td,g=F.games||0,p=(n,d)=>d?Math.round(n/d*100)+"%":"–";   // 12/30 鹹蔬餅別想溜
     h+=`<h2>鹹蔬餅別想溜（冰櫃小遊戲）</h2><div class="row">${card(F.openRuns,"有打開的局（開始值班的 "+p(F.openRuns,A.started)+"）")}${card(F.playRuns,"真的有玩的局")}${card(F.againRuns,"再開一次店的局（"+p(F.againRuns,F.playRuns)+"）")}${card(F.perRun,"每人玩幾場（中位數）")}${card(F.regRuns,"登記榜單的局")}${card(F.boardRuns,"看過榜單的局")}</div>`;
     h+=`<div class="row">${card(g,"總共開了幾場")}${card(F.lenMed+" 秒","一場多久（中位數）")}${card(F.waveMed,"撐到第幾波（中位數）")}${card(F.best,"當天最高波數")}${card(F.killMed,"剁幾隻（中位數）")}${card(F.handMed,"親手剁幾隻（中位數）")}${card(p(F.left,g),"玩到一半離開")}${card(F.secMed+" 秒","每人待多久（中位數）")}${card(F.fps||"–","小遊戲幀數（中位數）")}</div>`;

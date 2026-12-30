@@ -1069,7 +1069,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         o.start(t);
         o.stop(t + 1.7);
       });
-    } else if (r < 0.65) {
+    } else if (r < 0.65 && HUM_VOL) {
       const o = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter();
       o.type = "sawtooth";
       o.frequency.setValueAtTime(38, t);
@@ -1130,7 +1130,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     });
     if (AC && started) {
       startHum();
-      if (humG) humG.gain.setTargetAtTime(ANOM && ANOM.quiet ? 0 : inSafe(pos.x, pos.z) ? 0.25 : 1, AC.currentTime, ANOM && ANOM.quiet ? 0.15 : 0.5);
+      if (humG) humG.gain.setTargetAtTime(ANOM && ANOM.quiet ? 0 : HUM_VOL * (inSafe(pos.x, pos.z) ? 0.25 : 1), AC.currentTime, ANOM && ANOM.quiet ? 0.15 : 0.5);
       FX.ambT -= dt;
       if (FX.ambT <= 0) {
         FX.ambT = 15 + Math.random() * 25;
@@ -5169,6 +5169,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       }
     }
     if (window.BAGG) BAGG.tick(now, dt);
+    if (window.TDSIGN) TDSIGN(now);
     TASK.forEach((t) => {
       if (t.obj) {
         const s = 1.05 + Math.sin(now / 300) * 0.2, tg = t.obj.userData.tag;
@@ -5444,7 +5445,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (subT <= 0) $("stepSub").style.opacity = 0;
     }
     $("vign").style.opacity = (f * 0.9).toFixed(2);
-    if (ambG) ambG.gain.setTargetAtTime(ANOM && ANOM.quiet ? 0 : 0.012 + f * 0.05, AC.currentTime, 0.3);
+    if (ambG) ambG.gain.setTargetAtTime(ANOM && ANOM.quiet ? 0 : 0.005 + f * 0.05, AC.currentTime, 0.3);
     PZ.beatT = (PZ.beatT || 0) - dt;
     if (f > 0.04 && PZ.beatT <= 0) {
       heartbeat(Math.min(1.35, 0.2 + f * f * 1.15 + f * 0.3));
@@ -7054,6 +7055,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     scene.add(dust);
     FX.dust = dust;
   }
+  const HUM_VOL = 0;   // 2026-12-30 Matt：超市運作聲（冰櫃、日光燈的嗡嗡聲）太吵，拿掉。改回 1 就是原本音量
   let humG = null;
   const RADIO = [   /* 12/27 19:40 博源：回家過年啦當第一首（開場就播），貨架上的王第三首。id 是統計用的固定編號，換順序不用改統計頁；加新歌請給新的 id */
     { f: "assets/radio_7.mp3", n: "FM 107.9　回家過年啦", v: 0.55, id: 9 },
@@ -7119,7 +7121,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       f.type = "lowpass";
       f.frequency.value = 900;
       ambG = AC.createGain();
-      ambG.gain.value = 0.012;
+      ambG.gain.value = 0.005;
       s.connect(f).connect(ambG).connect(master);
       s.start();
     },
@@ -9272,7 +9274,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       caught: [], stun: 0, chase: 0, escape: 0, hide: {}, zones: {}, last: "", clicks: {},
       fortune: null, zodiac: null, gacha: [], btn: { crouch: 0, back: 0 }, runS: 0, fps: 0, fpsLow: 0,
       stage: "loading", titleMs: 0, set: {}, firstActS: -1, novel: 0, cat: { pet: 0, feed: 0, hiss: 0 },   // 12/25 更多後台數據
-      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, ch: {}, chG: [], chS: 0, bg: {}, bgG: [], bgS: 0, td: {}, tdG: [], tdS: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
+      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, ch: {}, chG: [], chS: 0, bg: {}, bgG: [], bgS: 0, td: {}, tdG: [], tdS: 0, f2: {}, f2G: [], f2S: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
     };
     return _ST;
   }
@@ -9307,6 +9309,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       else if (ev === "baggame") { if (S.bgG.length < 40) S.bgG.push(a.map((x) => Math.round(+x || 0))); }
       else if (ev === "td") S.td[a] = (S.td[a] || 0) + 1;   // 12/30 鹹蔬餅別想溜：open/start/again/reg/board
       else if (ev === "tdgame") { if (S.tdG.length < 40) S.tdG.push(a.map((x) => Math.round(+x || 0))); }
+      else if (ev === "fish2") S.f2[a] = (S.f2[a] || 0) + 1;   // 12/30 真魷味釣場：open/start/again/reg/board
+      else if (ev === "fish2game") { if (S.f2G.length < 40) S.f2G.push(a.map((x) => Math.round(+x || 0))); }
+      else if (ev === "fish2s") S.f2S += Math.round(a);
       else if (ev === "tds") S.tdS += Math.round(a);
       else if (ev === "bags") S.bgS += Math.round(a);
       else if (ev === "chops") S.chS += Math.round(a);
@@ -9701,13 +9706,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (c.isMesh) ACTMESH.push(c);
   }));
   const radioPos = V(0.33, 35.7, 1.1), tmp = new THREE.Vector3();
-  const HINTS = { duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", bag: () => "玩袋我走（包福袋）", bagboard: () => "看榜單", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", chopboard: () => "看榜單", nugget: () => CHOP_ON ? TD_ON ? "玩鹹蔬餅別想溜" : "進加工室" : "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
+  const HINTS = { duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", bag: () => "玩袋我走（包福袋）", bagboard: () => "看榜單", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? FISH2_ON ? "玩真魷味釣場" : "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", chopboard: () => "看榜單", nugget: () => CHOP_ON ? TD_ON ? "玩鹹蔬餅別想溜" : "進加工室" : "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "轉一張蚵仔煎卡", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
   // ===== 2026-12-26 Matt：貓砂小遊戲（鏟屎官）。顏巴上完從來不埋，玩家幫牠「埋」和「鏟」，比速度上排行榜。=====
   // 要整個關掉：把 SCOOP_ON 改 false（貓砂盆、貓砂包、排行榜都不會出現，盆栽回原位要另外把 PX/PY 改回 0.3/37.25）
   const SCOOP_ON = true;
   const BAG_ON = true;    // 2026-12-29 袋我走（服務台小遊戲）
   const TD_ON = true;   // 2026-12-30 鹹蔬餅別想溜（td/index.html）取代加工室；改 false 就換回原本的加工室
   const CHOP_ON = true;   // 2026-12-28 鹹蔬雞加工室
+  const FISH2_ON = true;   // 2026-12-30 真魷味釣場（fish2/index.html）取代原本的釣魷魚；改 false 就換回原本的
   const FISH_ON = true;   // 2026-12-28 釣魷魚小遊戲
   const LIT_FULL = 10;   // 12/26 會議：一包 3 次太少 → 一包 10 次
   const LIT = { uses: LIT_FULL, carry: false, poop: 0, reward: false, best: 0, lastBoard: -1, top: [], topT: 0 };
@@ -10542,19 +10548,19 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     g.fillStyle = "#b5121b"; g.fillRect(24, 24, 552, 132); g.strokeStyle = "#ffd84a"; g.lineWidth = 4; g.strokeRect(32, 32, 536, 116);
     g.textAlign = "center"; g.fillStyle = "#fff"; g.font = `bold 24px ${FI_F}`; g.fillText("真魷你的！", 300, 66); g.fillStyle = "#ffe46b"; g.font = `bold 58px ${FI_F}`; g.fillText("天才小釣手", 300, 128);
     fiSquid(g, "s", 88, 94, -Math.PI / 2, 1.0, 1.2, false); fiSquid(g, "g", 512, 94, -Math.PI / 2, 1.06, 2.2, false);
-    g.fillStyle = "#bfe9f5"; g.font = `20px ${FI_F}`; g.fillText(`${mo} 月・釣魷魚分數最高的前十名`, 300, 190);
+    g.fillStyle = "#bfe9f5"; g.font = `20px ${FI_F}`; g.fillText(`${mo} 月・${FISH2_ON ? "總分" : "釣魷魚分數"}最高的前十名`, 300, 190);
     for (let i = 0; i < 10; i++) {
       const r = FB.top[i], y = 206 + i * 53; if (i % 2 === 0) { g.fillStyle = "#ffffff10"; g.fillRect(30, y, 540, 50); }
       g.textAlign = "center"; if (i < 3) { g.fillStyle = GOLD[i]; g.beginPath(); g.arc(64, y + 25, 18, 0, 7); g.fill(); g.fillStyle = "#0a2f3d"; } else g.fillStyle = "#8fc3d3"; g.font = `bold 22px ${FI_F}`; g.fillText(i + 1, 64, y + 33);
       g.textAlign = "left"; if (!r) { g.fillStyle = "#6fa3b3"; g.font = `20px ${FI_F}`; g.fillText("（空著，等你來釣）", 100, y + 33); continue; }
-      g.fillStyle = "#fff"; g.font = `bold 25px ${FI_F}`; g.fillText(String(r.name).slice(0, 12), 100, y + 34); g.textAlign = "right"; g.fillStyle = "#9fd3e2"; g.font = `18px ${FI_F}`; g.fillText(`${r.n} 支`, 452, y + 33); g.fillStyle = "#ffe46b"; g.font = `bold 27px ${FI_F}`; g.fillText(`${r.p} 分`, 556, y + 34);
+      g.fillStyle = "#fff"; g.font = `bold 25px ${FI_F}`; g.fillText(String(r.name).slice(0, 12), 100, y + 34); g.textAlign = "right"; g.fillStyle = "#9fd3e2"; g.font = `18px ${FI_F}`; g.fillText(FISH2_ON ? `第 ${r.w} 竿` : `${r.n} 支`, 440, y + 33); g.fillStyle = "#ffe46b"; g.font = `bold 27px ${FI_F}`; g.fillText(`${(+r.p || 0).toLocaleString("en-US")} 分`, 556, y + 34);
     }
     g.textAlign = "center"; g.fillStyle = "#9fd3e2"; g.font = `17px ${FI_F}`; g.fillText("點魚缸就能釣・每台手機每月只留最好的一次", 300, 764);
-    const mb = (() => { try { return +localStorage.getItem("fishBest") || 0; } catch (_) { return 0; } })(); if (mb || FB.total) { g.fillStyle = "#ffe46b"; g.font = `bold 18px ${FI_F}`; g.fillText([mb ? `你最好的成績 ${mb} 分` : "", FB.total ? `本月大家一共釣了 ${FB.total.toLocaleString()} 次` : ""].filter(Boolean).join("　"), 300, 792); }
+    const mb = (() => { try { return FISH2_ON ? (JSON.parse(localStorage.getItem("fish.v2")) || {}).p || 0 : +localStorage.getItem("fishBest") || 0; } catch (_) { return 0; } })(); if (mb || FB.total) { g.fillStyle = "#ffe46b"; g.font = `bold 18px ${FI_F}`; g.fillText([mb ? `你最好的成績 ${mb} 分` : "", FB.total ? `本月大家一共釣了 ${FB.total.toLocaleString()} 次` : ""].filter(Boolean).join("　"), 300, 792); }
     FB.tex.needsUpdate = true; try { VIEWS.fishboard = [cv.toDataURL("image/jpeg", 0.9), `${mo} 月 天才小釣手（分數最高前十名）`]; } catch (_) {}
   }
-  const fiBoardLoad = async () => { try { const r = await fetch("api/fish?limit=10", { cache: "no-store" }); if (!r.ok) return false; const j = await r.json(); FB.top = j.list || []; FB.total = j.total || 0; FB.t = Date.now(); fiBoardDraw(); return true; } catch (_) { return false; } };
-  async function fiBoardOpen() { stat("fish", "board"); if (Date.now() - FB.t > 30e3) await Promise.race([fiBoardLoad(), new Promise((r) => setTimeout(r, 1500))]); fiBoardDraw(); if (!viewing) openView("fishboard"); }
+  const fiBoardLoad = async () => { try { const r = await fetch(FISH2_ON ? "api/fish2?limit=10" : "api/fish?limit=10", { cache: "no-store" }); if (!r.ok) return false; const j = await r.json(); FB.top = j.list || []; FB.total = j.total || 0; FB.t = Date.now(); fiBoardDraw(); return true; } catch (_) { return false; } };
+  async function fiBoardOpen() { stat(FISH2_ON ? "fish2" : "fish", "board"); if (Date.now() - FB.t > 30e3) await Promise.race([fiBoardLoad(), new Promise((r) => setTimeout(r, 1500))]); fiBoardDraw(); if (!viewing) openView("fishboard"); }
   if (FISH_ON) { fiBoardDraw(); setTimeout(() => { fiLoad(); fiBoardLoad(); }, 5000); }
   function fiOpen() {
     if (!FISH_ON || FISH.on) return;
@@ -10583,7 +10589,17 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (!c) return; PZ.x = c.w[0]; PZ.y = c.w[1]; PZ.path = []; PZ.pathT = 0; PZ.stk = null; PZ.seeT = 0; PZ.pause = 2; PZ.last = [pos.x, pos.z]; PZ.looked = false; PZ.lured = false; setState(th > 0.5 ? "investigate" : "patrol"); PZ.pause = 2;
     POT.g.visible = true; POT.g.position.copy(V(PZ.x, PZ.y, 0));
   }
-  window.FISHG = { open: fiOpen, board: fiBoardOpen, FB, draw: fiBoardDraw, close: fiClose, on: () => FISH.on, F: FISH };
+  // ===== 2026-12-30 Matt：真魷味釣場（fish2/index.html）。點魚缸打開，榜單沿用「天才小釣手」。點了才下載 =====
+  let f2B = null, f2W = null, f2T = 0;
+  function f2Close() { if (!f2B) return; stat("fish2s", Math.min(7200, (performance.now() - f2T) / 1e3)); try { f2W.postMessage("fish2-bye", location.origin); } catch (_) {} const b = f2B; f2B = null; b.style.display = "none"; setTimeout(() => b.remove(), 900); setTimeout(fiBoardLoad, 2500); if (started && !dead && !SAFE_MODE) fiPlace(0); }
+  function f2Open() {
+    if (f2B || !FISH_ON) return; if (started && PZ.on && PZ.state === "chase") { toast("現在不是釣魚的時候！"); return; } try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+    f2B = document.createElement("div"); f2B.style.cssText = "position:fixed;inset:0;z-index:60;background:#efe1bd"; ["touchstart", "touchmove", "touchend", "click", "pointerdown"].forEach((ev) => f2B.addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
+    f2B.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 18px sans-serif;color:#8e211b">魷魚集合中……</div>'; const f = document.createElement("iframe"); f.src = "fish2/index.html#in" + (SAFE_MODE ? "-safe" : "") + (OPT.calm ? "-calm" : ""); f.title = "真魷味釣場"; f.allow = "autoplay; vibrate"; f.style.cssText = "position:relative;border:0;width:100%;height:100%;display:block"; f2B.appendChild(f); document.body.appendChild(f2B); f2W = f.contentWindow; f2T = performance.now();
+    viewing = "fish"; stat("fish2", "open"); setTimeout(() => { try { f2W.focus(); } catch (_) {} }, 400);
+  }
+  addEventListener("message", (e) => { const m = e.data; if (!m || !m.fish2 || !f2W || e.source !== f2W) return; if (m.fish2 === "close") { if (f2B && viewing === "fish") closeView(); return; } if (m.fish2 !== "ev") return; if (m.k === "game" && Array.isArray(m.v)) stat("fish2game", m.v.slice(0, 10)); else if (["start", "again", "reg", "board"].includes(m.k)) stat("fish2", m.k); });
+  window.FISHG = { open: () => FISH2_ON ? f2Open() : fiOpen(), board: fiBoardOpen, FB, draw: fiBoardDraw, close: (v) => f2B ? f2Close() : fiClose(v), on: () => FISH.on || !!f2B, F: FISH };
   // ===== 2026-12-28 21:14 Matt：鹹蔬餅小遊戲「鹹蔬雞加工室」。點鹹蔬雞冰櫃打開，沿虛線把吉祥物切成訂單上的雞腿、雞翅、雞塊。不流血：斷面是鹹蔬餅。要關掉把 CHOP_ON 改 false =====
   if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(+r || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); };   // 舊手機沒有圓角
   const CHOP = { on: false, mode: "", el: null, cv: null, g: null, bg: null, raf: 0, last: 0, W: 600, k: 1, im: null, best: 0 };
@@ -10828,6 +10844,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     viewing = "chop"; stat("td", "open"); setTimeout(() => { try { tdW.focus(); } catch (_) {} }, 400);
   }
   addEventListener("message", (e) => { const m = e.data; if (!m || !m.td || !tdW || e.source !== tdW) return; if (m.td === "close") { if (tdB && viewing === "chop") closeView(); return; } if (m.td !== "ev") return; if (m.k === "game" && Array.isArray(m.v)) stat("tdgame", m.v.slice(0, 10)); else if (["start", "again", "reg", "board"].includes(m.k)) stat("td", m.k); });
+  // 2026-12-30 Matt：冰櫃上面加漂浮招牌，不然只有 5% 的人發現這裡有遊戲
+  if (TD_ON && CHOP_ON) {
+    const c = document.createElement("canvas"); c.width = 512; c.height = 384; const g = c.getContext("2d"), SE = '"Noto Serif TC","Songti TC","PMingLiU",GameSerif,serif', p = () => { g.beginPath(); g.roundRect(24, 24, 464, 262, 34); g.moveTo(196, 284); g.lineTo(256, 360); g.lineTo(316, 284); }; g.lineJoin = "round"; p(); g.lineWidth = 26; g.strokeStyle = "#2a1c0e"; g.stroke(); g.fillStyle = "#1f4a3c"; p(); g.fill(); g.lineWidth = 6; g.strokeStyle = "#e8c06a"; g.beginPath(); g.roundRect(40, 40, 432, 230, 24); g.stroke();
+    g.textAlign = "center"; g.fillStyle = "#ffe9b0"; g.font = `bold 46px ${FI_F}`; g.fillText("冰櫃小遊戲", 256, 104); g.lineWidth = 12; g.strokeStyle = "#0e2a21"; g.fillStyle = "#fff6dc"; g.font = `900 66px ${SE}`; for (const [t, y] of [["鹹蔬餅", 176], ["別想溜", 246]]) { g.strokeText(t, 256, y); g.fillText(t, 256, y); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false })); scene.add(sg);
+    let SX = 14, SZ = -8.35 + 40; ACTMESH.forEach((o) => { if (o.userData.act === "nugget" && o.geometry && o.geometry.type === "BoxGeometry") { SX = o.position.x; SZ = o.position.z + 40; } });
+    window.TDSIGN = (now) => { const near = Math.hypot(pos.x - SX, pos.z - SZ), a = aimed && aimed.userData.act; sg.visible = near > 2.2 && a !== "nugget" && a !== "chopboard"; if (!sg.visible) return; const k = Math.max(1, Math.min(1.7, near / 6)); sg.scale.set(0.95 * k, 0.71 * k, 1); sg.position.set(SX, 2.12 + (k - 1) * 0.3 + Math.sin(now / 420) * 0.03, SZ - 40); };
+  }
   window.CHOPG = { open: () => TD_ON ? tdOpen() : chOpen(), board: chBoardOpen, CB, close: (v) => tdB ? tdClose() : chClose(v), on: () => CHOP.on || !!tdB, C: CHOP, W: (p) => chWorld(p, chPose()), P: C_PART };
   // ===== 2026-12-27 博源：《華元：繼承之戰》。牆角一台小遊戲機，點了才載入 duel/（平常不下載、不吃效能）；門外牆上貼本期冠軍陣營的海報。DUEL_ON 改 false 整個關掉 =====
   const DUEL_ON = true;
@@ -11429,7 +11453,7 @@ body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
     tvTick(dt);
     if (radioGain) {
       const d = camera.position.distanceTo(radioPos);
-      radioGain.gain.setTargetAtTime(radioOn && inSafe(pos.x, pos.z) ? 0.5 * RVOL * ((RADIO[Math.max(0, radioIdx)] || {}).v || 1)  / (1 + (d / 1.8) ** 2) : 0, AC.currentTime, 0.25);   // 20:43 新歌聽起來比較大聲 → 這兩台再乘 0.55   // 20:39 Matt：收音機小聲一點（0.85 → 0.5）
+      radioGain.gain.setTargetAtTime(radioOn && inSafe(pos.x, pos.z) ? 0.3 * RVOL * ((RADIO[Math.max(0, radioIdx)] || {}).v || 1)  / (1 + (d / 1.8) ** 2) : 0, AC.currentTime, 0.25);   // 20:43 新歌聽起來比較大聲 → 這兩台再乘 0.55   // 20:39 Matt：收音機小聲一點（0.85 → 0.5）
     }
     CCTV.forEach((m, i) => {
       m.color.setScalar(0.85 + Math.random() * 0.08 + (Math.random() < 4e-3 ? -0.5 : 0));
