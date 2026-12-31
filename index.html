@@ -23,11 +23,11 @@ window.__take = (u, o) => { const P = window.__pre, p = !o && P && P[u]; if (!p)
 :root{color-scheme:dark;--ink:#f1ebdd;--dim:#a79f8e;--amber:#ffb347;--red:#e8483b}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box;min-width:0}
-@font-face{font-family:GameSans;src:url(assets/fonts/sans_med.woff) format("woff");font-weight:100 600;font-display:swap}
-@font-face{font-family:GameSans;src:url(assets/fonts/sans_bold.woff) format("woff");font-weight:700 900;font-display:swap}
-@font-face{font-family:GameSerif;src:url(assets/fonts/serif_med.woff) format("woff");font-weight:100 600;font-display:swap}
-@font-face{font-family:GameSerif;src:url(assets/fonts/serif_black.woff) format("woff");font-weight:700 900;font-display:swap}
-@font-face{font-family:GamePixel;src:url(assets/fonts/pixel.woff) format("woff");font-display:swap}
+@font-face{font-family:GameSans;src:url(assets/fonts/sans_med.woff2) format("woff2");font-weight:100 600;font-display:swap}
+@font-face{font-family:GameSans;src:url(assets/fonts/sans_bold.woff2) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:GameSerif;src:url(assets/fonts/serif_med.woff2) format("woff2");font-weight:100 600;font-display:swap}
+@font-face{font-family:GameSerif;src:url(assets/fonts/serif_black.woff2) format("woff2");font-weight:700 900;font-display:swap}
+@font-face{font-family:GamePixel;src:url(assets/fonts/pixel.woff2) format("woff2");font-display:swap}
 #start h1,#start .sub,#start .story,#start .goal,#tasks .nb,#over h2,#viewCap{font-family:GameSerif,"Noto Serif TC","PMingLiU",serif}
 #loadTip{font-size:12px;color:#9a9484;margin:4px 0 0}
 #loadBar{width:min(260px,70vw);height:4px;margin:6px auto 0;background:#ffffff1a;border-radius:4px;overflow:hidden}#loadBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb347,#ffd27a);border-radius:4px;transition:width .3s}
@@ -194,7 +194,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 @media (prefers-reduced-motion:reduce){#newsTickT{animation:none;padding-left:0}}
 /* 2026-12-30 標題頁簡化：一顆大按鈕，操作方式和名字收起來 */
 #start .btns{flex-direction:column;gap:14px;align-items:stretch;margin:0 0 14px}#start .btns #go,#start .btns #goSafe{flex:none;width:100%}#start .btns #go{min-height:74px;font-size:25px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px}#go .gS{font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.8;font-variant-numeric:tabular-nums}#go .gS:empty{display:none}
-#go.q,#goSafe.q{animation:qP 1s ease-in-out infinite alternate!important}@keyframes qP{to{filter:brightness(1.2)}}#goSafe::after{display:none!important}
+#go.q,#goSafe{display:none!important}#goSafe.q{animation:qP 1s ease-in-out infinite alternate!important}@keyframes qP{to{filter:brightness(1.2)}}#goSafe::after{display:none!important}
 #start #loadBox{padding:10px 14px;margin:0 0 12px}#start #loadGossip{margin:8px 0 0;font-size:15px;min-height:4.2em}#start #loadTip{display:none!important}#start .phones{font-size:13px;margin:0 0 4px}
 #start .phones{justify-content:center;font-size:12.5px;margin:0 0 8px}#start .phones svg{width:15px;height:15px}#start #idLine{max-width:440px;margin:0 0 4px;font-size:15px}#start #idLine input{height:46px}
 #modeNow{color:#f5c04a;margin-left:6px}
@@ -202,7 +202,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 @media (max-width:760px){#start .en{margin:10px 0 18px}#gentTile{margin-top:22px}}
 </style>
 <div id="start">
-  <div class="cam"><div class="camImg"><img class="bg" src="assets/title_bg.jpg" alt=""><img class="ghost" src="assets/title_potato.png" alt=""></div></div>
+  <div class="cam"><div class="camImg"><img class="bg" src="assets/title_bg.webp" alt=""><img class="ghost" src="assets/title_potato.webp" alt=""></div></div>
   <div class="scan"></div><div class="grain"></div><div class="vig"></div>
   <div class="osd tl"><i></i>REC　CAM 01</div><div class="osd tr" id="startClock">2026.12.19　PM 11:41:00</div>
   <div class="box">
@@ -510,7 +510,9 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 #over button{font:inherit;font-size:18px;font-weight:700;background:var(--amber);color:#1a1208;border:0;border-radius:10px;padding:12px 26px;min-height:48px}
 #vign{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,#0000 55%,#600 140%);opacity:0;transition:opacity .3s}
 </style>
-<div id="tasks"><div class="nb"><div class="hd"><div><div class="tag">交接本 ・ 夜班</div><h3>找到指定的零食</h3></div><div class="cnt" id="taskCnt">0<span> / 3</span></div></div><ul id="taskList"></ul><p class="rule"><b>指定</b>貨架上有很多同款，只有掛紅色「指定」牌、會發亮的那包才算。找到後帶回警衛室。</p><div class="joke" id="taskJoke"></div><small>按 E 或點一下關閉</small></div></div>
+<style>#huntUI{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:#000a;padding:18px}#huntUI .hb{width:min(340px,100%);background:#f1e3c2;color:#2a1c0e;border:4px solid #8e211b;outline:2px solid #f1e3c2;border-radius:10px;padding:20px 20px 18px;text-align:center;font:500 16px/1.7 GameSans,sans-serif;box-shadow:0 10px 40px #000c}#huntUI h3{font:900 30px/1.2 GameSerif,serif;margin:0 0 10px;color:#8e211b}#huntUI p{margin:0 0 16px}#huntUI button{display:block;width:100%;min-height:50px;border-radius:8px;font:700 18px GameSans,sans-serif;cursor:pointer;margin-top:10px}#huntGo{background:#8e211b;color:#fff3d8;border:0}#huntNo{background:none;color:#2a1c0e;border:2px solid #2a1c0e66}#overRoam{margin-left:8px}</style>
+<div id="huntUI" role="dialog" aria-modal="true"><div class="hb"><h3></h3><p></p><button id="huntGo"></button><button id="huntNo"></button></div></div>
+<div id="tasks"><div class="nb"><div class="hd"><div><div class="tag">鬼抓人 ・ 夜班</div><h3>找到指定的零食</h3></div><div class="cnt" id="taskCnt">0<span> / 3</span></div></div><ul id="taskList"></ul><p class="rule"><b>指定</b>貨架上有很多同款，只有掛紅色「指定」牌、會發亮的那包才算。找到後帶回警衛室，別被馬鈴薯人抓到。</p><div class="joke" id="taskJoke"></div><small>按 E 或點一下關閉</small></div></div>
 <div id="novel"><div class="pg"><div class="nh"><div><div class="tag">桌上的小說</div><h3 id="novTitle"></h3></div><button id="novX" aria-label="關閉">×</button></div><div id="novBody"></div><div class="nf"><button id="novSm">A－</button><span id="novPct"></span><button id="novLg">A＋</button></div></div></div>
 <div id="fortune"><div class="fc" id="fortCard"></div><b id="fortHint">👆 點卡片翻面看籤詩</b><small>點旁邊關閉</small></div>
 <div id="gachaFlash"></div><div id="brag"><div class="busy" id="bragBusy">炫耀圖畫圖中……</div><img id="bragImg" alt="炫耀圖"><small id="bragHint">長按圖片可以儲存</small><div class="row"><button id="bragShare">分享</button><button class="w" id="bragTh">發到 Threads</button><button class="w" id="bragCopy">複製文字和連結</button><button class="x" id="bragX">關閉</button></div></div><div id="gacha"><div class="gc" id="gachaCard"></div><small id="gachaDex"></small><div id="gachaTip">👆 點卡片可以翻到背面</div><small id="gachaExit">點卡片以外的地方離開</small></div>
@@ -521,13 +523,13 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
 <div id="stepSub" style="position:fixed;left:50%;bottom:16%;transform:translateX(-50%);z-index:6;pointer-events:none;opacity:0;transition:opacity .3s;color:#eee;font-size:17px;letter-spacing:1px;background:#0009;padding:4px 12px;border-radius:4px;text-shadow:0 1px 2px #000"></div>
 <div id="slats" style="position:fixed;inset:0;z-index:4;pointer-events:none;display:none;background:repeating-linear-gradient(#000e 0 9px,#0000 9px 22px);mask:radial-gradient(ellipse 55% 45% at 50% 50%,#0007 30%,#000 100%);-webkit-mask:radial-gradient(ellipse 55% 45% at 50% 50%,#0007 30%,#000 100%)"></div>
 <div id="scare"><div class="sc-crt"><div class="sc-shake"><div class="sc-frame">
-  <img class="sc-img" id="scareImg" src="assets/caught.jpg" alt="">
-  <div class="sc-slice s1"><img class="sc-img" src="assets/caught.jpg" alt=""></div><div class="sc-slice s2"><img class="sc-img" src="assets/caught.jpg" alt=""></div><div class="sc-slice s3"><img class="sc-img" src="assets/caught.jpg" alt=""></div>
+  <img class="sc-img" id="scareImg" src="assets/caught.webp" alt="">
+  <div class="sc-slice s1"><img class="sc-img" src="assets/caught.webp" alt=""></div><div class="sc-slice s2"><img class="sc-img" src="assets/caught.webp" alt=""></div><div class="sc-slice s3"><img class="sc-img" src="assets/caught.webp" alt=""></div>
   <i class="eye e1"></i><i class="eye e2"></i>
 </div></div>
 <div class="sc-scan"></div><div class="sc-grain"></div><div class="sc-vig"></div><div class="sc-flash"></div>
 <div class="sc-osd">● REC　CAM ??<b>訊號中斷</b></div></div></div>
-<div id="over"><div><h2 id="overT"></h2><p id="overP"></p><div id="lbWin"></div><button id="overBrag">✨ 炫耀</button><button id="overB">再來一次</button></div></div>
+<div id="over"><div><h2 id="overT"></h2><p id="overP"></p><div id="lbWin"></div><button id="overBrag">✨ 炫耀</button><button id="overB">再來一次</button><button id="overRoam">不玩了，回去逛逛</button></div></div>
 <div id="lbView"><div class="lbBox"><h2>排行榜</h2><p class="lbNote">紀錄存在這台裝置的這個瀏覽器裡</p><div id="lbList"></div><button id="lbClose">關閉</button></div></div>
 
 <style>
@@ -1261,7 +1263,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     try { window.FISHG && FISHG.close(true); } catch (_) {}
     try { window.CHOPG && CHOPG.close(true); } catch (_) {}
     $("book").style.display = "none";
-    $("tasks").style.display = "none";
+    $("tasks").style.display = "none"; $("huntUI").style.display = "none";
     if ($("novel").style.display !== "none" && $("novel").style.display && $("novBody").dataset.ok === "1") {
       try {
         localStorage.setItem("novelPos", String($("novBody").scrollTop));
@@ -1471,7 +1473,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       openBook();
       return;
     }
+    if (k === "hunt") { huntAsk(); return; }
     if (k === "tasks") {
+      if (!HUNT) { toast("今晚沒有交班事項。想玩鬼抓人，去門邊的鑰匙箱"); return; }
       openTasks();
       return;
     }
@@ -2084,7 +2088,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     box(18.875, 18.89, 2.16, 2.84, 2.215, 2.425, std(9078136, 0.5, 0.3), { cast: false });
   }, setupXmasPoster = function() {
     const pw = 0.6, ph = 0.84, z0 = 1.6;
-    const cardM = std(16777215, 0.8, 0, { map: tex("xmas_card.jpg") });
+    const cardM = std(16777215, 0.8, 0, { map: tex("xmas_card.webp") });
     const tapeM = new THREE.MeshStandardMaterial({ color: 15920338, roughness: 0.6, transparent: true, opacity: 0.75 });
     // 00:36 Matt：貓咪聖誕樹海報多貼兩個地方（店門口內側右邊、東邊蔬果冷藏櫃上方）
     for (const [face, x, y, rot] of [["S", 10.4, 39.985, 0], ["S", 17.35, 39.985, 0.02], ["E", 24.985, 20.5, -0.02]]) {
@@ -2096,7 +2100,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       act(p, "xmas", "聖誕卡片海報");
       ACTMESH.push(p);
     }
-    VIEWS.xmas = ["assets/xmas_card.jpg", "Merry Christmas!"];
+    VIEWS.xmas = ["assets/xmas_card.webp", "Merry Christmas!"];
   }, setupXmasDeco = function() {
     if (!XMAS_DECO) return;
     // 2026-12-23 Matt：聖誕樹拿掉（入口大樹、警衛室小樹、樹下禮物），桌上和警衛室的禮物、燈串留著；入口大樹的碰撞範圍也拿掉
@@ -2421,7 +2425,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const tape = (face, x, y, z, w, h, rot) => plane(face, x, y, z, w, h, new THREE.MeshStandardMaterial({ color: 15920338, roughness: 0.6, transparent: true, opacity: 0.75 }), rot);
     const td = DOORS.find((d) => d.n === "Door_Toilet");
     if (td) {
-      const m = plane("S", 21.22, 9.962, 1.42, 0.3, 0.425, mat("dochi_1.jpg"), 0.02);
+      const m = plane("S", 21.22, 9.962, 1.42, 0.3, 0.425, mat("dochi_1.webp"), 0.02);
       td.piv.attach(m);
       m.userData.sync = "DochiToiletDoor";
       [[21.12, 1.63], [21.32, 1.63]].forEach(([x, z]) => {
@@ -2430,29 +2434,29 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         tp.userData.sync = "DochiToiletDoor";
       });
     }
-    const p2 = plane("S", 24.08, 4.868, 1.72, 0.16, 0.195, mat("dochi_2.jpg"), 0.06);
+    const p2 = plane("S", 24.08, 4.868, 1.72, 0.16, 0.195, mat("dochi_2.webp"), 0.06);
     const pin = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), std(2781142, 0.4));
     pin.position.copy(V(24.08, 4.86, 1.8));
     scene.add(pin);
     act(p2, "dochi2", "拍立得");
     ACTMESH.push(p2);
-    const p3 = plane("E", 4.886, 35.62, 1.36, 0.12, 0.147, mat("dochi_3.jpg"), -0.08);
+    const p3 = plane("E", 4.886, 35.62, 1.36, 0.12, 0.147, mat("dochi_3.webp"), -0.08);
     tape("E", 4.884, 35.62, 1.435, 0.06, 0.02, -0.05);
     act(p3, "dochi3", "小照片");
     ACTMESH.push(p3);
-    const p4 = plane("S", 15.62, 9.884, 1.42, 0.26, 0.22, mat("dochi_4.jpg"), 0.03);
+    const p4 = plane("S", 15.62, 9.884, 1.42, 0.26, 0.22, mat("dochi_4.webp"), 0.03);
     [[15.51, 1.53], [15.73, 1.53]].forEach(([x, z]) => tape("S", x, 9.882, z, 0.06, 0.02, -0.2));
     act(p4, "dochi4", "照片");
     ACTMESH.push(p4);
-    const p5 = plane("E", 24.986, 32.6, 1.55, 0.42, 0.6, mat("dochi_5.jpg"));
+    const p5 = plane("E", 24.986, 32.6, 1.55, 0.42, 0.6, mat("dochi_5.webp"));
     [[32.42, 1.84], [32.78, 1.84]].forEach(([y, z]) => tape("E", 24.984, y, z, 0.07, 0.022, 0.15));
     act(p5, "dochi5", "海報");
     ACTMESH.push(p5);
     Object.assign(VIEWS, {
-      dochi2: ["assets/dochi_2.jpg", "布告欄角落釘著一張狗狗的拍立得"],
-      dochi3: ["assets/dochi_3.jpg", "月曆旁邊夾著一張狗狗的照片"],
-      dochi4: ["assets/dochi_4.jpg", "海報板旁邊貼著一張狗狗的照片"],
-      dochi5: ["assets/dochi_5.jpg", "你有看過這隻狗嗎？"]
+      dochi2: ["assets/dochi_2.webp", "布告欄角落釘著一張狗狗的拍立得"],
+      dochi3: ["assets/dochi_3.webp", "月曆旁邊夾著一張狗狗的照片"],
+      dochi4: ["assets/dochi_4.webp", "海報板旁邊貼著一張狗狗的照片"],
+      dochi5: ["assets/dochi_5.webp", "你有看過這隻狗嗎？"]
     });
   }, setupCheckout = function() {
     if (!CHECKOUT_DETAIL) return;
@@ -3051,14 +3055,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       // 相框：靠在牆邊、微微往後仰，面向走道
       const fr = new THREE.Group(); fr.position.copy(V(0.1, 2.7, 0)); fr.rotation.y = Math.PI / 2; mem.add(fr);
       const tilt = new THREE.Group(); tilt.rotation.x = -0.18; fr.add(tilt);
-      const tx = new THREE.TextureLoader().load("assets/agui.jpg"); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+      const tx = new THREE.TextureLoader().load("assets/agui.webp"); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
       const photoM = new THREE.MeshStandardMaterial({ map: tx, roughness: 0.6, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.15 });
       const wood = std(0x8a5a3a, 0.6);
       const back = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.38, 0.02), wood); back.position.set(0, 0.2, 0); tilt.add(back);
       const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.32), photoM); ph.position.set(0, 0.2, 0.0105); tilt.add(ph);
       const plT = canvasTex(320, 80, (g, w, h) => { g.fillStyle = "#d8b86a"; g.fillRect(0, 0, w, h); g.fillStyle = "#3a2a10"; g.font = "bold 30px serif"; g.textAlign = "center"; g.fillText("阿乖（2009-2026）", w / 2, 43); });
       const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshStandardMaterial({ map: plT, roughness: 0.4, metalness: 0.5 })); pl.position.set(0, 0.035, 0.012); tilt.add(pl);
-      VIEWS.agui = ["assets/agui.jpg", "阿乖（2009-2026）　謝謝你陪我們17年　愛你喔　小天使"];
+      VIEWS.agui = ["assets/agui.webp", "阿乖（2009-2026）　謝謝你陪我們17年　愛你喔　小天使"];
       for (const m of [ph, back, bed, cush]) { act(m, "agui", "阿乖"); ACTMESH.push(m); }
       WH_EGG.agui = { photoM };
     } catch (e) { console.warn("agui", e); }
@@ -3238,6 +3242,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     });
     t.obj = g;
   }, drawList = function() {
+    if (!TASK.length) { $("list").innerHTML = $("taskList").innerHTML = ""; return; }
     $("list").innerHTML = `<div><span class="hd">找指定的 ${TASK.filter((t) => t.got).length}/${TASK.length}</span></div>` + TASK.map((t) => `<div class="${t.got ? "got" : ""}">${esc(t.n)}<img src="assets/${t.f}" alt=""></div>`).join("");
     $("taskList").innerHTML = TASK.map((t) => `<li class="${t.got ? "got" : ""}"><img src="assets/${t.f}" alt="">${esc(t.n)}</li>`).join("");
     $("taskCnt").innerHTML = `${TASK.filter((t) => t.got).length}<span> / ${TASK.length}</span>`;
@@ -3266,7 +3271,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       const g = el("div", "ckl");
       GACHA.forEach((G, i) => {
         const has = dex.includes(i), t = el("button", "ct" + (has ? "" : " no"), "", g); t.style.setProperty("--tc", TC[G[0]]);
-        if (has) { const im = el("img", "", "", t); im.loading = "lazy"; im.src = "assets/cards/t" + nn(i) + ".jpg"; im.alt = G[1]; }
+        if (has) { const im = el("img", "", "", t); im.loading = "lazy"; im.src = "assets/cards/t" + nn(i) + ".webp"; im.alt = G[1]; }
         else el("i", "lk", "？", t);   // 02:01 Matt：卡表要抽到才會出現
         el("b", "", G[0] + " · " + nn(i), t); el("span", "", has ? G[1] : "？？？", t);
         t.onclick = (e) => { e.stopPropagation(); if (!has) { toast("還沒抽到這張，去抽卡機碰碰運氣。"); return; } openCardList._st = b.scrollTop; sfx.noise(0.15, 1500, 5e3, 0.1); openCardList(i); };
@@ -3278,8 +3283,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const G = GACHA[sel], has = dex.includes(sel), d = el("div", "ckd");
     const h = el("div", "", G[0] + " 級　No." + nn(sel), d); h.style.cssText = "font-weight:700;color:" + TC[G[0]];
     const c = el("button", "cc" + (has ? "" : " no"), "", d), inn = el("div", "in", "", c);   // 01:58 改成按鈕，手機點了才一定有反應
-    const fi = el("img", "cf", "", inn); fi.src = "assets/cards/f" + nn(sel) + ".jpg"; fi.alt = G[1];
-    const bi = el("img", "cb", "", inn); bi.src = "assets/cards/b" + nn(sel) + ".jpg"; bi.alt = G[1] + "（背面）";
+    const fi = el("img", "cf", "", inn); fi.src = "assets/cards/f" + nn(sel) + ".webp"; fi.alt = G[1];
+    const bi = el("img", "cb", "", inn); bi.src = "assets/cards/b" + nn(sel) + ".webp"; bi.alt = G[1] + "（背面）";
     const tip = el("div", "", "👆 點卡片翻到背面", d); tip.style.cssText = "font-size:14px;color:#b0802a;font-weight:700;order:-1";
     const flip = () => { c.classList.toggle("flip"); tip.textContent = c.classList.contains("flip") ? "👆 再點一下翻回正面" : "👆 點卡片翻到背面"; sfx.noise(0.12, 2e3, 6e3, 0.08); };
     c.onclick = (e) => { e.stopPropagation(); flip(); };
@@ -3646,9 +3651,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
     try { await Promise.all(["900 96px GameSerif", "700 44px GameSans", "500 30px GameSans", "28px GamePixel"].map((f) => document.fonts.load(f, "我有你嗎0123ABC"))); await document.fonts.ready; } catch (_) {}
     let pic = null, thumbs = [];
-    if (kind === "card") pic = await loadImg("assets/cards/f" + String(d.idx + 1).padStart(2, "0") + ".jpg");
-    else if (kind === "lose") pic = await loadImg("assets/caught.jpg");
-    else if (kind === "achv") thumbs = await Promise.all(dex.slice(-30).map((i) => loadImg("assets/cards/t" + String(i + 1).padStart(2, "0") + ".jpg")));
+    if (kind === "card") pic = await loadImg("assets/cards/f" + String(d.idx + 1).padStart(2, "0") + ".webp");
+    else if (kind === "lose") pic = await loadImg("assets/caught.webp");
+    else if (kind === "achv") thumbs = await Promise.all(dex.slice(-30).map((i) => loadImg("assets/cards/t" + String(i + 1).padStart(2, "0") + ".webp")));
     const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
     const TCOL = { S: "#f07673", A: "#f2a65a", B: "#f5dc7a", C: "#dff7a3", D: "#b5e35a" }, accent = kind === "card" ? TCOL[d.tier] : kind === "lose" ? "#e8534a" : "#f2c14e";
     // 背景：監視器畫面的暗黃、掃描線、暗角（跟遊戲同一個味道）
@@ -3756,8 +3761,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const add = (tag, cls, t, par = c) => { const d = document.createElement(tag); if (cls) d.className = cls; if (t) d.textContent = t; par.appendChild(d); return d; };
     c.classList.add("pg");   // 00:18 新卡：正面圖，點卡片翻到背面
     const nn = String(gi + 1).padStart(2, "0"), inner = add("div", "in");   // 00:23 Matt：一張卡、比例固定 2:3、點卡片翻到背面（再點翻回來）
-    const fi = add("img", "cf", "", inner); fi.src = "assets/cards/f" + nn + ".jpg"; fi.alt = G[1];
-    const bi = add("img", "cb", "", inner); bi.src = "assets/cards/b" + nn + ".jpg"; bi.alt = G[1] + "（背面）";
+    const fi = add("img", "cf", "", inner); fi.src = "assets/cards/f" + nn + ".webp"; fi.alt = G[1];
+    const bi = add("img", "cb", "", inner); bi.src = "assets/cards/b" + nn + ".webp"; bi.alt = G[1] + "（背面）";
     if (isNew) add("div", "new", "NEW");
     const tb = add("div", "tb", tier);
     const cov = add("div", "cover"); add("i", "", "POTATO GENTLEMEN", cov); add("b", "", "馬鈴薯紳士卡", cov); add("i", "", "？？？", cov);   // 12/25 先蓋著，抖一抖再揭曉
@@ -3817,7 +3822,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const fr = document.createElement("div"); fr.className = "ffr"; fin.appendChild(fr);
     {   // 12/28 13:35 博源：正面維持原本的籤詩；翻到背面是一張馬鈴薯紳士卡（每支籤固定一張）
       const nn = String(fi % GACHA.length + 1).padStart(2, "0"), G = (typeof GACHA !== "undefined" && GACHA[fi % GACHA.length]) || ["", "馬鈴薯紳士卡"];
-      const im = document.createElement("img"); im.src = "assets/cards/f" + nn + ".jpg"; im.alt = G[1]; im.loading = "lazy"; bk.appendChild(im);
+      const im = document.createElement("img"); im.src = "assets/cards/f" + nn + ".webp"; im.alt = G[1]; im.loading = "lazy"; bk.appendChild(im);
       const cap = document.createElement("div"); cap.className = "cap"; cap.textContent = "今晚的守護卡：" + G[1]; bk.appendChild(cap);
     }
     $("fortHint").textContent = "👆 點卡片翻面，看今晚的守護卡";
@@ -3940,6 +3945,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     });
     return { g, legs, body, eyeM };
   }, spawnPotato = function() {
+    if (!HUNT) return;
     let best = null;
     for (let k = 0; k < 200; k++) {
       const [x, y] = randPt();
@@ -4337,7 +4343,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (WH_EGG.cool) { WH_EGG.cool.shown = false; WH_EGG.cool.eyes.visible = false; }
     try { yushuShuffle(); } catch (_) {}
     TASK.forEach((t) => t.obj && scene.remove(t.obj));
-    const pool = POOL.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const pool = HUNT ? POOL.slice().sort(() => Math.random() - 0.5).slice(0, 3) : [];
     TASK = pool.map(([n, f, h]) => ({ n, f, h, got: false, obj: null, x: null, y: null }));
     TASK.forEach(placeItem);
     if (SHOP_NEW && SHOP.ch.length) try { shopStock(SHELF_VARY); } catch (e) { console.warn("shop stock", e); }
@@ -4378,7 +4384,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     $("slats").style.display = "none";
     $("hideDark").style.opacity = 0;
     drawList();
-    setTimeout(openTasks, first ? 600 : 300);
+    if (HUNT) setTimeout(openTasks, first ? 600 : 300); else setTimeout(() => toast(first ? "今晚店裡沒有別人，隨便逛。想玩鬼抓人，去門邊的鑰匙箱" : "他走了。慢慢逛吧"), first ? 1500 : 500);
   }, respawn = function() {
     TASK.forEach((t) => {
       t.got = false;
@@ -4513,7 +4519,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const ob = $("overBrag"); ob.style.display = bragFn ? "block" : "none"; ob.onclick = bragFn ? (e) => { e.stopPropagation(); $("over").style.display = "none"; bragFn(); } : null;
     $("overT").textContent = t;
     $("overP").textContent = p;
-    $("overB").textContent = b;
+    $("overB").textContent = b; $("overRoam").style.display = HUNT ? "" : "none"; $("overRoam").onclick = (e) => { e.stopPropagation(); $("over").style.display = "none"; huntSet(false); };
     $("over").style.display = "grid";
     try {
       document.exitPointerLock();
@@ -5233,11 +5239,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     netSample(now);
     try { anomTick(dt, now); } catch (err) { console.warn("anom", err); }
     const safe = inSafe(pos.x, pos.z);
+    if (!HUNT) { if (PZ.on) { PZ.on = false; POT.g.visible = false; } PZ.mini = false; singTick(dt, false); fear(0, dt, now); return; }   // 自由逛
     if (!safe && !PZ.left) {
       PZ.left = true;
       PZ.spawnT = SAFE_MODE ? 4 : 18;
     }
-    if (window.SCOOP && SCOOP.calm() || window.GUIDE && GUIDE.calm()) {   // 12/26 第一次去拿貓砂的那一趟：馬鈴薯人不出現
+    if (window.SCOOP && SCOOP.calm() || !HUNT && window.GUIDE && GUIDE.calm()) {   // 12/26 第一次去拿貓砂的那一趟：馬鈴薯人不出現
       if (PZ.on) { PZ.on = false; POT.g.visible = false; }
       PZ.spawnT = Math.max(PZ.spawnT, 20);
     }
@@ -5861,7 +5868,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   [1.88, 1.42].forEach((z, r) => [1.67, 2.27, 2.87].forEach((xx, c) => {
     const i = r * 3 + c + 1;
     box(xx, xx + 0.56, 34.18, 34.24, z, z + 0.36, M.black);
-    const mat = basic(tex(`cctv_${i}.jpg`));
+    const mat = basic(tex(`cctv_${i}.webp`));
     const s = plane("N", xx + 0.28, 34.246, z + 0.18, 0.52, 0.32, mat);
     CCTV.push(mat);
     act(s, "cctv" + i, `監視器 CAM ${String(i).padStart(2, "0")}`);
@@ -5869,7 +5876,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   box(2.2, 2.8, 34.5, 34.55, 0.76, 1.15, M.black);
   box(2.45, 2.55, 34.42, 34.5, 0.76, 0.95, M.black);
   box(2.38, 2.62, 34.38, 34.52, 0.76, 0.775, M.black);
-  const pcPic = tex("pc.jpg"), pcMat = basic(pcPic);
+  const pcPic = tex("pc.webp"), pcMat = basic(pcPic);
   const pcVid = document.createElement("video");
   CORE2.then(() => { pcVid.src = "assets/pc_tape05.mp4"; });
   pcVid.muted = true;
@@ -5882,7 +5889,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   let pcShowVid = false, pcT = 12;
   pcVid.addEventListener("ended", () => pcSwap(false));
   const CCTV_MEME = true, cctvMemeT = { t: 30, phase: 0 };
-  const cctvTexN = CCTV[1] && CCTV[1].map, cctvTexM = CCTV_MEME ? tex("cctv_2_meme.jpg") : null, cctvTexS = CCTV_MEME ? tex("cctv_2_static.jpg") : null;
+  const cctvTexN = CCTV[1] && CCTV[1].map, cctvTexM = CCTV_MEME ? tex("cctv_2_meme.webp") : null, cctvTexS = CCTV_MEME ? tex("cctv_2_static.webp") : null;
   act(plane("N", 2.5, 34.5612, 0.96, 0.5, 0.32, pcMat), "pc", "電腦螢幕");
   const DESK_OLD0 = root.children.length;
   box(2.1, 2.9, 34.7, 34.85, 0.76, 0.78, M.black);
@@ -5923,7 +5930,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       plane("W", 0.026, y, z, w, h, m, rot);
     };
     {   // 17:49 Matt：原本《海邊的曼徹斯特》的位置改貼 ELANOR 海報（assets/poster_elanor.jpg，512px 約 60KB）
-      const pt = new THREE.TextureLoader().load("assets/poster_elanor.jpg"); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 4;
+      const pt = new THREE.TextureLoader().load("assets/poster_elanor.webp"); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 4;
       const m = std(16777215, 0.8, 0, { map: pt }); m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4;
       plane("W", 0.026, 36.36, 1.76, 0.32, 0.32, m, 0.02);
     }
@@ -6112,7 +6119,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     // 正面圖（一張圖畫完：卡片窗、說明貼紙、投幣器、藍色螢幕、底下招牌），省繪圖次數
     const TC = { S: "#f2c14e", A: "#f07673", B: "#6aa8f0", C: "#7cc77a", D: "#a9a39a" };
     const chips = ["b1.webp", "b2.webp", "b5.webp", "b6.webp", "b9.webp"].map((f) => { const im = new Image(); im.crossOrigin = "anonymous"; CORE.then(() => { im.src = "assets/" + f; }); return im; });   // 12/26 跟貼圖用同一份快取，不再重複下載（省 1.7MB）
-    const winIm = new Image(); CORE.then(() => { winIm.src = "assets/cards/window.jpg"; });
+    const winIm = new Image(); CORE.then(() => { winIm.src = "assets/cards/window.webp"; });
     const fT = canvasTex(512, 1400, () => {});
     const drawFront = () => {
       const g = fT.image.getContext("2d"), w = 512;
@@ -6440,7 +6447,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   plane("W", 0.022, 35.21, 1.405, 0.22, 0.31, std(16777215, 0.9, 0, { map: paperT("緊急聯絡", 6, 2) }));
   const EOTM = [[36.02, 1.77], [35.72, 1.77], [36.02, 1.42], [35.72, 1.42]];
   EOTM.forEach(([y, z], i) => {
-    const p = plane("W", 0.024, y, z, 0.24, 0.3, std(16777215, 0.7, 0, { map: tex(`eotm_${i + 1}.jpg`) }), i % 2 ? -0.025 : 0.02);
+    const p = plane("W", 0.024, y, z, 0.24, 0.3, std(16777215, 0.7, 0, { map: tex(`eotm_${i + 1}.webp`) }), i % 2 ? -0.025 : 0.02);
     act(p, "eotm" + (i + 1), "12月最佳店員");
     const pin = new THREE.Mesh(new THREE.SphereGeometry(0.01, 8, 6), [M.red, M.helmet, M.binder, M.red][i]);
     pin.position.copy(V(0.035, y, z + 0.13));
@@ -6760,6 +6767,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   });
   box(4.83, 4.9, 36, 36.4, 1.35, 1.75, M.keybox);
   box(4.826, 4.83, 36.015, 36.385, 1.365, 1.735, M.black);
+  {   // 2026-12-31 Matt：鑰匙箱＝鬼抓人的開關
+    const hit = plane("E", 4.78, 36.2, 1.56, 0.5, 0.62, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); act(hit, "hunt", "鑰匙箱：鬼抓人");
+    const sT = canvasTex(512, 200, (c, w, h) => { c.fillStyle = "#8e211b"; c.fillRect(0, 0, w, h); c.strokeStyle = "#f1e3c2"; c.lineWidth = 8; c.strokeRect(14, 14, w - 28, h - 28); c.fillStyle = "#fff3d8"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = '900 92px GameSerif, "Noto Serif TC", serif'; c.fillText("鬼抓人", w / 2, 82); c.font = '700 36px GameSans, "Noto Sans TC", sans-serif'; c.fillText("拿走鑰匙就開始", w / 2, 154); });
+    act(plane("E", 4.884, 36.2, 1.87, 0.42, 0.164, std(16777215, 0.55, 0, { map: sT, emissive: 16777215, emissiveMap: sT, emissiveIntensity: 0.35 })), "hunt", "鑰匙箱：鬼抓人");
+  }
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (!(r === 1 && c === 2)) {
     const yy = 36.08 + c * 0.12, zz = 1.68 - r * 0.12;
     box(4.79, 4.826, yy - 3e-3, yy + 3e-3, zz - 3e-3, zz + 3e-3, M.chrome);
@@ -6768,11 +6780,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }
   act(plane("E", 4.877, 35.15, 2.45, 0.28, 0.28, std(16777215, 0.6, 0, { map: clockT })), "clock", "時鐘");
   box(4.88, 4.9, 35, 35.3, 2.3, 2.6, M.black);
-  act(plane("E", 4.882, 34.75, 1.495, 0.58, 0.75, std(16777215, 0.7, 0, { map: tex("egg.jpg") })), "egg", "恭喜荷包蛋海報");
+  act(plane("E", 4.882, 34.75, 1.495, 0.58, 0.75, std(16777215, 0.7, 0, { map: tex("egg.webp") })), "egg", "恭喜荷包蛋海報");
   // 12/26 Matt：《馬鈴薯紳士抽卡機》廣告海報（位置跟 Blender 同步：警衛室西牆、抽卡機旁東牆、服務台下前牆）
-  /* 21:19 博源：排行旁邊的抽卡機海報 A 拿掉 */ // act(plane("W", 0.03, 37.66, 1.45, 0.52, 0.737,   /* 20:47 原本 x 0.006 被牆蓋住看不到 → 往外移，並往置物櫃那邊挪一點，讓出位置給排行 */ std(16777215, 0.65, 0, { map: tex("poster_gacha_a.jpg") })), "gpA", "抽卡機海報（點開看）");
-  { const pB = plane("E", 24.994, 35.65, 1.5, 0.6, 0.85, std(16777215, 0.65, 0, { map: tex("poster_gacha_b.jpg") })); act(pB, "gpB", "抽卡機海報（點開看）");
-    const pC = plane("S", 16.7, 39.994, 1.55, 0.6, 0.85, std(16777215, 0.65, 0, { map: tex("poster_gacha_c.jpg") })); act(pC, "gpC", "抽卡機海報（點開看）"); }
+  /* 21:19 博源：排行旁邊的抽卡機海報 A 拿掉 */ // act(plane("W", 0.03, 37.66, 1.45, 0.52, 0.737,   /* 20:47 原本 x 0.006 被牆蓋住看不到 → 往外移，並往置物櫃那邊挪一點，讓出位置給排行 */ std(16777215, 0.65, 0, { map: tex("poster_gacha_a.webp") })), "gpA", "抽卡機海報（點開看）");
+  { const pB = plane("E", 24.994, 35.65, 1.5, 0.6, 0.85, std(16777215, 0.65, 0, { map: tex("poster_gacha_b.webp") })); act(pB, "gpB", "抽卡機海報（點開看）");
+    const pC = plane("S", 16.7, 39.994, 1.55, 0.6, 0.85, std(16777215, 0.65, 0, { map: tex("poster_gacha_c.webp") })); act(pC, "gpC", "抽卡機海報（點開看）"); }
   const umb = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.85, 10), M.umbrella);
   umb.position.copy(V(4.74, 37.75, 0.44));
   umb.rotation.z = -0.06;
@@ -6797,12 +6809,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       o.visible = false;
     });
   }).catch((e) => console.warn("guard props", e));
-  act(plane("N", 1.12, 34.108, 1.66, 0.66, 0.66, std(16777215, 0.65, 0, { map: tex("poster_choose.jpg") }), -0.035), "zhen", "華元海報：今天要買哪一包");
-  act(plane("N", 3.75, 34.106, 1.65, 0.5, 0.3, std(16777215, 0.7, 0, { map: tex("meme.jpg") })), "meme", "梗圖");
+  act(plane("N", 1.12, 34.108, 1.66, 0.66, 0.66, std(16777215, 0.65, 0, { map: tex("poster_choose.webp") }), -0.035), "zhen", "華元海報：今天要買哪一包");
+  act(plane("N", 3.75, 34.106, 1.65, 0.5, 0.3, std(16777215, 0.7, 0, { map: tex("meme.webp") })), "meme", "梗圖");
   {
     const hP = 0.9 * 841 / 1290, hK = 0.82 * 784 / 1077;
-    act(plane("S", 1.45, 39.978, 1.1 + hP / 2, 0.9, hP, std(16777215, 0.6, 0, { map: tex("poster_potato_pair.jpg") })), "potpair", "馬鈴薯人海報");
-    act(plane("S", 2.43, 39.978, 1.1 + hK / 2, 0.82, hK, std(16777215, 0.6, 0, { map: tex("poster_kali_meme.jpg") })), "kali", "卡力海報");
+    act(plane("S", 1.45, 39.978, 1.1 + hP / 2, 0.9, hP, std(16777215, 0.6, 0, { map: tex("poster_potato_pair.webp") })), "potpair", "馬鈴薯人海報");
+    act(plane("S", 2.43, 39.978, 1.1 + hK / 2, 0.82, hK, std(16777215, 0.6, 0, { map: tex("poster_kali_meme.webp") })), "kali", "卡力海報");
     [[1.07, 1.1 + hP], [1.83, 1.1 + hP], [2.09, 1.1 + hK], [2.77, 1.1 + hK]].forEach(([x, z], i) => {
       const t = plane("S", x, 39.975, z - 0.01, 0.09, 0.035, std(14273689, 0.8));
       t.rotateZ(i % 2 ? -0.35 : 0.35);
@@ -7214,23 +7226,23 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   let toastT;
   const VIEWS = {
     yanbaad: ["assets/poster_yanba.webp", "大包出擊，蚵不容緩。——代言貓：顏巴"],   // 12/27 01:35 警衛室櫃子上面的顏巴廣告
-    pc: ["assets/pc.jpg", "桌上電腦：諾～拿去用！"],
-    egg: ["assets/egg.jpg", "恭喜荷包蛋洋芋片登陸韓國超商"],
-    gpA: ["assets/poster_gacha_a.jpg", "海報：馬鈴薯紳士抽卡機", "gent:posterA"],
-    gpB: ["assets/poster_gacha_b.jpg", "海報：你集滿了嗎？", "gent:posterB"],
-    gpC: ["assets/poster_gacha_c.jpg", "海報：它也在收集你。", "gent:posterC"],
-    zhen: ["assets/poster_choose.jpg", "選擇困難症患者的日常：今天要買哪一包…"],
-    meme: ["assets/meme.jpg", "哇看看都幾點了"],
-    potpair: ["assets/poster_potato_pair.jpg", "馬鈴薯人"],
-    kali: ["assets/poster_kali_meme.jpg", "卡力好棒學學卡力"],
-    eotm1: ["assets/eotm_1.jpg", "12月最佳店員"],
-    eotm2: ["assets/eotm_2.jpg", "12月最佳店員"],
-    eotm3: ["assets/eotm_3.jpg", "12月最佳店員"],
-    eotm4: ["assets/eotm_4.jpg", "12月最佳店員"]
+    pc: ["assets/pc.webp", "桌上電腦：諾～拿去用！"],
+    egg: ["assets/egg.webp", "恭喜荷包蛋洋芋片登陸韓國超商"],
+    gpA: ["assets/poster_gacha_a.webp", "海報：馬鈴薯紳士抽卡機", "gent:posterA"],
+    gpB: ["assets/poster_gacha_b.webp", "海報：你集滿了嗎？", "gent:posterB"],
+    gpC: ["assets/poster_gacha_c.webp", "海報：它也在收集你。", "gent:posterC"],
+    zhen: ["assets/poster_choose.webp", "選擇困難症患者的日常：今天要買哪一包…"],
+    meme: ["assets/meme.webp", "哇看看都幾點了"],
+    potpair: ["assets/poster_potato_pair.webp", "馬鈴薯人"],
+    kali: ["assets/poster_kali_meme.webp", "卡力好棒學學卡力"],
+    eotm1: ["assets/eotm_1.webp", "12月最佳店員"],
+    eotm2: ["assets/eotm_2.webp", "12月最佳店員"],
+    eotm3: ["assets/eotm_3.webp", "12月最佳店員"],
+    eotm4: ["assets/eotm_4.webp", "12月最佳店員"]
   };
   Object.assign(VIEWS, GR_ANIM.views || {});
   const CAMN = ["飲料走道", "華元專區", "鮮食冷藏櫃", "零食冷藏櫃", "飲料櫃", "倉庫"];
-  for (let i = 1; i <= 6; i++) VIEWS["cctv" + i] = [`assets/cctv_${i}.jpg`, `監視器 CAM ${String(i).padStart(2, "0")}・${CAMN[i - 1]}`];
+  for (let i = 1; i <= 6; i++) VIEWS["cctv" + i] = [`assets/cctv_${i}.webp`, `監視器 CAM ${String(i).padStart(2, "0")}・${CAMN[i - 1]}`];
   let viewing = false;
   $("view").addEventListener("click", closeView);
   $("viewGo").addEventListener("click", (e) => { e.stopPropagation(); const u = e.currentTarget.dataset.link; if (!u) return; try { stat("click", "gacha_game_" + e.currentTarget.dataset.k); } catch (_) {} if (u.startsWith("gent:")) { closeView(); GENT.open(u.slice(5)); return; } window.open(u, "_blank", "noopener"); });
@@ -7716,8 +7728,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   const XMAS_DECO = false;   // 2026-12-23 Matt：聖誕樹、燈串、禮物都拿掉（要放回來改成 true）
   const STALL_MEMES = true;
   const STALL_MEME_LIST = {
-    WC_Door_1: [["meme_wc_1.jpg", 640 / 611, 1.52], ["meme_wc_4.jpg", 640 / 407, 1.06]],
-    WC_Door_3: [["meme_wc_5.jpg", 1, 1.55]]
+    WC_Door_1: [["meme_wc_1.webp", 640 / 611, 1.52], ["meme_wc_4.webp", 640 / 407, 1.06]],
+    WC_Door_3: [["meme_wc_5.webp", 1, 1.55]]
   };
   const WAREHOUSE_DETAILS = true;
   const WALL_DETAILS = true, WC_STANDEE = true, REST_DETAILS = true, WC_DETAILS = true, GUARD_DETAILS = true, FLOOR_GUIDES = true, YANBA_AD = true;
@@ -7857,7 +7869,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.castShadow = false;
       scene.add(m); act(m, "nugget", "雞腿"); ACTMESH.push(m);
     }).catch((e) => console.warn("chicken", e));
-    const tx = new THREE.TextureLoader().load("assets/chick_sign.jpg"); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    const tx = new THREE.TextureLoader().load("assets/chick_sign.webp"); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
     const cx = 14, Y = 1.5, metal = new THREE.MeshStandardMaterial({ color: 0x9aa3a8, metalness: 0.8, roughness: 0.35 });
     for (const [z, ry] of [[-8.345, 0], [-8.355, Math.PI]]) {
       const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }));
@@ -7919,8 +7931,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   const YS = { list: [], cand: null, solids: [] };
   function makeYushu() {
     if (!YS.front) {
-      const tf = new THREE.TextureLoader().load("assets/yushu_standee.png"); tf.colorSpace = THREE.SRGBColorSpace; tf.anisotropy = 4;
-      const tb = new THREE.TextureLoader().load("assets/yushu_back.png"); tb.colorSpace = THREE.SRGBColorSpace;
+      const tf = new THREE.TextureLoader().load("assets/yushu_standee.webp"); tf.colorSpace = THREE.SRGBColorSpace; tf.anisotropy = 4;
+      const tb = new THREE.TextureLoader().load("assets/yushu_back.webp"); tb.colorSpace = THREE.SRGBColorSpace;
       YS.front = new THREE.MeshStandardMaterial({ map: tf, alphaTest: 0.5, roughness: 0.7 });
       YS.back = new THREE.MeshStandardMaterial({ map: tb, alphaTest: 0.5, roughness: 0.95 });
       YS.geo = new THREE.PlaneGeometry(1.22, 1.55); YS.geo.translate(0, 0.775, 0);
@@ -8263,12 +8275,12 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
         if (/^WD_banner_sale/.test(m.name || "") && m.map && !m.map.userData._bn) {
           m.map.userData._bn = 1; const im = new Image();
           im.onload = () => { if (m.map.isCompressedTexture) { const o = m.map, t = new THREE.Texture(im); t.colorSpace = o.colorSpace; t.flipY = o.flipY; t.wrapS = o.wrapS; t.wrapT = o.wrapT; t.anisotropy = o.anisotropy; t.channel = o.channel; t.repeat.copy(o.repeat); t.offset.copy(o.offset); m.map = t; o.dispose(); } m.map.image = im; m.map.needsUpdate = true; };
-          im.src = "assets/banner_sale.png";
+          im.src = "assets/banner_sale.webp";
         }
         if (BOARD_CARDS && /^Poster_Board_Warehouse/.test(m.name || "") && m.map && !m.map.userData._cards) {
           m.map.userData._cards = 1; const im = new Image();
           im.onload = () => { if (m.map.isCompressedTexture) { const o = m.map, t = new THREE.Texture(im); t.colorSpace = o.colorSpace; t.flipY = o.flipY; t.wrapS = o.wrapS; t.wrapT = o.wrapT; t.anisotropy = o.anisotropy; t.channel = o.channel; t.repeat.copy(o.repeat); t.offset.copy(o.offset); m.map = t; o.dispose(); } m.map.image = im; m.map.needsUpdate = true; };
-          CORE.then(() => { im.src = "assets/bulletin_board_cards.jpg"; });
+          CORE.then(() => { im.src = "assets/bulletin_board_cards.webp"; });
         }
       });
     });
@@ -8375,8 +8387,16 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       });
     }
     scene.add(g.scene);
+    g.scene.updateMatrixWorld(true);
+    g.scene.traverse((o) => {
+      if (!o.isMesh || o.material?.name !== "Counter_Teal" || !/^Checkout_[12]$/.test(o.parent?.name || "")) return;
+      const p0 = o.geometry.attributes.position, b = new THREE.Box3().setFromObject(o), v = new THREE.Vector3(), inv = o.matrixWorld.clone().invert(), out = new Float32Array(p0.count * 3), mid = (k) => (b.min[k] + b.max[k]) / 2;
+      const X = [b.max.x - 1.02, b.max.x + 0.01], Y = [0.004, 0.13], Z = [b.min.z - 0.015, b.max.z + 0.015];
+      for (let i = 0; i < p0.count; i++) { v.fromBufferAttribute(p0, i).applyMatrix4(o.matrixWorld); v.set(X[+(v.x > mid("x"))], Y[+(v.y > mid("y"))], Z[+(v.z > mid("z"))]).applyMatrix4(inv); v.toArray(out, i * 3); }
+      const q = o.geometry.clone(); q.setAttribute("position", new THREE.BufferAttribute(out, 3)); q.computeBoundingBox(); q.computeBoundingSphere(); o.geometry = q;
+      o.material = new THREE.MeshStandardMaterial({ color: 0x1f4a3a, roughness: 0.8, name: "Counter_Kick" });
+    });
     {
-      g.scene.updateMatrixWorld(true);
       let cup = null;
       const pens = [];
       g.scene.traverse((o) => {
@@ -8572,6 +8592,17 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   ];
   let jokeLast = -1;
   $("tasks").addEventListener("click", closeView);
+  const huntSet = (on) => { HUNT = on; dead = false; viewing = false; $("huntUI").style.display = "none"; stat("click", on ? "hunt_on" : "hunt_off"); try { statObj().mode = on ? "hunt" : "roam"; } catch (_) {} newRound(false); };
+  const huntAsk = () => {
+    if (dead) return; const u = $("huntUI"); try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {} vx = vy = 0;
+    u.querySelector("h3").textContent = HUNT ? "要把鑰匙掛回去嗎？" : "鬼抓人";
+    u.querySelector("p").innerHTML = HUNT ? "掛回去，馬鈴薯人就會離開。<br>找到的零食不算數，可以繼續自由逛。" : "拿走這串鑰匙，<b>馬鈴薯人就會進到店裡</b>。<br>找齊 3 包指定的零食，帶回警衛室就贏。<br>被他抓到，零食會掉回貨架上。";
+    $("huntGo").textContent = HUNT ? "掛回去" : "拿走鑰匙，開始"; $("huntNo").textContent = HUNT ? "繼續玩" : "先不要";
+    u.style.display = "grid"; viewing = "hunt"; sfx.click();
+  };
+  $("huntGo").onclick = (e) => { e.stopPropagation(); huntSet(!HUNT); };
+  $("huntNo").onclick = (e) => { e.stopPropagation(); $("huntUI").style.display = "none"; viewing = false; };
+  ["touchstart", "touchmove", "touchend", "pointerdown", "mousedown", "click"].forEach((ev) => $("huntUI").addEventListener(ev, (e) => e.stopPropagation(), { passive: true }));
   $("fortune").addEventListener("click", closeView);
   $("gacha").addEventListener("click", closeView);
   const POT = buildPotato();
@@ -8658,7 +8689,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }).catch(() => {
   });
   const singPatrol = makeSinger("assets/potato_sing.mp3", 1.2, 1.5, 1.2, 1.7), singNear = makeSinger("assets/potato_near.mp3", 0.2, 0.3, 1.4);
-  let roundT0 = 0, stunN = 0, caughtN = 0, SAFE_MODE = false, LAST_LOOK = 0;
+  let roundT0 = 0, stunN = 0, caughtN = 0, SAFE_MODE = false, HUNT = false /* 鬼抓人：只有拿了鑰匙才開 */, LAST_LOOK = 0;
   // 2026-12-23 我怕怕模式：馬鈴薯人到處唱收音機裡的歌（隨機），頭上有音符
   var SING = { el: null, g: null, pan: null, lp: null, idx: -1, spr: null, tex: null, off: null, t: 0 };
   function singPick() {
@@ -9175,7 +9206,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (ANOM_FORCE && !ANOM.forced) { ANOM.forced = true; force = ANOM_FORCE; ANOM.t = ANOM_EVERY; }
     if (!force && Math.random() >= ANOM_P) return;
     if (force) { ANOM.relax = true; try { anomStart(force); } finally { ANOM.relax = false; } return; }
-    const pool = Object.keys(ANOM_EV).map(Number).filter((id) => { const e = ANOM_EV[id]; return !ANOM_OFF.includes(id) && !ANOM.used.includes(id) && !(SAFE_MODE && e.scary) && !(!SAFE_MODE && e.safeOnly); }).sort(() => Math.random() - 0.5);
+    const pool = Object.keys(ANOM_EV).map(Number).filter((id) => { const e = ANOM_EV[id]; return !ANOM_OFF.includes(id) && !ANOM.used.includes(id) && !(!HUNT && e.scary) && !(HUNT && e.safeOnly); }).sort(() => Math.random() - 0.5);
     for (const id of pool) if (anomStart(id)) break;
   }
   // 19:13 Matt：小丑鼻子販賣機小小聲播陰森版〈Bouncing Clown March〉（壓低 0.8 倍、單聲道 32kbps、加一點抖音和回音），越靠近越清楚、隔牆變悶
@@ -10638,7 +10669,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (started && PZ.on && PZ.state === "chase") { toast("現在不是釣魚的時候！"); return; }
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}   // 電腦版：先放開滑鼠才按得到按鈕
     if (!FISH.el) fiBuild();
-    fiLoad(); if (!FISH.pot) { FISH.pot = new Image(); FISH.pot.src = "assets/title_potato.png"; }   // 開始畫面用過的圖，不用另外下載
+    fiLoad(); if (!FISH.pot) { FISH.pot = new Image(); FISH.pot.src = "assets/title_potato.webp"; }   // 開始畫面用過的圖，不用另外下載
     stat("fish", "open"); FISH.opT = performance.now();
     FISH.on = true; FISH.runs = 0; FISH.thrt = 0; FISH.best = fiBest(); FISH.el.style.display = "block"; viewing = "fish"; fiBtn("離開", false); fiFit(); fiIntro(); FISH.last = performance.now(); cancelAnimationFrame(FISH.raf); FISH.raf = requestAnimationFrame(fiLoop);
   }
@@ -10898,7 +10929,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   if (CHOP_ON) { chBoardDraw(); setTimeout(() => { chLoad(); chBoardLoad(); }, 7000); }
   function chOpen() {
     if (!CHOP_ON || CHOP.on || FISH.on) return; if (started && PZ.on && PZ.state === "chase") { toast("現在不是切菜的時候！"); return; }
-    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {} if (!CHOP.el) chBuild(); chLoad(); if (!FISH.pot) { FISH.pot = new Image(); FISH.pot.src = "assets/title_potato.png"; }
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {} if (!CHOP.el) chBuild(); chLoad(); if (!FISH.pot) { FISH.pot = new Image(); FISH.pot.src = "assets/title_potato.webp"; }
     if (Date.now() - CB.t > 15e3) chBoardLoad(); stat("chop", "open"); CHOP.opT = performance.now(); CHOP.runs = 0; CHOP.on = true; CHOP.el.style.display = "block"; viewing = "chop"; $("chX").textContent = "離開"; chFit(); chIntro(); CHOP.last = performance.now(); cancelAnimationFrame(CHOP.raf); CHOP.raf = requestAnimationFrame(chLoop);
   }
   function chClose(fromView) {
@@ -11151,14 +11182,14 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       }
       if (window.GUIDEPAD) GUIDEPAD.glow(now);
       const chase = PZ.on && PZ.state === "chase", on = started && !dead && !v && grid;
-      const all = TASK.length && TASK.every((t) => t.got), show = on && tg && !chase && !all, safe = on && inSafe(pos.x, pos.z);
-      if (on && !tg && !chosen && !safe && !seen.bag && L[0].k === "bag" && !got()) set(L[0]);   // 沒選就走出警衛室的新玩家：照舊先指福袋
+      const all = TASK.length && TASK.every((t) => t.got), show = on && tg && !chase && !all && !HUNT, safe = on && inSafe(pos.x, pos.z);
+      if (!HUNT && on && !tg && !chosen && !safe && !seen.bag && L[0].k === "bag" && !got()) set(L[0]);   // 沒選就走出警衛室的新玩家：照舊先指福袋
       if (on && tg && (tryT -= dt) <= 0) {   // 走偏太遠就從現在的位置重畫
         tryT = 0.5; if (!P.length || safe !== wasSafe && safe) lay(); else { const d = Math.min(...P.map((p) => Math.hypot(p[0] - pos.x, p[1] - pos.z))); farT = d > (safe ? 1.8 : 4.5) ? farT + 0.5 : 0; if (farT >= 1.5) { farT = 0; lay(); } } wasSafe = safe;
       }
       ar.visible = !!(show && P.length); if (ar.visible) m.emissiveIntensity = 0.2 + Math.sin(now / 300) * 0.1;
       const near = tg ? Math.hypot(pos.x - tg.sg[0], pos.z - tg.sg[1]) : 9; halo.visible = !!(show && near > (tg.room ? 1 : 2.2)); if (halo.visible) { const k = Math.max(1, Math.min(1.7, near / 6)), s = (tg.room ? 0.62 : 1) * (1.35 + Math.sin(now / 260) * 0.09) * k; halo.scale.set(s, s, 1); halo.position.copy(V(tg.sg[0], tg.sg[1], tg.sg[2] + (k - 1) * 0.3)); halo.material.rotation = now / 2600; }
-      if (show && !safe) legT += dt; if (tg && show) { const tx = safe && !tg.room ? "走出門，跟著地上的箭頭走！" : tg.say; if (bar.textContent !== tx) { bar.textContent = tx; if (!safe) barT = 0; } } const tip = on && !tg && !chosen && safe && padT < 9 && !all; if (tip) { padT += dt; if (bar.textContent !== TIP) { bar.textContent = TIP; bar.style.background = "#0b1a25f2"; bar.style.borderColor = "#8fc4dc"; } } const bo = tip || show && near > (tg.room ? 1.2 : 3) && barT < 14 && !(window.SCOOP && SCOOP.calm()); if (bo && !tip) barT += dt; const op = bo ? "1" : "0"; if (bar.style.opacity !== op) bar.style.opacity = op;
+      if (show && !safe) legT += dt; if (tg && show) { const tx = safe && !tg.room ? "走出門，跟著地上的箭頭走！" : tg.say; if (bar.textContent !== tx) { bar.textContent = tx; if (!safe) barT = 0; } } const tip = !HUNT && on && !tg && !chosen && safe && padT < 9 && !all; if (tip) { padT += dt; if (bar.textContent !== TIP) { bar.textContent = TIP; bar.style.background = "#0b1a25f2"; bar.style.borderColor = "#8fc4dc"; } } const bo = tip || show && near > (tg.room ? 1.2 : 3) && barT < 14 && !(window.SCOOP && SCOOP.calm()); if (bo && !tip) barT += dt; const op = bo ? "1" : "0"; if (bar.style.opacity !== op) bar.style.opacity = op;
     };
     addEventListener("message", (e) => { const d = e.data; if (!d || d.guide !== "next" || e.source === window || !L.some((g) => g.v === viewing)) return; want = true; stat("click", "gd_next"); });
     window.GUIDE = { tick, calm: () => !!(tg && started && !viewing && legT < (chosen ? 120 : 60) && (chosen || !got())), hash: (k) => { const n = nextOf(k); return n ? "-nx_" + n.k : ""; }, L, seen, pick: (k) => { const g = L.find((x) => x.k === k); if (!g) return; set(g); chosen = true; stat("click", "gd_pad_" + k); }, get s() { return { tg: tg && tg.k, P, legT, seen, bar: bar.style.opacity, t: bar.textContent }; } };   // calm：在平板選好以後，去的路上馬鈴薯人不出現（最多 120 秒）；沒選、照舊指福袋的那一趟最多 60 秒
