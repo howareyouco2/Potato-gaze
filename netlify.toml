@@ -1,3 +1,16 @@
 [build]
   publish = "."
   functions = "netlify/functions"
+
+# 2026-12-31 馬鈴薯紳士抽卡機併進遊戲（gent/）。存檔、對手、業績榜沿用抽卡機原本的伺服器，兩邊是同一份資料
+[[redirects]]
+  from = "/api/gc/*"
+  to = "https://wondrous-torrone-51c246.netlify.app/api/:splat"
+  status = 200
+  force = true
+
+# 第二輯塔羅的卡圖：1/8 開賣後才會用到，直接拿抽卡機網站那一份
+[[redirects]]
+  from = "/gent/cards/*"
+  to = "https://wondrous-torrone-51c246.netlify.app/cards/:splat"
+  status = 200
