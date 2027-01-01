@@ -1,5 +1,6 @@
 // 2027-01-01 廁所大亂鬥排行榜。資料都放在 br/ 底下。
 // GET ?limit=10：本月榜；加 &day=1：今天的同題榜。每台裝置只留最好的一筆。
+// POST {fix:1, s, f, name, own, pid}：補登第一版誤擋的成績（只到 2027-01-08），一律做記號 q:2。
 // POST {start:1, day}：開打領號碼牌（一般 30 天內有效，可以隔天接著打；同題 2 天）。POST {token, s, f, k, c, sec, name, own, pid}：交成績。
 // 真的打出來的高分不能刪：可疑的只做記號（q:1），只有根本不可能的資料才退件。
 import { randomUUID } from "node:crypto";
@@ -8,9 +9,10 @@ import { json, store, cleanName, twDate, twMonth } from "../lib/board.mjs";
 const pad = (n, w) => String(n).padStart(w, "0"), MAX = 99999999, TOP = 99999999999, DAY = 864e5;
 // 本月榜：先比打到第幾場，同場次再比分數。今日同題：比分數。同分先到的在前面
 const val = (s, f, day) => day ? s : f * 1e8 + s;
-// 分數＝每贏一場 場次×300＋最多 660，再加打斷大招每次最多 30
-const cap = (f, c) => 150 * f * (f + 1) + 660 * f + 30 * c;
-const okRun = (s, f, k, c, sec) => [s, f, k, c, sec].every(Number.isSafeInteger) && s >= 0 && s < MAX && f >= 1 && f <= 500 && k >= 0 && k <= 1e6 && c >= 0 && c <= 1e5 && sec >= 0 && s <= cap(f, c);
+// 分數＝每贏一場 場次×300＋最多 660、打斷大招每次最多 30、賣掉一包 8～38（頭目再加 300）、拆掉一座 150
+// 2027-01-01 18:39 Matt 打完被擋：第一版漏算賣零食和拆箱子，真的成績也被退。現在 cap 只用來做記號，超過兩倍多才算不可能
+const cap = (f, c, k) => 150 * f * (f + 1) + 660 * f + 30 * c + 38 * k + 300 * (f + 3) + 450 * (f + 2);
+const okRun = (s, f, k, c, sec) => [s, f, k, c, sec].every(Number.isSafeInteger) && s >= 0 && s < MAX && f >= 1 && f <= 500 && k >= 0 && k <= 1e6 && c >= 0 && c <= 1e5 && sec >= 0 && s <= cap(f, c, k) * 2 + 20000;
 
 async function top(st, base, n) {
   const { blobs } = await st.list({ prefix: base });
@@ -36,6 +38,15 @@ export default async (req) => {
       await st.setJSON("br/r/" + token, { t: now, d: b.day ? twDate(now) : "", used: false });
       return json({ token });
     }
+    if (b.fix) {
+      const [s, f] = [b.s, b.f].map(Number), pid = String(b.pid || "").replace(/[^\w-]/g, "").slice(0, 32);
+      if (now > Date.parse("2027-01-09T00:00:00+08:00") || pid.length < 8 || !okRun(s, f, f * 45, f * 15, 0)) return json({ error: "補登不了" }, 400);
+      const per = "2027-01", pk = `br/p/${per}/${pid}`, prev = await st.get(pk, { type: "json" }), v = val(s, f, 0);
+      if (prev && prev.p >= v) return json({ ok: true, improved: false });
+      const { name } = cleanName(b.name), key = `${pad(TOP - v, 11)}-${pad(now, 14)}-${pid}`, rec = { name, p: v, s, f, n: 0, c: 0, sec: 0, date: twDate(now), k: key, q: 2 };
+      await st.setJSON(`br/m/${per}/${key}`, rec); await st.setJSON(pk, rec); if (prev && prev.k) await st.delete(`br/m/${per}/${prev.k}`);
+      return json({ ok: true, improved: true });
+    }
     const token = String(b.token || "").replace(/\W/g, "").slice(0, 40);
     if (!token) return json({ error: "這輪沒有號碼牌" }, 400);
     const run = await st.get("br/r/" + token, { type: "json" });
@@ -46,7 +57,7 @@ export default async (req) => {
     const pid = String(b.pid || "").replace(/[^\w-]/g, "").slice(0, 32);
     if (pid.length < 8) return json({ error: "pid" }, 400);
     await st.setJSON("br/r/" + token, { ...run, used: true });
-    const odd = (now - run.t) / 1000 < sec * 0.9 - 5 || sec < (f - 1) * 15 || c > sec ? 1 : 0;
+    const odd = (now - run.t) / 1000 < sec * 0.9 - 5 || sec < (f - 1) * 15 || c > sec || s > cap(f, c, k) ? 1 : 0;
     const { name, renamed } = cleanName(b.name), per = run.d || twMonth(now), P = run.d ? "br/dp/" : "br/p/", M = run.d ? "br/d/" : "br/m/";
     const pk = `${P}${per}/${pid}`, prev = await st.get(pk, { type: "json" });
     let key = prev && prev.k, improved = false;
