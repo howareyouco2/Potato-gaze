@@ -613,18 +613,18 @@ body.tc #list{top:calc(98px + env(safe-area-inset-top))}
 <script>/* 12/28 帳號A：開始畫面跑馬燈。抓地盤戰（本週領先、上週冠軍）和御用鏟屎官第一名；抓不到就留預設那句 */
 (function(){var CN={oy:"蚵仔煎",egg:"荷包蛋",sq:"真魷味",etc:"其他聯盟"},L=[];
 /* 2026-12-30 Matt：每次都看到同一段就走了 → 每次打開從下一則開始，而且字一開始就在畫面上，不用等它跑進來 */
-var K="pgNews",S={i:-1},FIX=["冷凍櫃的鹹蔬餅又想溜下班了","服務台缺人塞福袋，兩個一樣的會變大","大魚缸今晚釣得到真魷味","顏巴今天也在警衛室等你","1 月 1 日開始選本月最佳員工"],now=Date.now(),cur="",drawn=0;
+var K="pgNews",S={i:-1},FIX=["冷凍櫃的鹹蔬餅又想溜下班了","服務台缺人塞福袋，兩個一樣的會變大","大魚缸今晚釣得到真魷味","廁所的清潔工具櫃一直砰砰響，敲門就能加入","顏巴今天也在警衛室等你","1 月 1 日開始選本月最佳員工"],now=Date.now(),cur="",drawn=0;
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(_){}S.i=(+S.i||0)+1;
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(_){}}
 function mix(N){var o=[],a=N.slice(),b=FIX.slice();while(a.length||b.length){if(a.length)o.push(a.shift());if(b.length)o.push(b.shift())}return o}
 function put(N){var el=document.getElementById("newsTickT");if(!el)return;var A=mix(N),k=S.i%A.length;if(drawn&&A.indexOf(cur)>=0)k=A.indexOf(cur);cur=A[k];var t="★　"+A.slice(k).concat(A.slice(0,k)).join("　★　")+"　";el.textContent="";for(var c=0;c<2;c++){var e=document.createElement("span");e.textContent=t;if(c)e.setAttribute("aria-hidden","true");el.appendChild(e)}el.style.animationDuration=Math.max(20,Math.round(t.length*.3))+"s";drawn=1}
 save();put(S.t&&now-S.t<432e5&&S.L?S.L:[]);
 function get(u){return fetch(u,{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
-Promise.all([get("api/duel?brief=1"),get("api/scoop?limit=1")]).then(function(a){var d=a[0],s=a[1];
+Promise.all([get("api/duel?brief=1"),get("api/scoop?limit=1"),get("api/brawl?limit=1")]).then(function(a){var d=a[0],s=a[1],w=a[2];
 if(d&&d.lead&&d.lead.id)L.push("地盤戰本週領先："+(CN[d.lead.id]||"")+(d.lead.mvp?"（貢獻王 "+d.lead.mvp.name+"）":""));
 if(d&&d.champ&&d.champ.week&&d.champ.week.id)L.push("上週地盤冠軍："+(CN[d.champ.week.id]||"")+(d.champ.week.mvp?"，MVP "+d.champ.week.mvp.name:""));
 if(d&&d.champ&&d.champ.month&&d.champ.month.id)L.push("上個月地盤冠軍："+(CN[d.champ.month.id]||""));
-if(s&&s.list&&s.list[0])L.push("本月御用鏟屎官："+s.list[0].name+"（"+(s.list[0].ms/1000).toFixed(2)+" 秒）");
+if(s&&s.list&&s.list[0])L.push("本月御用鏟屎官："+s.list[0].name+"（"+(s.list[0].ms/1000).toFixed(2)+" 秒）");if(w&&w.list&&w.list[0])L.push("廁所大亂鬥本月第一："+w.list[0].name+"（打到第 "+(+w.list[0].f)+" 場）");
 if(L.length){S.L=L;S.t=now;save();put(L)}})})();</script>
 <script>/* 00:56 啟動錯誤直接顯示在載入文字上，方便除錯 */
 (function(){function show(m){try{var l=document.getElementById("load");if(l){l.textContent="錯誤："+m;l.style.color="#ff8080";}}catch(_){}}
@@ -11046,6 +11046,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const k = document.createElement("canvas"); k.width = 512; k.height = 384; { const g = k.getContext("2d"), p = () => { g.beginPath(); g.roundRect(24, 24, 464, 262, 34); g.moveTo(196, 284); g.lineTo(256, 360); g.lineTo(316, 284); }; g.lineJoin = "round"; p(); g.lineWidth = 26; g.strokeStyle = "#2a1c0e"; g.stroke(); g.fillStyle = "#b9231d"; p(); g.fill(); g.lineWidth = 6; g.strokeStyle = "#f6d98a"; g.beginPath(); g.roundRect(40, 40, 432, 230, 24); g.stroke(); g.textAlign = "center"; g.fillStyle = "#ffe9b0"; g.font = `bold 44px ${FI_F}`; g.fillText("廁所小遊戲", 256, 102); g.lineWidth = 12; g.strokeStyle = "#4a0f0a"; g.fillStyle = "#fff6dc"; g.font = `900 92px ${SE}`; g.strokeText("大亂鬥", 256, 218); g.fillText("大亂鬥", 256, 218); }
     const kT = new THREE.CanvasTexture(k); kT.colorSpace = THREE.SRGBColorSpace; const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: kT, transparent: true, depthWrite: false, fog: false })); scene.add(sg);
     const sg2 = new THREE.Sprite(sg.material); sg2.visible = false; scene.add(sg2);   // 廁所門口外面也有一塊，從走道就知道裡面有遊戲
+    // 2027-01-01 第一版排行榜把真的成績擋掉：進遊戲後自動把這支手機上最好的一筆補登一次（1/8 前）
+    const fixR = async () => { try { if (localStorage.getItem("royfix") || Date.now() > 1799424000000) return; const L = JSON.parse(localStorage.getItem("royrank") || "[]").filter((v) => v && v.s > 0 && v.f > 0).sort((a, b) => b.f - a.f || b.s - a.s); if (!L.length) return; let n = "", p = ""; n = localStorage.getItem("nightshift_name") || L[0].n || ""; p = scPid(); const r = await fetch("api/brawl", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ fix: 1, s: L[0].s, f: L[0].f, name: n, pid: p }) }); if (r.ok) { localStorage.setItem("royfix", "1"); bLoad(); } } catch (_) {} };
+    CORE2.then(() => setTimeout(fixR, 6000));
     let box1 = null, wn = null, t0 = 0, vol = 0.9, next = 2, bang = 0, amp = 1, knk = 0;
     const thud = (v) => { try { sfx.noise(0.13, 50, 210, v, 1); } catch (_) {} };
     const tick = (now, dt) => {
