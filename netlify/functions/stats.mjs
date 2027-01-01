@@ -53,6 +53,10 @@ export default async (req, context) => {
     // 12/30 鹹蔬餅別想溜。tdG 每局＝[模式 0一般 1怕怕, 結果 0關店 1中途離開, 秒, 第幾波, 剁幾隻, 親手剁, 傳說卡, 遇過幾種, 最高等級, 幀數]
     td: MAP(b.td, 14, 9999), tdS: NUM(b.tdS, 36000),
     tdG: (Array.isArray(b.tdG) ? b.tdG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 10 }, (_, i) => NUM(g[i], 99999))),
+    // 2027-01-01 廁所大亂鬥。brG 每局＝[結果 0打完 1中途離開, 秒, 第幾場, 分數, 賣掉幾包, 出牌數, 同題, 打斷大招, 牌組張數, 幀數, 輸在哪種場 1拆箱 2三台 3盲箱 4推車, 是不是頭目場, 流派 1速攻 2人海 3加班]
+    // br：open/knock/start/again/day/reg/regauto/regfail/board/boardday/wall/book/shopv/albv/golv/fresh/retry/next、p_卡＝選卡、d_卡＝丟卡、buy_＝福利社。ent＝[標題準備花幾毫秒, 按開始後等幾毫秒, 進場最卡的一格幾毫秒]
+    br: MAP(b.br, 160, 9999), brS: NUM(b.brS, 36000), brLd: NUM(b.brLd, 120000), ent: [0, 1, 2].map((i) => NUM(Array.isArray(b.ent) ? b.ent[i] : 0, 60000)),
+    brG: (Array.isArray(b.brG) ? b.brG : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 13 }, (_, i) => NUM(g[i], 9999999))),
     // 12/30 真魷味釣場。f2G 每局＝[模式 0一般 1怕怕, 結果 0用完愛心 1中途收攤, 秒, 總分, 第幾竿, 幾件, 被撲幾次, 最長連釣, 圖鑑數, 幀數]
     f2: MAP(b.f2, 14, 9999), f2S: NUM(b.f2S, 36000),
     f2G: (Array.isArray(b.f2G) ? b.f2G : []).slice(0, 40).filter(Array.isArray).map((g) => Array.from({ length: 10 }, (_, i) => NUM(g[i], i === 3 ? 9e9 : 99999))),

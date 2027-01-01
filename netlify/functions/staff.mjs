@@ -18,6 +18,7 @@ const GAMES = [
   { id: "fish", from: "2027-01", m: "f2/m/", p: "f2/p/" },
   { id: "scoop", from: "2027-01", m: "sc/m/", p: "sc/p/", re: /^\d+-(.+)$/ },
   { id: "duel", from: "2027-01" },
+  { id: "brawl", from: "2027-02", m: "br/m/", p: "br/p/" },   // 廁所大亂鬥：1 月中上架，2 月開始算
 ];
 const gamesOf = (month) => { const L = GAMES.filter((g) => g.from <= month); return L.length ? L : GAMES.filter((g) => g.from === START); };
 const clean = (p) => String(p || "").replace(/[^\w-]/g, "").slice(0, 32);
