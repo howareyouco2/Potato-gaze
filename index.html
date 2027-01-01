@@ -243,7 +243,7 @@ body.oneHand.leftHand #btns{left:auto;right:14px;direction:rtl}
   const GOSSIP = [["店長八卦", "店長說他從不吃洋芋片，但他的垃圾桶裡都是空包裝。"], ["店長八卦", "店長每次經過冷凍區，都會跟魷魚打招呼。"], ["店長八卦", "聽說店長的抽屜裡，鎖著一頂黑色圓帽。"], ["店長八卦", "店長最怕的不是小偷，是盤點。"], ["店長八卦", "店長說今年跨年夜，你還是要值班。"],
     ["顏巴小知識", "顏巴臉上有一塊胎記，那是牠的簽名。"], ["顏巴小知識", "顏巴上完廁所從來不埋，這是牠的態度。"], ["顏巴小知識", "顏巴突然炸毛，代表附近有東西。"], ["顏巴小知識", "顏巴最喜歡的味道是真魷味。"], ["顏巴小知識", "顏巴對鏟屎的速度很有要求。"],
     ["夜班守則", "走路要慢，跑步會被聽見。"], ["夜班守則", "躲進櫃子時，記得關手電筒。"], ["夜班守則", "警衛室是安全的。大概。"], ["夜班守則", "三包指定的零食帶回警衛室就能下班。"], ["夜班守則", "腳步聲突然停下來的時候，不要回頭。"],
-    ["店員傳聞", "前一班的人說，貨架後面有人在唱歌。"], ["店員傳聞", "自動門半夜會自己打開，然後說「歡迎光臨」。"], ["店員傳聞", "倉庫的紙箱，有時候會咕嚕咕嚕叫。"], ["店員傳聞", "監視器拍到一個戴帽子的身影，但店裡沒有人戴帽子。"],
+    ["店員傳聞", "前一班的人說，貨架後面有人在唱歌。"], ["店員傳聞", "自動門半夜會自己打開，然後說「歡迎光臨」。"], ["店員傳聞", "倉庫的紙箱，有時候會咕嚕咕嚕叫。"], ["店員傳聞", "廁所的清潔工具櫃一直砰砰響。有人說敲三下門，就會被拉進去打架。"], ["店員傳聞", "監視器拍到一個戴帽子的身影，但店裡沒有人戴帽子。"],
     ["玉黍叔八卦", "玉黍叔的玉米從來沒賣完過，因為都被他自己吃掉了。"], ["抽卡機傳聞", "有人連抽 80 包才出 S，他說值得。"], ["收音機", "FM 98.9 每天半夜都會播一首沒人點的歌。"]].sort(() => Math.random() - 0.5);
   { let gi = 0; const gEl = document.getElementById("loadGossip"), show = () => { if (!gEl || gEl.dataset.off) return; gEl.style.opacity = 0; setTimeout(() => { const [t, x] = GOSSIP[gi++ % GOSSIP.length]; window.__gossipN = gi; gEl.innerHTML = `<b>【${t}】</b>${x}`; gEl.style.opacity = 1; }, 450); };
     show(); const gT = setInterval(() => { if (!gEl || gEl.dataset.off) { clearInterval(gT); return; } show(); }, 5500); }   // 23:17 慢一點
@@ -1262,6 +1262,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     try { window.CARDRANK && CARDRANK.close(); } catch (_) {}
     try { window.FISHG && FISHG.close(true); } catch (_) {}
     try { window.CHOPG && CHOPG.close(true); } catch (_) {}
+    try { window.BRAWLG && BRAWLG.close(); } catch (_) {}
     $("book").style.display = "none";
     $("tasks").style.display = "none"; $("huntUI").style.display = "none";
     if ($("novel").style.display !== "none" && $("novel").style.display && $("novBody").dataset.ok === "1") {
@@ -1377,6 +1378,8 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       toast(L[Math.random() * L.length | 0]);
       return;
     }
+    if (k === "brawl") { window.BRAWLG && BRAWLG.knock(); return; }
+    if (k === "brboard") { window.BRAWLG && BRAWLG.board(); return; }
     if (k === "urinal") { toast("你在找什麼嗎？"); return; }
     if (k === "tissue") { if (TISSUE_KNOB) { const t0 = performance.now(); const sp = () => { const t = Math.min(1, (performance.now() - t0) / 600); TISSUE_KNOB.rotation.z = t * Math.PI * 2; if (t < 1) requestAnimationFrame(sp); }; sp(); } sfx.noise(0.4, 300, 1200, 0.2, 3); drawZodiac(); return; }
     if (k === "pads") { toast(["衛生棉這格今天賣完了，店長說明天補貨。", "旁邊貼著：如有需要，可以到櫃台免費索取。"][Math.random() * 2 | 0]); return; }
@@ -5221,6 +5224,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     }
     if (window.BAGG) BAGG.tick(now, dt);
     if (window.TDSIGN) TDSIGN(now);
+    if (window.BRAWLG) BRAWLG.tick(now, dt);
     if (window.GUIDE) GUIDE.tick(now, dt);
     TASK.forEach((t) => {
       if (t.obj) {
@@ -5248,7 +5252,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (PZ.on) { PZ.on = false; POT.g.visible = false; }
       PZ.spawnT = Math.max(PZ.spawnT, 20);
     }
-    if (window.FISHG && FISHG.on() || window.CHOPG && CHOPG.on() || window.BAGG && BAGG.on() || window.GENT && GENT.on()) { PZ.mini = true; singTick(dt, false); fear(0, dt, now); return; }   // 2026-12-30 v8.39 福袋也要停（之前漏了，玩到一半會被抓）
+    if (window.FISHG && FISHG.on() || window.CHOPG && CHOPG.on() || window.BAGG && BAGG.on() || window.GENT && GENT.on() || window.BRAWLG && BRAWLG.on()) { PZ.mini = true; singTick(dt, false); fear(0, dt, now); return; }   // 2026-12-30 v8.39 福袋也要停（之前漏了，玩到一半會被抓）
     if (PZ.mini) {   // 玩完關掉時，他如果就在旁邊，先讓他離開，過一會兒再從別的地方出現
       PZ.mini = false; NOISE.length = 0;
       if (PZ.on && !SAFE_MODE && Math.hypot(pos.x - PZ.x, pos.z - PZ.y) < 12) { PZ.on = false; POT.g.visible = false; PZ.spawnT = 15; } else PZ.spawnT = Math.max(PZ.spawnT || 0, 8);
@@ -5561,7 +5565,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   $("help").innerHTML = HELP.map(([k, v]) => `<li><b>${k}</b>${v}</li>`).join("");
   $("itemKey").textContent = "強光 OK";
   // 2026-12-23 手機順一點：手機關掉 MSAA 反鋸齒（很吃效能）、陰影用比較便宜的算法；解析度會依實際幀數自動調（見主迴圈「自動畫質」）
-  const renderer = new THREE.WebGLRenderer({ antialias: !TOUCH, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: !TOUCH, powerPreference: "high-performance" }); renderer.debug.checkShaderErrors = /[?&]dbg/.test(location.search);   // 2027-01-01 上線版不逐一檢查光影程式，那個檢查會讓畫面停住等
   let PR_MAX = Math.min(devicePixelRatio, TOUCH ? 1.25 : 1.5), PR = TOUCH ? Math.min(PR_MAX, 1.0) : PR_MAX;
   renderer.setPixelRatio(PR);
   renderer.setSize(innerWidth, innerHeight);
@@ -5610,6 +5614,29 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       if (m.iridescence > 0) m.iridescence = 0;
     }); });
   }
+  // 2027-01-01 Matt：按開始的瞬間會卡住。原因是那一刻才一次準備幾十組光影和貼圖 → 改成標題畫面就先在背景準備，按下去直接進場
+  const WARM = { p: null, ok: false, busy: false }, _w = new THREE.Vector3();
+  const wNear = (o) => { const g = o.geometry; if (!g) return true; if (!g.boundingSphere) try { g.computeBoundingSphere(); } catch (_) {} const b = g.boundingSphere; if (!b) return true; _w.copy(b.center).applyMatrix4(o.matrixWorld); return Math.hypot(_w.x - 3, _w.z + 3) < 9 + Math.min(b.radius, 4); };   // 只準備警衛室附近的，遠的等走過去再載，手機記憶體才不會一下吃太多
+  const wPrep = () => { if (WEAK && QUAL.lv < 1) setQuality(1, false); if (OPT.lite) setQuality(2, false); try { for (let i = 0; i < 2; i++) { LITE.scan = LITE.t = 0; liteLights(0); } } catch (_) {} cheapMats(scene); };   // 先定好開哪幾盞燈：燈的數量一變，光影就要全部重做
+  const wTex = () => { const L = new Set(); [scene, handScene].forEach((S) => S.traverseVisible((o) => { if (o.material && o.layers.mask === 1 && wNear(o)) [].concat(o.material).forEach((m) => ["map", "normalMap", "roughnessMap", "metalnessMap", "emissiveMap", "aoMap", "alphaMap"].forEach((k) => { if (m[k] && m[k].image && !renderer.properties.get(m[k]).__webglTexture) L.add(m[k]); })); })); return L; };
+  const wDraw = () => {   // 警衛室先在 1 個像素裡畫一次，模型和光影就都送進顯示卡了
+    const off = [], z = renderer.getSize(new THREE.Vector2()); [scene, handScene].forEach((S) => S.traverse((o) => { if ((o.isMesh || o.isSprite) && o.frustumCulled && wNear(o)) { o.frustumCulled = false; off.push(o); } }));
+    try { renderer.setViewport(0, 0, 1, 1); renderer.render(scene, camera); renderer.render(handScene, handCam); } finally { off.forEach((o) => { o.frustumCulled = true; }); renderer.setViewport(0, 0, z.x, z.y); } };
+  const warm = (again) => {
+    if (WARM.p && !again) return WARM.p;
+    return WARM.p = (async () => {
+      const nap = (ms) => new Promise((r) => setTimeout(r, ms)), cap = (p, ms) => Promise.race([p, nap(ms)]), w0 = performance.now();
+      try {
+        if (!again) WARM.busy = true;
+        wPrep(); await cap(Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(handScene, handCam)]), 2500);
+        WARM.busy = false; let t = performance.now(); for (const x of wTex()) { if (started) return; try { renderer.initTexture(x); } catch (_) {} if (performance.now() - t > 8) { await nap(0); t = performance.now(); } }
+        await nap(0); if (started) return; wDraw();
+      } catch (e) { console.warn("warm", e); }
+      if (!again) try { statObj().ent[0] = Math.round(performance.now() - w0); } catch (_) {}
+      WARM.busy = false; WARM.ok = true;
+    })();
+  };
+  WARM.now = () => { if (WARM.ok) return; WARM.ok = true; try { wPrep(); renderer.compile(scene, camera); renderer.compile(handScene, handCam); for (const x of wTex()) renderer.initTexture(x); wDraw(); } catch (e) { console.warn("warm", e); } };   // 還沒準備好就按開始的人：在標題畫面一次做完再進場
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.autoClear = false;
@@ -5652,6 +5679,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       stat("ready");
       if ($("loadTip")) $("loadTip").style.display = "none";
       try { const gg = $("loadGossip"); gg.dataset.off = 1; $("loadBox").style.display = "none"; } catch (_) {}   // 載好：收起載入框
+      setTimeout(warm, 30); [5000, 11000].forEach((t) => setTimeout(() => { if (!started) warm(true); }, t));
       window.__startReady && __startReady();
     }
   };
@@ -7119,6 +7147,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   const HUM_VOL = 0;   // 2026-12-30 Matt：超市運作聲（冰櫃、日光燈的嗡嗡聲）太吵，拿掉。改回 1 就是原本音量
   let humG = null;
   const RADIO = [   /* 12/27 19:40 博源：回家過年啦當第一首（開場就播），貨架上的王第三首。id 是統計用的固定編號，換順序不用改統計頁；加新歌請給新的 id */
+    { f: "assets/radio_11.mp3", n: "FM 94.7　再逛一圈", v: 0.45, id: 11 },   /* 2027-01-01 新歌 */
     { f: "assets/radio_7.mp3", n: "FM 107.9　回家過年啦", v: 0.55, id: 9 },
     { f: "assets/radio_8.mp3", n: "FM 98.9　馬鈴薯紳士", v: 0.45, id: 0 },
     { f: "assets/radio_10.mp3", n: "FM 96.3　貨架上的王", v: 0.45, id: 10 },
@@ -7529,9 +7558,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     setTimeout(() => toast("我怕怕模式：今晚的馬鈴薯人走得很慢，只想唱歌，不會抓你"), 600);
   });
   $("go").addEventListener("click", () => {
-    stat("start");
+    stat("start"); try { const E = statObj().ent, c0 = performance.now(); let l = 0, n = 0; const f = () => { const q = performance.now(); if (!l) { E[1] = Math.round(q - c0); l = q; } E[2] = Math.max(E[2], Math.round(q - l)); l = q; if (q - c0 < 3000 && ++n < 200) requestAnimationFrame(f); }; requestAnimationFrame(f); } catch (_) {}
     try { if (WEAK && QUAL.lv < 1) setQuality(1, false); if (OPT.lite) setQuality(2, false); } catch (_) {}
-    try { cheapMats(scene); renderer.compile(scene, camera); } catch (_) {}
+    WARM.now();
     try {   // 12/26 櫃子會卡住：開局檢查每個躲藏點的出口，出口在東西裡的就改到旁邊最近的空位
       let fixN = 0;
       HIDE.forEach((h) => {
@@ -8461,6 +8490,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     try { setupStoreDecor(); } catch (e) { console.warn("store decor", e); }
     g.scene.traverse((o) => { if (!o.isMesh) return; let q = o; while (q && !/^(WC_Bin_|WC_Sink_Bin)/.test(q.name || "")) q = q.parent; if (q) { act(o, "trash", "垃圾桶"); ACTMESH.push(o); } });
     g.scene.traverse((o) => { if (!o.isMesh) return; let q = o; while (q && !/^fx_urinal/.test(q.name || "")) q = q.parent; if (q) { act(o, "urinal", "小便斗"); ACTMESH.push(o); } });
+    { const v = new THREE.Vector3(); g.scene.updateMatrixWorld(true); g.scene.traverse((o) => { if (!o.isMesh || !/^fx_sink/.test(o.name || "") || !o.geometry.index) return; const P = o.geometry.attributes.position, I = o.geometry.index, K = [], cut = (i) => { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); return v.z < -32.77 && v.y > 0.6 && v.y < 1.02; }; for (let i = 0; i < I.count; i += 3) { const t = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (!t.every(cut)) K.push(...t); } if (K.length < I.count) { o.geometry = o.geometry.clone(); o.geometry.setIndex(K); } }); }   // 2027-01-01 Matt：烘手機下面那個空的毛巾環怪怪的，拿掉
     setupDoors(g.scene, await (await fetch("assets/doors.json")).json());
     setupHide(g.scene);
     try {
@@ -9369,7 +9399,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       caught: [], stun: 0, chase: 0, escape: 0, hide: {}, zones: {}, last: "", clicks: {},
       fortune: null, zodiac: null, gacha: [], btn: { crouch: 0, back: 0 }, runS: 0, fps: 0, fpsLow: 0,
       stage: "loading", titleMs: 0, set: {}, firstActS: -1, novel: 0, cat: { pet: 0, feed: 0, hiss: 0 },   // 12/25 更多後台數據
-      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, ch: {}, chG: [], chS: 0, bg: {}, bgG: [], bgS: 0, td: {}, tdG: [], tdS: 0, f2: {}, f2G: [], f2S: 0, sf: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
+      sc: {}, scBest: 0, scQ: -1, rtab: {}, radio: {}, ball: {}, live: {}, duel: {}, duG: [], duS: 0, fi: {}, fiG: [], fiS: 0, ch: {}, chG: [], chS: 0, bg: {}, bgG: [], bgS: 0, td: {}, tdG: [], tdS: 0, br: {}, brG: [], brS: 0, brLd: 0, ent: [0, 0, 0], f2: {}, f2G: [], f2S: 0, sf: 0, anom: {}, shine: 0, roomF: {}, lost: 0, texk: 0, texo: 0, slim: 0, menuMusic: 0, gossip: 0   // 12/27 03:30 博源：今晚的新東西都埋進統計（貓砂小遊戲、名冊分頁、收音機換台、載入畫面）
     };
     return _ST;
   }
@@ -9404,6 +9434,10 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       else if (ev === "baggame") { if (S.bgG.length < 40) S.bgG.push(a.map((x) => Math.round(+x || 0))); }
       else if (ev === "td") S.td[a] = (S.td[a] || 0) + 1;   // 12/30 鹹蔬餅別想溜：open/start/again/reg/board
       else if (ev === "tdgame") { if (S.tdG.length < 40) S.tdG.push(a.map((x) => Math.round(+x || 0))); }
+      else if (ev === "br") S.br[a] = (S.br[a] || 0) + 1;   // 2027-01-01 廁所大亂鬥：open/start/again/day/reg/board
+      else if (ev === "brgame") { if (S.brG.length < 40) S.brG.push(a.map((x) => Math.round(+x || 0))); }
+      else if (ev === "brs") S.brS += Math.round(a);
+      else if (ev === "brld") S.brLd = S.brLd || Math.round(a);
       else if (ev === "staff") S.sf++;   // 12/30 打開本月最佳員工幾次
       else if (ev === "fish2") S.f2[a] = (S.f2[a] || 0) + 1;   // 12/30 真魷味釣場：open/start/again/reg/board
       else if (ev === "fish2game") { if (S.f2G.length < 40) S.f2G.push(a.map((x) => Math.round(+x || 0))); }
@@ -9632,12 +9666,20 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   };
   const SURF_G = 0.08;
   function surfCell(S, x, y) { if (!S.cells) return null; const i = Math.round((x - S.x0) / SURF_G), j = Math.round((y - S.y0) / SURF_G); return S.cells.get(i + "," + j) || null; }
+  function surfSlim(o) {   // 2027-01-01 只留桌子和床上方的三角形（結果跟原本一樣，快幾十倍）
+    const g = o.geometry, P = g && g.attributes.position, I = g && g.index; if (!P || o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || Array.isArray(o.material) || P.isInterleavedBufferAttribute && !P.data || g.morphAttributes.position) return o;
+    const n = I ? I.count : P.count; if (n < 600) return o;
+    const R = [SURF.desk, SURF.bed].map((S) => [S.x0 - 0.16, S.x1 + 0.24, S.y0 - 0.16 - OY, S.y1 + 0.24 - OY]), e = o.matrixWorld.elements, m = P.count, X = new Float32Array(m), Z = new Float32Array(m), K = [];
+    for (let i = 0; i < m; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); X[i] = e[0] * x + e[4] * y + e[8] * z + e[12]; Z[i] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
+    for (let i = 0; i < n; i += 3) { const a = I ? I.getX(i) : i, b = I ? I.getX(i + 1) : i + 1, c = I ? I.getX(i + 2) : i + 2, x0 = Math.min(X[a], X[b], X[c]), x1 = Math.max(X[a], X[b], X[c]), z0 = Math.min(Z[a], Z[b], Z[c]), z1 = Math.max(Z[a], Z[b], Z[c]); if (R.some((r) => x1 >= r[0] && x0 <= r[1] && z1 >= r[2] && z0 <= r[3])) K.push(a, b, c); }
+    const q = new THREE.BufferGeometry(); q.setAttribute("position", P); q.setIndex(K); if (!K.length) q.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -999, 0), 0); const r = new THREE.Mesh(q, o.material); r.matrixAutoUpdate = false; r.matrixWorld.copy(o.matrixWorld); r.layers.mask = o.layers.mask; return r;
+  }
   function surfInit() {
     if (SURF.done) return; SURF.done = true;
     try {
       const rc = new THREE.Raycaster(); rc.camera = camera; rc.far = 1.4; rc.layers.enable(30);   // 30＝隔牆不畫時藏起來的東西，也要算進去
       const cand = [], rb = new THREE.Box3(new THREE.Vector3(0.3, 0.2, 34.1 - OY), new THREE.Vector3(4.7, 1.6, 39.95 - OY)), tb = new THREE.Box3();
-      scene.traverse((o) => { if (!o.isMesh || !o.visible || o.isSprite) return; let p = o, cat = false; while (p) { if (p === NEKO.obj) { cat = true; break; } p = p.parent; } if (cat) return; tb.setFromObject(o); if (tb.intersectsBox(rb)) cand.push(o); });
+      scene.traverse((o) => { if (!o.isMesh || !o.visible || o.isSprite) return; let p = o, cat = false; while (p) { if (p === NEKO.obj) { cat = true; break; } p = p.parent; } if (cat) return; tb.setFromObject(o); if (tb.intersectsBox(rb)) cand.push(surfSlim(o)); });
       const down = new THREE.Vector3(0, -1, 0), org = new THREE.Vector3();
       const topAt = (x, y) => { org.set(x, 1.5, y - OY); rc.set(org, down); const h = rc.intersectObjects(cand, false).find((q) => q.object.visible && !(q.object.material && q.object.material.transparent && q.object.material.opacity < 0.3)); return h ? h.point.y : 0; };
       for (const k of ["desk", "bed"]) {
@@ -9802,7 +9844,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     if (c.isMesh) ACTMESH.push(c);
   }));
   const radioPos = V(0.33, 35.7, 1.1), tmp = new THREE.Vector3();
-  const HINTS = { pad: () => "選小遊戲", duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", bag: () => "玩袋我走（包福袋）", staff: () => "看本月最佳員工", cardrank: () => "看紳士卡收藏榜", bagboard: () => "看榜單", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? FISH2_ON ? "玩真魷味釣場" : "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", chopboard: () => "看榜單", nugget: () => CHOP_ON ? TD_ON ? "玩鹹蔬餅別想溜" : "進加工室" : "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "玩紳士抽卡機", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
+  const HINTS = { pad: () => "選小遊戲", duel: () => "玩華元：繼承之戰", duelposter: () => "看地盤戰況", bag: () => "玩袋我走（包福袋）", staff: () => "看本月最佳員工", cardrank: () => "看紳士卡收藏榜", bagboard: () => "看榜單", ball: () => "丟球給顏巴", urinal: () => "看看小便斗", brawl: () => "敲門加入", brboard: () => "看榜單", tissue: () => "投 10 元買面紙", squid: () => FISH_ON ? FISH2_ON ? "玩真魷味釣場" : "釣魷魚" : "看看魷魚", fishboard: () => "看榜單", chopboard: () => "看榜單", nugget: () => CHOP_ON ? TD_ON ? "玩鹹蔬餅別想溜" : "進加工室" : "看看雞腿", whcarton: () => "看看紙箱", minis: () => "看看小兵", mop: () => "看看拖把桶", alarm: () => "按下求救鈴", wetsign: () => "看看警示牌", gacha: () => "玩紳士抽卡機", colbook: () => "翻開卡片收集家名冊", cardlist: () => "看看卡表", squidbox: () => "聽聽紙箱", agui: () => "看看阿乖", cooldoor: () => "關門", pads: () => "看看衛生棉", wcdryer: () => "按烘手機", wcsink: () => "洗手", wcfan: () => "看看排風扇", yushu: () => "看看玉黍叔", whcctv: () => "看監視器", raincoat: () => "聞聞雨衣", umbrella: () => "看看雨傘", extinguisher: () => "拿滅火器", trash: () => "看看垃圾桶", plant: () => "看看盆栽", glocker0: () => "打開置物櫃", glocker1: () => "打開置物櫃", glocker2: () => "打開置物櫃", cot: () => "躺上去", firstaid: () => "打開急救箱", novel: () => "翻開小說", roster: () => "翻開歷年名冊", fortune: () => fortuneUsed >= 0 ? "再看一次這局的籤" : "抽一張籤", walkie: () => "按下對講機", noodle: () => "看看泡麵", mug: () => "摸摸杯子", chair: () => "坐下", clownnose: () => "投幣買紅鼻子", evacmap: () => "看看避難路線圖", tasks: () => "看任務本", catalog: () => "翻商品目錄", radio: () => !radioOn ? "打開收音機" : radioIdx < RADIO.length - 1 ? "收音機換頻道" : "關掉收音機", tv: () => tvIsOn ? "電視切台" : "打開電視", tvoff: () => tvIsOn ? "關掉電視" : "打開電視", lamp: () => lampOn ? "關掉檯燈" : "打開檯燈", door: () => "開門", clock: () => "看時間", cat: () => NEKO.state === "sleep" ? "摸摸背" : "摸摸貓", litter: () => LIT.carry ? "倒新的貓砂" : "幫顏巴鏟貓砂", litterbag: () => "拿貓砂", scoopboard: () => "看御用鏟屎官排行", squidgift: () => "看看顏巴的禮物", catfood: () => NEKO.fed > 0 ? "顏巴剛吃飽" : "餵顏巴吃罐罐", upstairs: () => "開門" };
   // ===== 2026-12-26 Matt：貓砂小遊戲（鏟屎官）。顏巴上完從來不埋，玩家幫牠「埋」和「鏟」，比速度上排行榜。=====
   // 要整個關掉：把 SCOOP_ON 改 false（貓砂盆、貓砂包、排行榜都不會出現，盆栽回原位要另外把 PX/PY 改回 0.3/37.25）
   const SCOOP_ON = true;
@@ -9813,6 +9855,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     shut: () => { if (viewing !== "gent") return false; closeView(); return true; },
     end: (s) => { if (master && AC) { const v = GENT.mod.v; try { AC.resume(); } catch (_) {} master.gain.cancelScheduledValues(AC.currentTime); master.gain.setTargetAtTime(v, AC.currentTime, 0.3); } if (s && started) setTimeout(() => toast("你抽到 S 卡了！抽卡機旁邊的收集家名冊可以簽名", 5), 300); } };
   const GUIDE_ON = true;   // 2026-12-30 小遊戲箭頭輪流指路
+  const BRAWL_ON = true;   // 2027-01-01 廁所大亂鬥（brawl/index.html）：廁所角落的清潔工具櫃，敲門開打；改 false 整個關掉
   const TD_ON = true;   // 2026-12-30 鹹蔬餅別想溜（td/index.html）取代加工室；改 false 就換回原本的加工室
   const CHOP_ON = true;   // 2026-12-28 鹹蔬雞加工室
   const FISH2_ON = true;   // 2026-12-30 真魷味釣場（fish2/index.html）取代原本的釣魷魚；改 false 就換回原本的
@@ -10954,6 +10997,77 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     let SX = 14, SZ = -8.35 + 40; ACTMESH.forEach((o) => { if (o.userData.act === "nugget" && o.geometry && o.geometry.type === "BoxGeometry") { SX = o.position.x; SZ = o.position.z + 40; } });
     window.TDSIGN = (now) => { const near = Math.hypot(pos.x - SX, pos.z - SZ), a = aimed && aimed.userData.act; sg.visible = near > 2.2 && a !== "nugget" && a !== "chopboard"; if (!sg.visible) return; const k = Math.max(1, Math.min(1.7, near / 6)); sg.scale.set(0.95 * k, 0.71 * k, 1); sg.position.set(SX, 2.12 + (k - 1) * 0.3 + Math.sin(now / 420) * 0.03, SZ - 40); };
   }
+  // ===== 2027-01-01 Matt：廁所大亂鬥（brawl/index.html）。入口是廁所最裡面角落的清潔工具櫃：美式復古鐵櫃，奶油色配墨綠、鍍鉻把手、紅色琺瑯招牌（第一版黃黑警示條太花，改掉）。敲門才下載，不影響開場 =====
+  if (BRAWL_ON) {
+    const X0 = 23.1, X1 = 24.24, Y0 = 5.12, Y1 = 5.84, H = 1.98, CX = (X0 + X1) / 2, W = X1 - X0, D = Y1 - Y0, G = new THREE.Group(), SE = 'GameSerif,"Noto Serif TC","Songti TC","PMingLiU",serif', SA = 'GameSans,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+    G.position.copy(V(CX, Y0, 0)); G.name = "Brawl_Cabinet"; scene.add(G); SOLID.push([X0, X1, Y0, Y1]);
+    const c = document.createElement("canvas"); c.width = 1024; c.height = 1024; const q = c.getContext("2d"), R1 = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+    // 美式復古鐵櫃：上半奶油色、下半墨綠、中間一條棋盤格和紅線，中間一塊琺瑯招牌（跨兩扇門）
+    q.fillStyle = "#cdbf98"; q.fillRect(0, 0, 1024, 560); q.fillStyle = "#234f43"; q.fillRect(0, 560, 1024, 464);
+    { const l = q.createLinearGradient(0, 0, 0, 1024); l.addColorStop(0, "rgba(255,248,220,.28)"); l.addColorStop(0.5, "rgba(0,0,0,0)"); l.addColorStop(1, "rgba(10,20,14,.42)"); q.fillStyle = l; q.fillRect(0, 0, 1024, 1024); }
+    for (let x = 0; x < 32; x++) for (let y = 0; y < 2; y++) { q.fillStyle = (x + y) % 2 ? "#ddd0aa" : "#1d2a25"; q.fillRect(x * 32, 530 + y * 30, 32, 30); } q.fillStyle = "#8e231a"; q.fillRect(0, 518, 1024, 12); q.fillRect(0, 590, 1024, 12);
+    for (const x of [0, 512]) {
+      q.lineWidth = 5; for (const [y, h, a, b] of [[44, 444, "rgba(255,250,228,.55)", "rgba(88,70,36,.5)"], [634, 346, "rgba(150,196,172,.35)", "rgba(6,18,13,.6)"]]) { q.strokeStyle = b; q.beginPath(); q.roundRect(x + 42, y, 428, h, 30); q.stroke(); q.strokeStyle = a; q.beginPath(); q.roundRect(x + 46, y + 4, 428, h, 30); q.stroke(); }
+      for (let i = 0; i < 5; i++) { const y = 850 + i * 24; q.fillStyle = "#08140f"; q.beginPath(); q.roundRect(x + 136, y, 240, 11, 5); q.fill(); q.fillStyle = "#d9903e"; q.fillRect(x + 142, y + 6, 228, 3); }
+    }
+    for (let i = 0; i < 90; i++) { const a = R1(); q.fillStyle = `rgba(${a < 0.6 ? "86,52,22" : "255,246,216"},${0.06 + R1() * 0.14})`; q.beginPath(); q.arc(R1() * 1024, R1() * 1024, R1() * 2.6, 0, 7); q.fill(); }
+    for (let i = 0; i < 14; i++) { const e = i % 4, x = [6, 506, 518, 1018][e], y = 30 + R1() * 970, r = 6 + R1() * 16, l = q.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, "rgba(92,48,20,.6)"); l.addColorStop(1, "rgba(92,48,20,0)"); q.fillStyle = l; q.fillRect(x - r, y - r, r * 2, r * 2); }
+    q.textAlign = "center"; q.beginPath(); q.roundRect(122, 120, 780, 292, 70); q.fillStyle = "#4a100b"; q.fill(); q.beginPath(); q.roundRect(132, 128, 760, 276, 62); q.fillStyle = "#98271d"; q.fill(); q.strokeStyle = "#e2d3a6"; q.lineWidth = 7; q.beginPath(); q.roundRect(150, 146, 724, 240, 48); q.stroke();
+    q.fillStyle = "#e2d3a6"; q.font = `700 36px ${SE}`; q.fillText("★  JANITOR'S CLOSET  ★", 512, 196, 560); q.font = `900 112px ${SE}`; q.fillText("清潔工具櫃", 512, 298, 640); q.fillStyle = "#f0c65a"; q.font = `700 54px ${SA}`; q.fillText("敲 門 加 入", 512, 366, 420);
+    const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4;
+    const mY = std(0x234f43, 0.45, 0.15), mD = std(0x17231e, 0.7), mC = std(0xc9ced0, 0.22, 0.95), mF = std(0xffffff, 0.85, 0, { map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: 0.2 }), glow = new THREE.MeshBasicMaterial({ color: 0x8a1c08, fog: false, toneMapped: false });
+    const bx = (p, w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+    bx(G, 0.03, H - 0.08, D - 0.03, mY, -W / 2 + 0.015, H / 2 + 0.04, D / 2 - 0.015); bx(G, 0.03, H - 0.08, D - 0.03, mY, W / 2 - 0.015, H / 2 + 0.04, D / 2 - 0.015); bx(G, W + 0.02, 0.05, D + 0.02, mY, 0, H + 0.02, D / 2); bx(G, W + 0.03, 0.014, D + 0.03, mC, 0, H - 0.012, D / 2); bx(G, W - 0.04, 0.08, D - 0.06, mD, 0, 0.04, D / 2 - 0.02);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.06, H - 0.1), glow); back.position.set(0, H / 2 + 0.03, D - 0.2); G.add(back);
+    // 門：左右各一扇，會被撞到彈開一條縫
+    const dw = W / 2 - 0.036, dh = H - 0.13, doors = [-1, 1].map((s) => { const p = new THREE.Group(); p.position.set(s * (W / 2 - 0.016), 0.09 + dh / 2, D - 0.016); G.add(p); const g = new THREE.BoxGeometry(dw, dh, 0.03), uv = g.attributes.uv; for (let i = 0; i < 24; i++) { const f = i >= 16 && i < 20; uv.setXY(i, f ? (uv.getX(i) + (s > 0 ? 1 : 0)) / 2 : 0.02, f ? uv.getY(i) : 0.5); } const o = new THREE.Mesh(g, mF); o.position.set(-s * dw / 2, 0, 0); o.castShadow = true; p.add(o); const hd = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.17, 4, 10), mC); hd.position.set(-s * (dw - 0.045), -0.17, 0.066); p.add(hd); for (const y of [-0.235, -0.105]) bx(p, 0.014, 0.014, 0.056, mC, -s * (dw - 0.045), y, 0.038); return p; });
+    // 拖把橫卡在把手裡，門被裡面的東西頂到快開；櫃頂放白鐵水桶和刷子
+    const mop = new THREE.Group(), MZ = D + 0.022, MY = 0.09 + dh / 2 - 0.17; mop.position.set(0, MY, MZ); mop.rotation.z = 0.07; G.add(mop); { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.98, 10).rotateZ(Math.PI / 2), std(0xa9743a, 0.6)); s.castShadow = true; mop.add(s); bx(mop, 0.035, 0.11, 0.035, mC, 0.47, 0, 0); const y = std(0xd9d2bd, 0.95); for (let i = 0; i < 9; i++) { const h = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.15, 3, 6), y); h.position.set(0.5 + (i % 3) * 0.016, -0.07 - (i % 2) * 0.015, (i - 4) * 0.011); h.rotation.z = 0.12 + (i % 3) * 0.1; mop.add(h); } }
+    const pail = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.2, 18, 1, true), std(0xaeb6b6, 0.38, 0.8, { side: THREE.DoubleSide })); pail.position.set(-0.3, H + 0.145, D / 2); pail.castShadow = true; G.add(pail); const br = bx(G, 0.24, 0.045, 0.07, std(0x8a5a2c, 0.7), 0.26, H + 0.07, D / 2 + 0.08); br.rotation.y = 0.4;
+    // 門縫裡的眼睛＋從裡面扒住門邊的橡膠手套（跟著門一起動）
+    const ec = document.createElement("canvas"); ec.width = 256; ec.height = 128; const eT = new THREE.CanvasTexture(ec); eT.colorSpace = THREE.SRGBColorSpace; const eye = (px, lid) => { const g = ec.getContext("2d"); g.clearRect(0, 0, 256, 128); g.save(); g.beginPath(); g.ellipse(128, 64, 118, Math.max(3, 56 * lid), 0, 0, 7); g.fillStyle = "#fff3c9"; g.fill(); g.clip(); g.fillStyle = "#c98a12"; g.beginPath(); g.arc(128 + px, 64, 40, 0, 7); g.fill(); g.fillStyle = "#160a04"; g.beginPath(); g.arc(128 + px, 64, 22, 0, 7); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.arc(119 + px, 54, 7, 0, 7); g.fill(); g.restore(); eT.needsUpdate = true; }; eye(0, 1);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.075), new THREE.MeshBasicMaterial({ map: eT, transparent: true, fog: false, toneMapped: false })); face.position.set(0, 1.47, D - 0.05); G.add(face); let eS = "";
+    const mG = std(0x1f8f8a, 0.4), FG = []; for (const [s, y0] of [[1, 0.72], [-1, 0.12]]) for (let i = 0; i < 4; i++) { const L = [0.085, 0.1, 0.095, 0.07][i], f = new THREE.Group(), p = doors[s > 0 ? 1 : 0]; f.position.set(-s * (dw + 0.004), y0 - i * 0.046, 0.012); const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.0205, L, 5, 10).rotateZ(Math.PI / 2), mG); a.position.set(s * L / 2, 0, 0.016); const k = new THREE.Mesh(new THREE.SphereGeometry(0.0235, 10, 8), mG); k.position.z = 0.012; a.castShadow = true; f.add(a, k); p.add(f); FG.push([f, i, s]); }
+    // 從櫃子底下滲出來的水
+    const wc = document.createElement("canvas"); wc.width = 256; wc.height = 128; { const g = wc.getContext("2d"); g.fillStyle = "rgba(150,185,190,.28)"; for (const [x, y, a, b] of [[128, 40, 104, 34], [84, 66, 62, 34], [176, 74, 56, 30], [130, 92, 34, 18]]) { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); } }
+    const wT = new THREE.CanvasTexture(wc); wT.colorSpace = THREE.SRGBColorSpace; const wet = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.62).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: wT, transparent: true, depthWrite: false, roughness: 0.08, metalness: 0.1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); wet.position.set(0.02, 0.006, D + 0.2); wet.raycast = () => {}; G.add(wet);
+    const hb = new THREE.Mesh(new THREE.BoxGeometry(W, H, D + 0.1), new THREE.MeshBasicMaterial({ visible: false })); hb.position.set(0, H / 2, D / 2); G.add(hb); act(hb, "brawl", "清潔工具櫃"); ACTMESH.push(hb);
+    // 榜單：貼在櫃子右邊、水桶上方的牆。走到廁所附近才抓排名，平常不連線
+    const BB = { top: [], day: null, t: 0, busy: null, cv: document.createElement("canvas") }; BB.cv.width = 600; BB.cv.height = 820; BB.tex = new THREE.CanvasTexture(BB.cv); BB.tex.colorSpace = THREE.SRGBColorSpace; BB.tex.anisotropy = 4;
+    const bDraw = () => {
+      const g = BB.cv.getContext("2d"), mo = new Date().getMonth() + 1; g.textBaseline = "alphabetic"; g.fillStyle = "#e6d8b0"; g.fillRect(0, 0, 600, 820); g.strokeStyle = "#8e231a"; g.lineWidth = 8; g.strokeRect(14, 14, 572, 792); g.fillStyle = "#234f43"; g.fillRect(26, 26, 548, 138); for (let x = 0; x < 22; x++) { g.fillStyle = x % 2 ? "#1d2a25" : "#f0e4c0"; g.fillRect(26 + x * 24.9, 164, 25, 14); }
+      g.textAlign = "center"; g.fillStyle = "#f0c65a"; g.font = `700 26px ${SE}`; g.fillText("★  RESTROOM CHAMPIONS  ★", 300, 66); g.fillStyle = "#fff3d6"; g.font = `900 66px ${SE}`; g.fillText("廁所大亂鬥榜", 300, 138, 520); g.fillStyle = "#5a3f22"; g.font = `bold 21px ${SA}`; g.fillText(`${mo} 月前八名・先比場次，再比分數`, 300, 212);
+      for (let i = 0; i < 8; i++) { const v = BB.top[i], y = 226 + i * 54; if (i % 2 === 0) { g.fillStyle = "#234f4318"; g.fillRect(30, y, 540, 52); } g.textAlign = "center"; if (i < 3) { g.fillStyle = ["#c98e1c", "#8d928c", "#b06a34"][i]; g.beginPath(); g.arc(64, y + 26, 19, 0, 7); g.fill(); g.fillStyle = "#fff"; } else g.fillStyle = "#7d6a48"; g.font = `900 24px ${SE}`; g.fillText(i + 1, 64, y + 35); g.textAlign = "left"; if (!v) { g.fillStyle = "#9a875f"; g.font = `20px ${SA}`; g.fillText("（空著，等你來敲門）", 100, y + 34); continue; } g.fillStyle = "#2a1c0e"; g.font = `bold 26px ${SA}`; g.fillText(String(v.name).slice(0, 12), 100, y + 35, 220); g.textAlign = "right"; g.fillStyle = "#8e231a"; g.font = `bold 27px ${SA}`; g.fillText(`第 ${v.f} 場`, 438, y + 35); g.fillStyle = "#6b5430"; g.font = `bold 20px ${SA}`; g.fillText((+v.s || 0).toLocaleString("en-US") + " 分", 558, y + 34); }
+      g.fillStyle = "#8e231a"; g.fillRect(26, 672, 548, 78); g.textAlign = "left"; g.fillStyle = "#f0c65a"; g.font = `900 27px ${SE}`; g.fillText("今日同題第一名", 46, 720); g.textAlign = "right"; g.fillStyle = "#fff3d6"; g.font = `bold 25px ${SA}`; g.fillText(BB.day ? `${String(BB.day.name).slice(0, 10)}　${(+BB.day.s || 0).toLocaleString("en-US")}` : "還沒有人", 556, 720, 290);
+      let my = 0; try { const t = JSON.parse(localStorage.getItem("royrank"))[0]; my = `你最高打到第 ${t.f} 場，${(+t.s || 0).toLocaleString("en-US")} 分`; } catch (_) {} g.textAlign = "center"; g.fillStyle = "#5a3f22"; g.font = `bold 20px ${SA}`; g.fillText(my || "敲旁邊的清潔工具櫃就能開打", 300, 785); BB.tex.needsUpdate = true; VIEWS.brboard = [BB.cv.toDataURL("image/jpeg", 0.9), `${mo} 月 廁所大亂鬥榜`]; };
+    const bLoad = () => BB.busy || (BB.t = Date.now(), BB.busy = Promise.all(["", "&day=1"].map((d) => fetch("api/brawl?limit=8" + d, { cache: "no-store" }).then((v) => v.ok ? v.json() : null).catch(() => null))).then(([a, b]) => { if (a && a.list) BB.top = a.list; if (b && b.list) BB.day = b.list[0] || null; bDraw(); }).finally(() => { BB.busy = null; }));
+    { const w = 0.58, h = w * 820 / 600, o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), std(0xa9a9a9, 0.95, 0, { map: BB.tex, emissive: 0xffffff, emissiveMap: BB.tex, emissiveIntensity: 0.13 })), f = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, h + 0.05, 0.02), mC); o.position.copy(V(24.66, 5.14, 1.84)); f.position.copy(V(24.66, 5.125, 1.84)); const hh = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, h + 0.04, 0.34), new THREE.MeshBasicMaterial({ visible: false })); hh.position.copy(V(24.66, 5.36, 1.84)); scene.add(f, o, hh); [hh].forEach((v) => { act(v, "brboard", "廁所大亂鬥榜"); ACTMESH.push(v); }); bDraw(); }
+    // 上面漂浮的招牌，跟其他小遊戲同一套
+    const k = document.createElement("canvas"); k.width = 512; k.height = 384; { const g = k.getContext("2d"), p = () => { g.beginPath(); g.roundRect(24, 24, 464, 262, 34); g.moveTo(196, 284); g.lineTo(256, 360); g.lineTo(316, 284); }; g.lineJoin = "round"; p(); g.lineWidth = 26; g.strokeStyle = "#2a1c0e"; g.stroke(); g.fillStyle = "#b9231d"; p(); g.fill(); g.lineWidth = 6; g.strokeStyle = "#f6d98a"; g.beginPath(); g.roundRect(40, 40, 432, 230, 24); g.stroke(); g.textAlign = "center"; g.fillStyle = "#ffe9b0"; g.font = `bold 44px ${FI_F}`; g.fillText("廁所小遊戲", 256, 102); g.lineWidth = 12; g.strokeStyle = "#4a0f0a"; g.fillStyle = "#fff6dc"; g.font = `900 92px ${SE}`; g.strokeText("大亂鬥", 256, 218); g.fillText("大亂鬥", 256, 218); }
+    const kT = new THREE.CanvasTexture(k); kT.colorSpace = THREE.SRGBColorSpace; const sg = new THREE.Sprite(new THREE.SpriteMaterial({ map: kT, transparent: true, depthWrite: false, fog: false })); scene.add(sg);
+    const sg2 = new THREE.Sprite(sg.material); sg2.visible = false; scene.add(sg2);   // 廁所門口外面也有一塊，從走道就知道裡面有遊戲
+    let box1 = null, wn = null, t0 = 0, vol = 0.9, next = 2, bang = 0, amp = 1, knk = 0;
+    const thud = (v) => { try { sfx.noise(0.13, 50, 210, v, 1); } catch (_) {} };
+    const tick = (now, dt) => {
+      const d = Math.hypot(pos.x - CX, pos.z - Y1), on = d < 13; { const e = Math.hypot(pos.x - 21.2, pos.z - 10.1); sg2.visible = started && pos.z > 10.2 && e < 15 && e > 1.2; if (sg2.visible) { const s = Math.max(0.9, Math.min(1.6, e / 5)); sg2.scale.set(0.78 * s, 0.585 * s, 1); sg2.position.set(21.2, 2.42 + (s - 0.9) * 0.25 + Math.sin(now / 420) * 0.025, 10.35 - 40); } } G.visible = on; sg.visible = on && pos.x > 18.6 && pos.z < 11 && d > 1.9 && !(aimed && aimed.userData.act === "brawl"); if (!on) return; if (started && pos.z < 13 && Date.now() - BB.t > 18e4) bLoad();
+      if (sg.visible) { const s = Math.max(0.85, Math.min(1.3, d / 4)); sg.scale.set(0.78 * s, 0.585 * s, 1); sg.position.set(CX, 2.36 + Math.sin(now / 420) * 0.025, Y1 - 40); }
+      if ((next -= dt) <= 0) { next = 4 + Math.random() * 4; bang = 1; amp = 0.7 + Math.random() * 0.5; if (started && !viewing && d < 5) { thud(0.16 * amp * (1 - d / 6)); setTimeout(() => thud(0.1 * amp * (1 - d / 6)), 170); } }
+      bang = Math.max(0, bang - dt * 0.95); const e = bang > 0.02 ? Math.abs(Math.sin((1 - bang) * 19)) * bang * bang : 0, push = 0.5 + 0.5 * Math.sin(now / 1300) * Math.sin(now / 470), a = 0.07 + push * 0.045 + e * 0.3 * amp; doors[0].rotation.y = -a; doors[1].rotation.y = a * 0.72; mop.position.z = MZ + a * 0.4; mop.position.y = MY + e * 0.025; mop.rotation.z = 0.07 + e * 0.05 * Math.sin(now / 30);
+      G.rotation.z = e * 0.016 * Math.sin(now / 17); pail.rotation.z = e * 0.14; { const bl = now % 3700 < 130 ? 0.05 : e > 0.3 ? 1.1 : 0.8, px = Math.round(Math.sin(now / 1100) * 9), q1 = px + "," + bl; if (q1 !== eS) { eS = q1; eye(px, bl); } } for (const [f, i, s] of FG) { f.rotation.z = Math.sin(now / 260 + i * 0.9 + s) * 0.05; f.rotation.y = -s * (0.05 + 0.16 * Math.max(0, Math.sin(now / 420 - i * 0.7 + s * 2))); }
+      const f = 0.72 + 0.2 * Math.sin(now / 90) * Math.sin(now / 53) + e * 0.5; glow.color.setRGB(f * 0.3, f * 0.03, f * 0.008);
+    };
+    const open = () => {
+      knk = 0; if (box1 || viewing) return; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (_) {}
+      box1 = document.createElement("div"); box1.style.cssText = "position:fixed;inset:0;z-index:60;background:#3a2517"; ["touchstart", "touchmove", "touchend", "click", "pointerdown"].forEach((v) => box1.addEventListener(v, (e) => e.stopPropagation(), { passive: true }));
+      box1.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 18px sans-serif;color:#f6e2b0">裡面打得正兇，開門中……</div>'; const f = document.createElement("iframe"); f.src = "brawl/index.html#in" + (window.GUIDE ? GUIDE.hash("brawl") : ""); f.title = "廁所大亂鬥"; f.allow = "autoplay; vibrate"; f.style.cssText = "position:relative;border:0;width:100%;height:100%;display:block"; box1.appendChild(f); document.body.appendChild(box1); wn = f.contentWindow; t0 = performance.now();
+      if (master && AC) { vol = master.gain.value || vol; master.gain.setTargetAtTime(0, AC.currentTime, 0.1); }
+      viewing = "brawl"; stat("br", "open"); setTimeout(() => { try { wn.focus(); } catch (_) {} }, 400);
+    };
+    const close = () => { if (!box1) return; stat("brs", Math.min(7200, (performance.now() - t0) / 1e3)); try { wn.postMessage("br-bye", "*"); } catch (_) {} const b = box1; box1 = null; b.style.display = "none"; setTimeout(() => b.remove(), 600); setTimeout(bLoad, 1800); if (master && AC) { try { AC.resume(); } catch (_) {} master.gain.cancelScheduledValues(AC.currentTime); master.gain.setTargetAtTime(vol, AC.currentTime, 0.3); } };
+    addEventListener("message", (e) => { const m = e.data; if (!m || !m.br || !wn || e.source !== wn) return; if (m.br === "close") { if (box1 && viewing === "brawl") closeView(); return; } if (m.br !== "ev") return; if (m.k === "game" && Array.isArray(m.v)) stat("brgame", m.v.slice(0, 13)); else if (m.k === "ld") stat("brld", +m.v || 0); else if (/^(start|again|day|reg|regauto|regfail|board|boardday|book|shopv|albv|golv|fresh|retry|next|(p|d|buy)_\w{2,12})$/.test(m.k)) stat("br", m.k); });
+    window.BRAWLG = { open, close, tick, board: async () => { stat("br", "wall"); if (BB.busy || Date.now() - BB.t > 3e4) await Promise.race([bLoad(), new Promise((v) => setTimeout(v, 1500))]); bDraw(); if (!viewing) openView("brboard"); }, on: () => !!box1, G,
+      knock: () => { if (knk || viewing) return; if (started && PZ.on && PZ.state === "chase") { toast("現在不是敲門的時候！"); return; } knk = 1; stat("br", "knock"); [0, 170, 340].forEach((t) => setTimeout(() => { try { sfx.noise(0.05, 220, 900, 0.3, 2); } catch (_) {} }, t)); setTimeout(() => { bang = 1; amp = 1.5; next = 5; thud(0.3); }, 520); setTimeout(open, 820); } };
+  }
   window.CHOPG = { open: () => TD_ON ? tdOpen() : chOpen(), board: chBoardOpen, CB, close: (v) => tdB ? tdClose() : chClose(v), on: () => CHOP.on || !!tdB, C: CHOP, W: (p) => chWorld(p, chPose()), P: C_PART };
   // ===== 2026-12-27 博源：《華元：繼承之戰》。牆角一台小遊戲機，點了才載入 duel/（平常不下載、不吃效能）；門外牆上貼本期冠軍陣營的海報。DUEL_ON 改 false 整個關掉 =====
   const DUEL_ON = true;
@@ -11137,6 +11251,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       TD_ON && CHOP_ON && { k: "td", v: "chop", n: "鹹蔬餅別想溜", a: ["鹹", "蔬", "餅"], c: "#1f5c46", say: "跟著綠色箭頭，去冰櫃抓鹹蔬餅", at: fz, sg: [fz[0], fz[1], 2.12], old: ["td.v2"] },
       FISH_ON && FISH2_ON && { k: "fish", v: "fish", n: "真魷味釣場", a: ["真", "魷", "味"], c: "#1d4f86", say: "跟著藍色箭頭，去魚缸釣真魷味", at: [6, 31.65], sg: [6, 31.65, 2.3], old: ["fish.v2"] },
       { k: "gent", v: "gent", n: "紳士抽卡機", a: ["抽", "紳", "士"], c: "#8a5a14", say: "跟著箭頭，去門口的抽卡機抽紳士卡", at: [23.6, 36.85], sg: [24.6, 36.85, 2.12], old: ["pgGachaV1"] },
+      BRAWL_ON && { k: "brawl", v: "brawl", n: "廁所大亂鬥", a: ["敲", "櫃", "子"], c: "#5b3f8f", say: "跟著紫色箭頭，去廁所敲清潔工具櫃", at: [23.5, 6.7], sg: [23.67, 5.9, 2.3], old: ["royrank"] },
       DUEL_ON && { k: "duel", v: "duel", room: 1, n: "繼承之戰", a: ["搶", "地", "盤"], c: "#c0392b", say: "跟著箭頭，去遊戲機玩「繼承之戰」", at: [4.0, 39.12], sg: [4.45, 39.12, 1.95], old: [] },
       SCOOP_ON && { k: "scoop", v: "scoop", room: 1, n: "顏巴的貓砂盆", a: ["鏟", "貓", "砂"], c: "#1a8f86", say: "跟著箭頭，去幫顏巴鏟貓砂", at: [0.95, 37.25], sg: [0.45, 37.25, 0.75], old: [] },
     ].filter(Boolean);   // 之後要加新遊戲（例如倉庫），在這裡多一行就好
@@ -11198,7 +11313,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const TX = 3.69, TY = 34.55, T = new THREE.Group(); T.position.copy(V(TX, TY, 0.762)); T.rotation.y = -0.08; root.add(T);
     const sc = document.createElement("canvas"); sc.width = 320; sc.height = 225; const sT = new THREE.CanvasTexture(sc); sT.colorSpace = THREE.SRGBColorSpace; sT.generateMipmaps = false; sT.minFilter = THREE.LinearFilter;
     // 螢幕輪播：每款遊戲一張會動的海報，中間穿插「怎麼用」。站在平板附近才重畫，每秒 12 張，離開就停
-    const AI = {}; const art = () => { if (AI.a) return; [["a", "assets/pad_art.webp"], ["d1", "duel/img/001.webp"], ["d2", "duel/img/031.webp"], ["g", "assets/gent_fan.webp"]].forEach(([k, u]) => { const i = new Image(); i.onload = () => { i.ok = 1; }; i.src = u; AI[k] = i; }); };
+    const AI = {}; const art = () => { if (AI.a) return; [["a", "assets/pad_art.webp"], ["d1", "duel/img/001.webp"], ["d2", "duel/img/031.webp"], ["g", "assets/gent_fan.webp"], ["br", "assets/brawl_pad.webp"]].forEach(([k, u]) => { const i = new Image(); i.onload = () => { i.ok = 1; }; i.src = u; AI[k] = i; }); };
     // 冰冷質感：圖先染一層冷色存起來，之後每張只是貼上去
     const IC = "#bfe9ff", SA = 'GameSans,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif', CO = {};
     const cold = (n) => { if (CO[n]) return CO[n]; const im = typeof n === "number" ? AI.a : AI[n]; if (!im || !im.ok) return null; const k = document.createElement("canvas"), w = typeof n === "number" ? 240 : im.width, h = typeof n === "number" ? 240 : im.height; k.width = w; k.height = h; const g = k.getContext("2d"); if (typeof n === "number") g.drawImage(im, n * 240, 0, 240, 240, 0, 0, 240, 240); else g.drawImage(im, 0, 0); g.globalCompositeOperation = "source-atop"; g.fillStyle = "rgba(38,84,116,.24)"; g.fillRect(0, 0, w, h); const l = g.createLinearGradient(0, 0, w, h); l.addColorStop(0, "rgba(200,236,255,.3)"); l.addColorStop(0.5, "rgba(200,236,255,0)"); l.addColorStop(1, "rgba(2,10,18,.28)"); g.fillStyle = l; g.fillRect(0, 0, w, h); return CO[n] = k; };
@@ -11211,8 +11326,9 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
       fish: (q, t) => { spr(q, 2, 360, 184 + Math.sin(t * 1.2) * 10, 212, Math.sin(t * 1.7) * 0.07); q.fillStyle = "rgba(191,233,255,.5)"; for (let i = 0; i < 7; i++) { const u = (t * 0.16 + i / 7) % 1; q.globalAlpha = Math.sin(u * Math.PI); q.beginPath(); q.arc(270 + (i * 67) % 200, 290 - u * 230, 2 + i % 3, 0, 7); q.fill(); } q.globalAlpha = 1; },
       gent: (q, t) => { const im = cold("g"); if (!im) return; const w = im.width / 3, h = im.height, z = 176 / h; for (const [k, x, r] of [[0, -62, -0.2], [2, 62, 0.2], [1, 0, 0]]) { q.save(); q.translate(360 + x, 182 + Math.abs(x) * 0.16 + Math.sin(t * 1.4 + k) * 4); q.rotate(r); q.drawImage(im, w * k, 0, w, h, -w * z / 2, -h * z / 2, w * z, h * z); q.restore(); } },
       duel: (q, t) => { const k = Math.sin(t * 1.3) * 6; spr(q, "d1", 296 + k, 188, 168, -0.05); spr(q, "d2", 432 - k, 188, 168, 0.05); },
+      brawl: (q, t) => { const im = cold("br"); if (!im) return; q.save(); q.translate(362, 184 + Math.sin(t * 1.5) * 5); q.rotate(Math.sin(t * 11) * 0.02); q.drawImage(im, 0, 0, 240, 240, -112, -112, 224, 224); q.restore(); },
       scoop: (q, t) => spr(q, 3, 360, 188 + Math.sin(t * 1.2) * 3, 206) };
-    const NM = { bag: ["袋我走", ""], td: ["鹹蔬餅", "別想溜"], fish: ["真魷味", "釣場"], gent: ["紳士", "抽卡機"], duel: ["繼承", "之戰"], scoop: ["顏巴的", "貓砂盆"] }, WH = { bag: "服務台", td: "冷凍櫃", fish: "大魚缸", gent: "大門口", duel: "警衛室遊戲機", scoop: "警衛室角落" }, SL = [0, ...L], S0 = 3.4, txt = (q, t, x, y, z, c, wt, w) => { q.font = `${wt || 700} ${z}px ${SA}`; q.textAlign = "left"; q.fillStyle = c; q.fillText(t, x, y, w); };
+    const NM = { bag: ["袋我走", ""], td: ["鹹蔬餅", "別想溜"], fish: ["真魷味", "釣場"], gent: ["紳士", "抽卡機"], brawl: ["廁所", "大亂鬥"], duel: ["繼承", "之戰"], scoop: ["顏巴的", "貓砂盆"] }, WH = { bag: "服務台", td: "冷凍櫃", fish: "大魚缸", gent: "大門口", brawl: "廁所", duel: "警衛室遊戲機", scoop: "警衛室角落" }, SL = [0, ...L], S0 = 3.4, txt = (q, t, x, y, z, c, wt, w) => { q.font = `${wt || 700} ${z}px ${SA}`; q.textAlign = "left"; q.fillStyle = c; q.fillText(t, x, y, w); };
     const scr = (t) => {
       const q = sc.getContext("2d"), n = Math.floor(t / S0) % SL.length, u = t % S0, g = SL[n], e = Math.min(1, u / 0.55), io = 1 - (1 - e) ** 3, al = Math.min(1, u / 0.45, (S0 - u) / 0.35); q.setTransform(0.625, 0, 0, 0.625, 0, 0); q.drawImage(bg0, 0, 0);
       q.save(); q.globalAlpha = Math.max(0, al); q.translate((1 - io) * 46, 0);
@@ -11251,11 +11367,11 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
     const box = document.createElement("div"); box.id = "pad"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "小遊戲平板"); ["touchstart", "touchmove", "touchend", "pointerdown", "wheel"].forEach((ev) => box.addEventListener(ev, (e) => e.stopPropagation(), { passive: true })); document.body.appendChild(box);
     const J = (k) => { try { return JSON.parse(LS(k)) || {}; } catch (_) { return {}; } }, INFO = {
       bag: ["服務台・塞福袋，兩個一樣的會變大", () => { const p = J("bagfull.v1").p; return p ? "你最高 $" + (+p).toLocaleString("en-US") : ""; }], td: ["冷凍櫃・放廚具，擋住偷跑的鹹蔬餅", () => { const w = J("td.v2").w; return w ? `你最高第 ${w} 波` : ""; }],
-      fish: ["大魚缸・釣真魷味，蒐集圖鑑", () => { const p = J("fish.v2").p; return p ? `你最高 ${p} 分` : ""; }], gent: ["大門口・每天抽紳士卡，組隊對戰", () => { const o = Object.keys(J("pgGachaV1").own || {}).length; return o ? `你收集了 ${o} 張` : ""; }], duel: ["警衛室遊戲機・選陣營，搶貨架地盤", () => ""], scoop: ["警衛室角落・幫顏巴收拾貓砂盆，比誰快", () => ""] };
-    const NC = { bag: "#ff8a80", td: "#7fe0b4", fish: "#7fb8ff", gent: "#ffd479", duel: "#ffb27a", scoop: "#74e0dc" };   // 冷色底上看得清楚的編號色
+      fish: ["大魚缸・釣真魷味，蒐集圖鑑", () => { const p = J("fish.v2").p; return p ? `你最高 ${p} 分` : ""; }], gent: ["大門口・每天抽紳士卡，組隊對戰", () => { const o = Object.keys(J("pgGachaV1").own || {}).length; return o ? `你收集了 ${o} 張` : ""; }], brawl: ["廁所・敲清潔工具櫃，派人擋住造反的零食", () => { let p = 0; try { p = JSON.parse(LS("royrank"))[0].f; } catch (_) {} return p ? `你最高打到第 ${p} 場` : ""; }], duel: ["警衛室遊戲機・選陣營，搶貨架地盤", () => ""], scoop: ["警衛室角落・幫顏巴收拾貓砂盆，比誰快", () => ""] };
+    const NC = { bag: "#ff8a80", td: "#7fe0b4", fish: "#7fb8ff", gent: "#ffd479", brawl: "#cdb4ff", duel: "#ffb27a", scoop: "#74e0dc" };   // 冷色底上看得清楚的編號色
     const map = () => {   // 直接用店裡的牆和貨架畫小地圖，之後搬東西也會自己跟著變
       const X = 25.8, Y0 = 28.5, H = 11.5, r = (l, c) => l.filter((b) => b[1] > 0 && b[0] < X && b[3] > Y0).map((b) => `<rect x="${b[0].toFixed(2)}" y="${(b[2] - Y0).toFixed(2)}" width="${(b[1] - b[0]).toFixed(2)}" height="${(b[3] - b[2]).toFixed(2)}" fill="${c}"/>`).join("");
-      return `<svg viewBox="0 0 ${X} ${H}" role="img" aria-label="小遊戲位置圖"><rect x="0" y="${33.8 - Y0}" width="5" height="6.2" fill="#16303f"/>${r(STORE, "#28485a")}${r(SOLID, "#28485a")}${r(GWALL, "#8fb4c6")}<text x="2.5" y="${36.6 - Y0}" font-size=".85" text-anchor="middle" fill="#9bb6c5" font-weight="700">警衛室</text>${L.map((g, i) => `<circle cx="${g.sg[0]}" cy="${(g.sg[1] - Y0).toFixed(2)}" r=".74" fill="#07111a" stroke="${NC[g.k]}" stroke-width=".17"/><text x="${g.sg[0]}" y="${(g.sg[1] - Y0 + 0.34).toFixed(2)}" font-size=".9" font-weight="700" text-anchor="middle" fill="#f2fbff">${i + 1}</text>`).join("")}</svg>`; };
+      return `<svg viewBox="0 0 ${X} ${H}" role="img" aria-label="小遊戲位置圖"><rect x="0" y="${33.8 - Y0}" width="5" height="6.2" fill="#16303f"/>${r(STORE, "#28485a")}${r(SOLID, "#28485a")}${r(GWALL, "#8fb4c6")}<text x="2.5" y="${36.6 - Y0}" font-size=".85" text-anchor="middle" fill="#9bb6c5" font-weight="700">警衛室</text>${L.map((g, i) => `<circle cx="${g.sg[0]}" cy="${(MY(g) - Y0).toFixed(2)}" r=".74" fill="#07111a" stroke="${NC[g.k]}" stroke-width=".17"/><text x="${g.sg[0]}" y="${(MY(g) - Y0 + 0.34).toFixed(2)}" font-size=".9" font-weight="700" text-anchor="middle" fill="#f2fbff">${i + 1}</text>${g.sg[1] < Y0 ? `<text x="${g.sg[0] - 1}" y="${(MY(g) - Y0 + 0.3).toFixed(2)}" font-size=".85" text-anchor="end" fill="#cdb4ff" font-weight="700">廁所在店的最裡面 ↑</text>` : ""}`).join("")}</svg>`; }, MY = (g) => Math.max(29.5, g.sg[1]);   // 廁所在地圖外面，標在最上緣
     const go = (b) => {   // 選了：地圖上先跑一次路線，再關掉平板
       if (box.classList.contains("go1")) return; const g = L.find((x) => x.k === b.dataset.k); box.classList.add("go1"); b.classList.add("on"); GUIDE.pick(g.k); box.querySelector(".bx").scrollTop = 0; lay();
       $("pdS").innerHTML = g.room ? `<span>就在警衛室裡，跟著箭頭走</span>` : `<span>走出門，跟著地上的箭頭走</span>`;
@@ -11274,7 +11390,7 @@ await Promise.race([Promise.all(["500 16px GameSans", "700 16px GameSans", "500 
   }
   // ===== 2026-12-30 Matt：本月最佳員工（所有遊戲的綜合排行榜），掛在入口牆上、蓋住華元牌鮮乳那張海報。STAFF_ON 改 false 整個關掉、鮮乳海報就回來 =====
   const STAFF_ON = true, SF_LS = [[450, "店長"], [300, "副店長"], [150, "組長"], [60, "正職"], [0, "試用期"]], SF_G = {   // ★ 加新遊戲：這裡加一行，netlify/functions/staff.mjs 的 GAMES 也加一行
-    run: ["找零食下班", "本店主線任務"], bag: ["袋我走", "服務台"], td: ["鹹蔬餅別想溜", "冷凍櫃"], fish: ["真魷味釣場", "魚缸"], scoop: ["御用鏟屎官", "警衛室貓砂盆"], duel: ["繼承之戰", "警衛室遊戲機"],
+    run: ["找零食下班", "本店主線任務"], bag: ["袋我走", "服務台"], td: ["鹹蔬餅別想溜", "冷凍櫃"], fish: ["真魷味釣場", "魚缸"], scoop: ["御用鏟屎官", "警衛室貓砂盆"], duel: ["繼承之戰", "警衛室遊戲機"], brawl: ["廁所大亂鬥", "廁所的清潔工具櫃"],
   }, sfG = (d, i) => SF_G[d.g[i]] || ["新遊戲", ""], sfCnt = (me) => me.r.filter(Boolean).length;
   const SF_SAY = ["謝謝大家，我只是比較晚下班。", "其實我只是忘記打卡下班。", "獎金呢？", "馬鈴薯人看我的眼神變了。", "這張照片可以換一張嗎？", "我把這個獎獻給顏巴。", "下個月還是我。", "拜託來個人換班。"];
   const SF = { d: null, t: 0, el: null, busy: null, img: null };
@@ -11848,7 +11964,7 @@ body.playing #pinBtn{display:${PIN_ON ? "block" : "none"}}
         if (!(ANOM && ANOM.clock)) drawClock(hh, mm, ss);
       }
     }
-    if (!(window.GENT && GENT.on()) && viewing !== "scoop" && viewing !== "duel" && viewing !== "fish" && viewing !== "chop" && viewing !== "bag" && viewing !== "staff" && viewing !== "cardrank") {   // 12/27 華元：繼承之戰也一樣   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
+    if (!(WARM.busy && !started) && !(window.GENT && GENT.on()) && viewing !== "scoop" && viewing !== "duel" && viewing !== "fish" && viewing !== "chop" && viewing !== "bag" && viewing !== "brawl" && viewing !== "staff" && viewing !== "cardrank") {   // 12/27 華元：繼承之戰也一樣   // 12/26 玩貓砂小遊戲時只畫 2D，3D 先不畫（手機省電）
       if (SHOP_NEW) shopLod();
       roomCull(dt);
       renderer.clear();
